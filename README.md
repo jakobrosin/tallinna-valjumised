@@ -249,9 +249,9 @@ Rakenduse muudatuste logi on failis [CHANGELOG.md](CHANGELOG.md) hoidla juurkaus
 - Iga jaotise järel on üks täppidega loend ja mitte midagi muud. Üks muudatus loendi punkti kohta, kirjutatud nii, nagu see inimese jaoks muutus, lihtsas eesti keeles ja rakenduse enda sõnadega.
 - Tabeleid, emojisid, pilte ega HTML-i ei kasutata. Lingid on kujul `[tekst](https://…)` ja lingi tekst ütleb, kuhu link viib.
 
-Iga tõmbetaotlus (pull request), mis muudab midagi, mida kasutaja märkab, lisab samas taotluses logisse rea tänase kuupäeva alla. Kui tänase kuupäevaga pealkirja veel ei ole, lisa see kõige ette.
+Iga PR (pull request), mis muudab midagi, mida kasutaja märkab, lisab samas PR-is logisse rea tänase kuupäeva alla. Kui tänase kuupäevaga pealkirja veel ei ole, lisa see kõige ette.
 
-Kui muudatus tuli tõmbetaotluse kaudu või vastab mõnele probleemile (issue), lisa rea lõppu link sellele, näiteks „([tõmbetaotlus 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))“. Kui tõmbetaotlus on suurem töö, lisa lingi järele ka tegija nimi, nii nagu ta soovib end nimetada. Projekti omanikku ja tema tehisabilist logis ei nimetata.
+Kui muudatus tuli PR-i kaudu või vastab mõnele probleemile (issue), lisa rea lõppu link sellele, näiteks „([PR 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))“. Kui PR on suurem töö, lisa lingi järele ka tegija nimi, nii nagu ta soovib end nimetada. Projekti omanikku ja tema tehisabilist logis ei nimetata.
 
 Rakendus näitab logi kasutusjuhendi lehel juhendi järel. Lehe alguses on link „Liigu muudatuste logi juurde“, siis juhend, siis kümme uusimat uuendust; kui uuendusi on rohkem, lõpeb leht lingiga täielikule failile GitHubis. Vite'i lisamoodul `muudatuste-logi` failis `vite.config.ts` loeb faili koostamise ajal ja annab rakendusele ainult uuendused, sissejuhatus rakendusse ei jõua. Kokkuleppeid kontrollib `checkChangelog` failis `src/lib/changelog.ts`. Sama kontrolli teevad koostamine ja ühiktest `src/lib/changelog.test.ts`: kui fail puudub, uuendust pole või mõni kokkulepe on rikutud, katkeb koostamine veaga, mis ütleb rea numbri ja mida parandada.
 
@@ -314,6 +314,7 @@ Põhimõtted:
 - Iga teate ja andmelause algab olulisest infost ja raamistavad sõnad tulevad järel: „12 peatust leitud“, „Buss 21 suunas Landi, väljub 3 minuti pärast“. Olekusõna, mis muudab ülejäänu tähendust („Aegunud.“, „Reaalajas.“), on siiski esimene. Ükski ettloetav tekst ei sisalda kolmikpunkti. Kellaajad on ilma eesnullita.
 - Värv pole kunagi ainus märk: aegunud ja kättesaamatu olek on tekstina. Puutealad on vähemalt 44 × 44 pikslit. Liikumist vaikimisi pole ja `prefers-reduced-motion` keelab selle igal juhul. Suurendust ei lukustata, 200 protsendi suurendus töötab, sest paigutus on üheveeruline. iOS-is on juurfont `-apple-system-body`, nii et süsteemi tekstisuurus kehtib. Otsinguvälja tekst pole kunagi alla 16 piksli, et iOS väljale minnes lehte ei suurendaks. Hiirega üleliikumise stiilid kehtivad ainult seal, kus osuti saab üle liikuda.
 - Värvid: `src/theme.test.ts` arvutab failist `src/index.css` teksti kontrasti (4,5 : 1) ja juhtelementide piiride kontrasti (3 : 1) mõlemas värviskeemis. Märk `--border` on ainult dekoratiivsetele eraldajatele, juhtelementide servad kasutavad märki `--control-border`. Uue teksti- või juhtelemendi märgi lisamisel lisa see testi paaride loendisse.
+- Fookuse raam on kahevärviline: elemendi ümber on lehe tausta värvi riba (`--focus-inner`) ja selle ümber piirjoon (`--focus`). Sama test nõuab, et kahe riba kontrast omavahel oleks vähemalt 9 : 1 ja et iga värvi suhtes, mida rakendus kasutab, oleks vähemalt ühe riba kontrast 3 : 1. Nii on raam näha lehel, täidetud nupu ümber ja teksti kõrval.
 - Sisuturbepoliitika ei luba tekstisiseseid skripte ega stiile ega `data:` allikaid.
 
 Ehitatud käitumine:
@@ -363,9 +364,9 @@ Rakendus on selleks serveeritud Tailscale'i kaudu (vt „Testimine Tailscale'i v
 
 Rakendus avaldatakse GitHub Pagesis aadressil https://jakobrosin.github.io/tallinna-valjumised/. Avaldamine käib automaatselt failis `.github/workflows/ci.yml`:
 
-- Avaldamise käivitab ainult tõuge harusse `main`, see tähendab tavaliselt tõmbetaotluse ühendamist. Enne avaldamist käivad samad kontrollid mis tõmbetaotlusel: tüübikontroll, lint, ühiktestid, brauseritestid ja alamkausta suitsutestid. Kui mõni neist kukub, ei avaldata midagi ja sait jääb eelmise versiooni juurde.
-- Tõmbetaotlusi (ka hoidla koopiatest ehk forkidest) kontrollitakse, aga ei avaldata kunagi. Hoidla koopia ei avalda midagi ka oma `main`-harust.
-- Et iga ühendamine `main`-harusse avaldab, jõuavad muudatused `main`'i ainult tõmbetaotluse kaudu.
+- Avaldamise käivitab ainult tõuge harusse `main`, see tähendab tavaliselt PR-i ühendamist. Enne avaldamist käivad samad kontrollid mis PR-il: tüübikontroll, lint, ühiktestid, brauseritestid ja alamkausta suitsutestid. Kui mõni neist kukub, ei avaldata midagi ja sait jääb eelmise versiooni juurde.
+- PR-e (ka hoidla koopiatest ehk forkidest) kontrollitakse, aga ei avaldata kunagi. Hoidla koopia ei avalda midagi ka oma `main`-harust.
+- Et iga ühendamine `main`-harusse avaldab, jõuavad muudatused `main`'i ainult PR-i kaudu.
 - Avaldamistöö kasutab ainult GitHubi enda toiminguid (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`), ei vaja saladusi ning tal on ainult õigused `pages: write`, `id-token: write` ja `contents: read`. Pooleli olevat avaldamist ei katkestata kunagi; uuem tõuge ootab selle lõpuni.
 - GitHubi hoidla seadetes peab Pagesi allikaks olema valitud „GitHub Actions“ (Settings, Pages, Build and deployment, Source).
 

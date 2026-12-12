@@ -16,11 +16,11 @@ Esimene avalik uuendus. Rakendus kolis uuele aadressile, sai kasutusjuhendi ja n
 - Peatuste loendis on iga peatuse juures suunad ja liinid sõiduki liigi kaupa, näiteks „trammid 1, 2, 3, bussid 5, 67“. Nii saad sama nimega peatustel vahet teha.
 - Otsing ütleb, mitu peatust ta leidis.
 - Iga lehe lõpus on kuupäev, millal rakendust viimati uuendati.
-- Muudatuste logi. Selle leiad kasutusjuhendi lehelt, kasutusjuhendi järelt. ([tõmbetaotlus 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2))
+- Muudatuste logi. Selle leiad kasutusjuhendi lehelt, kasutusjuhendi järelt. ([PR 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2))
 
 ### Muudetud
 
-- Rakendus asub nüüd aadressil [jakobrosin.github.io/tallinna-valjumised](https://jakobrosin.github.io/tallinna-valjumised/). Kui lisasid rakenduse varem telefoni avakuvale, lisa see uuelt aadressilt uuesti. ([tõmbetaotlus 1](https://github.com/jakobrosin/tallinna-valjumised/pull/1))
+- Rakendus asub nüüd aadressil [jakobrosin.github.io/tallinna-valjumised](https://jakobrosin.github.io/tallinna-valjumised/). Kui lisasid rakenduse varem telefoni avakuvale, lisa see uuelt aadressilt uuesti. ([PR 1](https://github.com/jakobrosin/tallinna-valjumised/pull/1))
 - Avalehe esimene asi on nüüd pealkiri „Lähedal asuvad peatused“. Ekraanilugejaga jõuad nuppudeni kiiremini.
 - Otsing avaneb nupuga „Otsi peatust“. Sulgeda saad sama nupuga või klahviga Esc.
 - Asukohanupu nimi on nüüd „Näita minule lähimaid peatuseid“.
@@ -45,7 +45,7 @@ Esimene avalik uuendus. Rakendus kolis uuele aadressile, sai kasutusjuhendi ja n
 - Link „Tagasi“ ei töötanud vahel esimesel korral. Nüüd töötab.
 - Kellaajad võisid kellakeeramise ööl olla tunni võrra valed. Nüüd on need õiged.
 - Otsinguvälja äär oli nii hele, et välja oli raske näha. Nüüd on äär tumedam.
-- Klaviatuuriga liikudes oli aktiivse nupu või välja ümber punane raam, mis nägi välja nagu veateade. Nüüd on raam sinine. ([tõmbetaotlus 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2))
+- Klaviatuuriga liikudes oli aktiivse nupu või välja ümber punane raam, mis nägi välja nagu veateade. Nüüd on raam kahevärviline: väljaspool sinine ja seespool lehe tausta värvi. Nii paistab raam välja igal taustal, ka sinise nupu ümber ja teksti kõrval. ([PR 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2), [PR 3](https://github.com/jakobrosin/tallinna-valjumised/pull/3))
 - Suure tekstiga kitsal ekraanil nihkus leht külgsuunas. Nüüd murduvad pikad sõnad järgmisele reale.
 - Vanemas iPhone’is, mille iOS on vanem kui 17.4, väljumised ei laadinud. Nüüd laadivad.
 
