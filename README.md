@@ -2,6 +2,8 @@
 
 Tallinna väljumised on veebirakendus, mis näitab Tallinna bussi-, trammi- ja trollipeatuste järgmisi väljumisi reaalajas. See on tehtud eelkõige ekraanilugeja ja klaviatuuriga kasutamiseks ning töötab ka telefoni avakuvale lisatuna.
 
+Rakendus asub aadressil [jakobrosin.github.io/tallinna-valjumised](https://jakobrosin.github.io/tallinna-valjumised/).
+
 <!-- kasutusjuhend:algus -->
 ## Kasutusjuhend
 
@@ -186,13 +188,14 @@ npm run dev          # http://localhost:5173
 ```
 
 - `npm run dev`: Vite'i arendusserver pordil 5173.
-- `npm run build`: tüübikontroll ja `dist/` koos teenustöötajaga (service worker).
+- `npm run build`: tüübikontroll ja `dist/` koos teenustöötajaga (service worker), `404.html`'iga (`index.html`'i koopia) ja tühja failiga `.nojekyll`. Alamkausta jaoks lisa keskkonnamuutuja, näiteks `BASE_PATH=/tallinna-valjumised/ npm run build`.
 - `npm run preview`: serveerib kausta `dist/` pordil 4173.
 - `npm run typecheck`: `tsc -b` rakendusele, skriptidele ja testidele.
 - `npm run lint`: oxlint. Puhta tulemuse korral ei trüki see midagi.
 - `npm test`: Vitesti ühiktestid (`src/**/*.test.ts(x)`, `scripts/**/*.test.ts`).
 - `npm run test:watch`: Vitest jälgimisrežiimis.
 - `npm run test:e2e`: Playwrighti brauseritestid koos axe-core'i kontrollidega. Koostab rakenduse alati uuesti ja serveerib seda pordil 4183, kunagi juba töötavat serverit kasutamata, nii et vana koostet ei saa kogemata testida ega pordil 4173 töötava eelvaatega kokku põrgata.
+- `npm run test:e2e:pages`: alamkausta suitsutestid. Koostab rakenduse aadressile `/tallinna-valjumised/` kausta `dist-pages/` (mitte kunagi `dist/`'i) ja serveerib seda pordil 4193 serveriga, mis vastab nagu GitHub Pages (vt „Paigaldamine“).
 - `npm run stops:update`: laadib alla GTFS-i ja koostab uue `public/stops.json` (tulemus pannakse hoidlasse).
 - `npm run icons:generate`: koostab ajutised PNG-ikoonid uuesti.
 
@@ -330,23 +333,40 @@ Rakendus on selleks serveeritud Tailscale'i kaudu (vt „Testimine Tailscale'i v
 - Teenustöötaja on testides blokeeritud (`serviceWorkers: 'block'`), et `page.route` saaks reaalajavoogu matkida; `e2e/helpers.ts` koostab realistlikke SIRI vastuseid praeguse Tallinna teenusepäeva aja järgi. Projekt `pwa` lubab teenustöötaja ja kontrollib ainult seda, mida töötaja võrguühenduseta serveerib (`e2e/offline.spec.ts`).
 - axe-core kontrollib WCAG 2.0, 2.1 ja 2.2 A ja AA märgenditega ning test kukub tõsiste ja kriitiliste rikkumiste peale. Kontrollitud olekud: algus, asukoht leitud, ligikaudne, keelatud, aegunud päring, ebaõnnestunud uuendus, otsing suletud ja avatud, otsitud, tulemusteta, lühendatud, peatuste nimekirja tõrge (avalehel ja peatuse aadressil), peatuse leht, kättesaamatu, tühi, aegunud, kõik möödas, võrguühenduseta ja kasutusjuhend, heledas ja tumedas ning 320 piksli laiusel 200 protsendi tekstiga.
 - Lisaks: klaviatuuriga läbimängud (`e2e/keyboard.spec.ts`, `e2e/search.spec.ts`, `e2e/manual.spec.ts`), iga ekraani lugemisjärjekord Chromiumi ligipääsetavuspuust, otsingu avamisnupp koos klahviga Esc ja asukohalause (`e2e/disclosure.spec.ts`), otsingu arvuteated, aegunud olek Playwrighti kellaga (`e2e/stale.spec.ts`), privaatsus: asukoht ei lahku lehelt (`e2e/privacy.spec.ts`).
+- Alamkausta suitsutestid (`npm run test:e2e:pages`, vt „Paigaldamine“) kontrollivad sama rakendust GitHub Pagesi moodi serveerituna aadressil `/tallinna-valjumised/`, teenustöötajaga ja ilma, koos axe-core'i kontrolliga esimesel ekraanil ja otse avatud peatuse lehel. `e2e/page-meta.spec.ts` kontrollib, et koostatud lehel on sisuturbepoliitika ja viitajapoliitika metasildid ning et `404.html` ja `.nojekyll` on olemas.
 - Mõned kitsaskohad: suunatud päring vastab ka siis, kui `context.setOffline(true)` on sees, nii et võrguühenduseta test vajab katkestavat matki (vt `e2e/failure.spec.ts`). Vite'i eelvaade annab dekodeerimatule aadressile 404, seepärast serveerib `e2e/regressions.spec.ts` selle puhul ise rakenduse kesta. Testid, mis keeravad kella üle tegevuseta piiri, peavad hiirt vahel liigutama; `primaryPointer(page, 'fine' | 'coarse')` failis `e2e/helpers.ts` määrab osuti liigi.
 
 ### Paigaldamine
 
-Kaust `dist/` on staatiline. Seda saab serveerida igalt HTTPS-aadressilt, kui:
+Rakendus avaldatakse GitHub Pagesis aadressil https://jakobrosin.github.io/tallinna-valjumised/. Avaldamine käib automaatselt failis `.github/workflows/ci.yml`:
 
-- tundmatule aadressile serveeritakse `index.html` (nii töötavad `/stop/1013` ja `/juhend` ka uuesti laadides);
-- sisuturbepoliitika failist `vite.config.ts` saadetakse HTTP päisena koos `frame-ancestors 'none'`'ga, mis toimib ainult päisena;
-- `sw.js` serveeritakse päisega `Cache-Control: no-cache`, et uuendused jõuaksid kohale.
+- Avaldamise käivitab ainult tõuge harusse `main`, see tähendab tavaliselt tõmbetaotluse ühendamist. Enne avaldamist käivad samad kontrollid mis tõmbetaotlusel: tüübikontroll, lint, ühiktestid, brauseritestid ja alamkausta suitsutestid. Kui mõni neist kukub, ei avaldata midagi ja sait jääb eelmise versiooni juurde.
+- Tõmbetaotlusi (ka hoidla koopiatest ehk forkidest) kontrollitakse, aga ei avaldata kunagi. Hoidla koopia ei avalda midagi ka oma `main`-harust.
+- Et iga ühendamine `main`-harusse avaldab, jõuavad muudatused `main`'i ainult tõmbetaotluse kaudu.
+- Avaldamistöö kasutab ainult GitHubi enda toiminguid (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`), ei vaja saladusi ning tal on ainult õigused `pages: write`, `id-token: write` ja `contents: read`. Pooleli olevat avaldamist ei katkestata kunagi; uuem tõuge ootab selle lõpuni.
+- GitHubi hoidla seadetes peab Pagesi allikaks olema valitud „GitHub Actions“ (Settings, Pages, Build and deployment, Source).
 
-Teenustöötaja registreeritakse failis `src/app/serviceWorker.ts` mooduli `virtual:pwa-register` kaudu, nii et `index.html`'is pole tekstisisest ega lisatud registreerimisskripti. Rakendus küsib uut versiooni iga kord, kui leht nähtavaks muutub, kõige rohkem kord tunnis, sest iOS jätkab avakuva rakendust, selle asemel et seda uuesti käivitada. Uus versioon võtab taustal üle, lehte ei laadita kunagi uuesti. Mõõdetuna ainult külmkäivitustega: esimene käivitus pärast uut versiooni kasutab veel vana koostet (just see laadib uue) ja teine käivitus uut. Workboxi `skipWaiting` ja `clientsClaim` on seatud selgesõnaliselt, muidu ei aktiveeruks uus töötaja kunagi. Reaalajavoog on teenustöötajas `NetworkOnly`, rakenduse kest ja `stops.json` on eelvahemälus koos sisuräsidega, nii et kliendid ei sega versioone. Iga aadress, ka `/juhend`, saab teenustöötajalt rakenduse kesta.
+Aadressi alamkausta määrab hoidla muutuja `PAGES_BASE_PATH` (Settings, Secrets and variables, Actions, Variables). Kui muutujat pole, koostatakse rakendus aadressile `/<hoidla nimi>/`, praegu `/tallinna-valjumised/`. Kui saidile lisatakse oma domeen, elab rakendus domeeni juures: siis pane muutuja väärtuseks `/` ja ühenda järgmine muudatus. Väärtus peab algama ja lõppema kaldkriipsuga, muidu katkeb koostamine veaga. Muutuja muutmine üksi midagi uuesti ei avalda; uus väärtus jõuab saidile järgmise avaldamisega. Kui aadress muutub, on see brauseri jaoks uus sait: avakuvale lisatud rakendus tuleb lisada uuesti. Uuenda siis ka saidi aadressi selle faili kahes kohas: avalõigus enne kasutusjuhendit ja ingliskeelses kokkuvõttes lõpus.
+
+Alamkaust jõuab kõikjale, kuhu vaja: Vite'i `base` (skriptid, stiilid, ikoonide lingid ja manifesti link `index.html`'is), manifesti `start_url`, `scope` ja ikoonid (ikoonide aadressid on manifesti suhtes suhtelised), teenustöötaja aadress, ulatus, eelvahemälu ja varuvastus, ruuteri aadressid (`homePath()`, `stopPath()`, `manualPath()`), `stops.json`'i laadimine ja nupu „Tagasi“ sihtkoht.
+
+Mida GitHub Pages ei oska ja mida see tähendab:
+
+- Ümbersuunamisreegleid ei ole. Aadressile, mille jaoks faili pole, näiteks esimest korda avatud `/tallinna-valjumised/stop/1013` või `/tallinna-valjumised/juhend`, vastab Pages saidi failiga `404.html` ja olekukoodiga 404. Koostamine kirjutab `404.html`'i kui `index.html`'i koopia igasse väljundkausta, nii et rakendus käivitub ja ruuter loeb aadressi. Inimese jaoks leht töötab; olekukood 404 on näha ainult arendaja tööriistades, otsingumootoritele ja lingi eelvaadetele. Kui teenustöötaja on paigaldatud, vastab ta kõigile rakenduse aadressidele ise rakenduse kestaga ja olekukoodiga 200.
+- Vastuse päiseid ei saa määrata. Kontrollitud 12. detsembril 2026: Pages saadab `Cache-Control: max-age=600` ja `Access-Control-Allow-Origin: *`, aga mitte turbepäiseid. Kaotsi läheb:
+  - `frame-ancestors 'none'`: teine sait saab rakenduse oma lehele raami sisse panna. Metasildis brauserid seda direktiivi ei arvesta ja `X-Frame-Options` toimib samuti ainult päisena. Seda ei saa tagasi.
+  - `X-Content-Type-Options: nosniff`: brauser võib faili sisu tüüpi ise oletada. Metasildiga ei saa tagasi. Pages saadab failitüübid laiendi järgi õigesti ja rakendus ei paku kasutajate üleslaaditud faile, seega mõju on väike.
+  - `Permissions-Policy: geolocation=(self)`: metasilti sellel pole. Brauseri vaikimisi reegel lubab asukohta niikuinii ainult saidil endal ja võõra saidi raamis ainult siis, kui raam selle selgesõnaliselt lubab, nii et praktiline muutus on väike, kuid päis oli lisakaitse.
+  - Sisuturbepoliitika päisena: sama poliitika on metasildina iga lehe alguses (`vite.config.ts`, test `e2e/page-meta.spec.ts`), nii et lehe skriptid, stiilid, pildid ja päringud on sama rangelt piiratud. Metasilt ei kehti aga teenustöötaja skriptile `sw.js` endale: see töötab nüüd ilma sisuturbepoliitikata. Teenustöötaja kood on koostamise tulem ja teeb päringuid ainult oma saidile ning reaalajavoole.
+  - `Referrer-Policy: no-referrer` on tagasi metasildina `<meta name="referrer" content="no-referrer">`, mis teeb lehe päringute jaoks sama.
+  - `Cache-Control: no-cache` failidele `sw.js` ja `stops.json`: neid ei saa enam määrata, Pages lubab kõike kümme minutit vahemällu hoida.
+- Mida kümneminutiline vahemälu tähendab uuendustele: brauser küsib teenustöötaja faili uuendust kontrollides alati võrgust, mitte oma vahemälust, ja eelvahemälu failid on sisuräsiga või versiooniparameetriga, nii et vana koopia ei saa nende asemele sattuda. Paigaldatud rakendus saab uue versiooni seega sama kiiresti kui varem: rakendus küsib seda lehe nähtavaks muutumisel kõige rohkem kord tunnis ja brauser ise lehe avamisel. GitHubi enda vahemälu võib uue versiooni saabumist pärast avaldamist kuni umbes kümme minutit viivitada. Kes avab saidi ilma teenustöötajata (esimene külastus), võib kümne minuti jooksul pärast avaldamist näha veel eelmist versiooni.
+
+Teenustöötaja registreeritakse failis `src/app/serviceWorker.ts` mooduli `virtual:pwa-register` kaudu, nii et `index.html`'is pole tekstisisest ega lisatud registreerimisskripti. Rakendus küsib uut versiooni iga kord, kui leht nähtavaks muutub, kõige rohkem kord tunnis, sest iOS jätkab avakuva rakendust, selle asemel et seda uuesti käivitada. Uus versioon võtab taustal üle, lehte ei laadita kunagi uuesti. Mõõdetuna ainult külmkäivitustega: esimene käivitus pärast uut versiooni kasutab veel vana koostet (just see laadib uue) ja teine käivitus uut. Workboxi `skipWaiting` ja `clientsClaim` on seatud selgesõnaliselt, muidu ei aktiveeruks uus töötaja kunagi. Reaalajavoog on teenustöötajas `NetworkOnly`, rakenduse kest ja `stops.json` on eelvahemälus koos sisuräsidega, nii et kliendid ei sega versioone. Iga aadress, ka `/juhend`, saab teenustöötajalt rakenduse kesta. `404.html` eelvahemällu ei lähe.
 
 Enne iga väljalaset käivita `npm run stops:update` ja pane uus `public/stops.json` hoidlasse.
 
-Netlify: `netlify.toml` koostab käsuga `npm run build` ja avaldab kausta `dist/`. Koostamine kirjutab `dist/_redirects` (kõik aadressid saavad `index.html`'i) ja `dist/_headers` (sisuturbepoliitika koos `frame-ancestors`'iga ning `no-cache` failidele `sw.js` ja `stops.json`) samast poliitikast kui metasilt, nii et need ei saa lahku minna. Praegune sait on ühekordne üleslaadimine, seega tõuked ei paigalda midagi enne, kui hoidla on Netlifyga ühendatud („Add new site → Import an existing project“), misjärel paigaldab iga tõuge harusse `main`. `.github/workflows/ci.yml` käivitab iga tõuke ja tõmbetaotluse peale samad kontrollid kui `npm run typecheck && npm run lint && npm test && npm run test:e2e` ega paigalda kunagi.
-
-Alamkausta jaoks koosta keskkonnamuutujaga `BASE_PATH=/alamkaust/`. See seab Vite'i `base`'i, manifesti ulatuse ja teenustöötaja varuvastuse. `404.html` on `index.html`'i koopia hostidele, millel pole varureeglit.
+Alamkausta suitsutestid (`npm run test:e2e:pages`, seadistus `playwright.pages.config.ts`, testid kaustas `e2e/pages/`) koostavad rakenduse aadressile `/tallinna-valjumised/` kausta `dist-pages/` ja serveerivad seda pordil 4193 serveriga `e2e/pages/server.ts`, mis käitub nagu GitHub Pages: olemasolev fail vastab 200-ga, kõik muu alamkausta all saab `404.html`'i olekukoodiga 404, alamkaust ilma lõpukaldkriipsuta suunatakse ümber ja kõik väljaspool alamkausta on 404. Testid kontrollivad esimest ekraani, otsingut klaviatuuriga, peatuse avamist ja tagasi tulemist, otse avatud peatust ja juhendit, jaluse linki, ikoone, manifesti, `stops.json`'i ja teenustöötajat alamkausta all ning võrguühenduseta avamist. Iga test kukub, kui leht või teenustöötaja küsib midagi väljaspool alamkausta.
 
 #### Testimine Tailscale'i võrgus
 
@@ -363,6 +383,7 @@ Rakendus on siis aadressil `https://<masin>.<tailnet>.ts.net/` kehtiva sertifika
 - Reaalajas ja plaanilist rida ei saa usaldusväärselt eristada (vt „Andmeallikad“). Olekuväli on mõnikord `Z` ja mõnikord tühi muidu sarnastel ridadel, selle tähendus pole dokumenteeritud.
 - Tunnus, mida voog ei tunne, saab ainult päise, mida rakendus loeb kui „väljumisi ei ole“. Teenusest eemaldatud peatus või peatus, mille `thoreb_id` teenusepakkuja muudab, näitab seega „väljumisi ei ole“, kuni peatuste nimekiri koostatakse uuesti käsuga `npm run stops:update`. `src/lib/stops-asset.test.ts` kukub, kui hoidlas olev nimekiri kaotab voo tunnused.
 - Ikoonid on ajutised.
+- GitHub Pages ei saada turbepäiseid: rakendust saab panna võõra saidi raami sisse ja `sw.js` töötab ilma sisuturbepoliitikata (vt „Paigaldamine“). Esimest korda otse avatud peatuse või juhendi aadress vastab olekukoodiga 404, kuigi leht töötab.
 - Enne asukohaloa küsimist ei ole eraldi selgitavat lõiku: nupp „Näita minule lähimaid peatuseid“ ütleb, mida vajutus teeb, ja loaküsimus tuleb ikka alles pärast vajutust. Otsing on avamisnupu taga, avalehel ühe vajutuse kaugusel.
 - Ingliskeelset liidest veel ei ole, tekstikiht on selleks valmis.
 - Lemmikpeatused, viimati vaadatud peatused, häireteated, kaardid ja teekonnaplaneerimine ei kuulu rakenduse ulatusse.
@@ -377,6 +398,7 @@ Kood on avaldatud MIT-litsentsi all, vaata faili [LICENSE](LICENSE). Peatuste ja
 Tallinna väljumised is a small, screen-reader-first progressive web app that shows live departures from Tallinn's bus, tram and trolleybus stops near you, or from any stop found by name.
 The interface and the documentation above are in Estonian; this summary is the only English part.
 Stop data comes from Tallinn's public GTFS feed, processed at build time, and live departures from the city's SIRI stop-departures endpoint, one open stop at a time.
+The app is live at https://jakobrosin.github.io/tallinna-valjumised/.
 This is not an official app of the City of Tallinn.
 The code is released under the MIT licence (see `LICENSE`); the stop and departure data belong to the city's public data, not to this licence.
 To run it locally: `npm install`, then `npm run dev` (Node 22.18 or newer).

@@ -1,7 +1,22 @@
-name: Checks
+name: Checks and publishing
 
-# Runs the same checks as locally on every push and pull request. It only
-# checks; it never deploys. Deploys are a separate, deliberate step.
+# What triggers a publish, in plain words:
+#
+# The app is published to GitHub Pages only when something lands on the main
+# branch, which in practice means a pull request being merged. That push first
+# runs every check below: typecheck, lint, unit tests, the browser tests and the
+# sub-path smoke tests. Only if all of them pass does the "deploy" job build the
+# app again for the published address and hand it to GitHub Pages. If any check
+# fails, nothing is published and the site keeps its previous version.
+#
+# Pull requests, including pull requests from forks, run the same checks and
+# are never published. Pushes to other branches run nothing. A copy of this
+# repository (a fork) never publishes either, even from its own main branch.
+#
+# The published address is decided by the repository variable PAGES_BASE_PATH
+# (Settings, Secrets and variables, Actions, Variables). When it is not set,
+# the app is built for /<repository name>/, the address GitHub gives a project
+# site. With a custom domain the app lives at the root: set the variable to /.
 on:
   push:
     branches: [main]
@@ -10,14 +25,17 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run. Runs on main are never
+# cancelled, so a publish that has started always finishes; a newer push to
+# main waits for it.
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +53,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npm run test:e2e
+      - name: Sub-path smoke tests (the app as GitHub Pages serves it under a prefix)
+        run: npm run test:e2e:pages
       - name: Keep the browser test report when something fails
         if: failure()
         uses: actions/upload-artifact@v4
@@ -44,3 +64,44 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  deploy:
+    # Only a push to main in this repository itself, and only after every check passed.
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One publish at a time, and one that has started is never cancelled.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    env:
+      BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Build for ${{ env.BASE_PATH }}
+        # vite.config.ts stops the build if BASE_PATH does not start and end with a slash.
+        run: npm run build
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          # Keeps the empty .nojekyll file, which is left out by default.
+          include-hidden-files: true
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
