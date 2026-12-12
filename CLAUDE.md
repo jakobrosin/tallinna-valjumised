@@ -148,7 +148,10 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   Versioon …"; on the manual page the link is left out, not shown as text.
 - `src/index.css` tokens: the `theme-color` metas and the manifest `theme_color` equal `--bg`, the page's top surface (there is no header); `src/theme.test.ts` checks that. `--border` is for decorative separators only; control edges use
   `--control-border`. `src/theme.test.ts` parses the file and checks text (4.5) and boundary (3)
-  contrast in both schemes, so add new text or control tokens to its pair lists.
+  contrast in both schemes, so add new text or control tokens to its pair lists. The focus ring is two bands
+  (`:focus-visible`: a `box-shadow` in `--focus-inner` around the element, then the `outline` in `--focus`);
+  the test requires 9 to 1 between the bands and that one band reaches 3 to 1 against every colour token, so
+  never give the ring one colour or drop the outline (forced-colours mode keeps only the outline).
 - `scripts/update-stops.ts` → `public/stops.json` (schema 4: compact
   `[id, code, name, lat, lon, lines, directions, moreLines, moreDirections, liveId]` rows, where `lines`
   is up to 6 `[name, mode]` pairs such as `["4", "tram"]`, most trips first, `directions` up to 3

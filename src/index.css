@@ -16,6 +16,7 @@
   --border: #c9ced8;
   --control-border: #767c88;
   --focus: #0b3d91;
+  --focus-inner: #ffffff;
   --error: #9a1b14;
   --radius: 10px;
   --space: 1rem;
@@ -61,6 +62,7 @@
     --border: #4a5160;
     --control-border: #737b8c;
     --focus: #8fb4ff;
+    --focus-inner: #121212;
     --error: #ffb4ab;
   }
 }
@@ -89,10 +91,17 @@ body {
   min-height: 100vh;
 }
 
-/* Focus is always visible and does not rely on colour alone (thick outline + offset). */
+/*
+ * Focus is a ring of two bands: --focus-inner directly around the element,
+ * then --focus outside it. The two reach 9 to 1 against each other, so at
+ * least one of them reaches 3 to 1 against any colour the ring touches: the
+ * page, a filled button, text beside it. The outer band is a real outline, so
+ * it stays in forced-colours mode, which drops the box-shadow.
+ */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--focus-inner);
 }
 
 h1,

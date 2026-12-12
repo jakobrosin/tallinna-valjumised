@@ -58,7 +58,11 @@ const BOUNDARY_PAIRS: [fg: string, bg: string, where: string][] = [
   ['--control-border', '--bg', 'search field border'],
   ['--accent', '--bg', 'button border, the search disclosure button and its triangle'],
   ['--focus', '--bg', 'focus outline'],
+  ['--focus', '--surface', 'focus outline beside a stop link under a hovering pointer'],
 ]
+
+/** The two bands of the focus ring against each other (W3C technique C40): 9 to 1. */
+const FOCUS_BANDS: [outer: string, inner: string] = ['--focus', '--focus-inner']
 
 describe('colour tokens in src/index.css', () => {
   const all = schemes()
@@ -79,6 +83,22 @@ describe('colour tokens in src/index.css', () => {
       })
     }
   }
+  for (const scheme of ['light', 'dark'] as const) {
+    const [outer, inner] = FOCUS_BANDS
+    it(`${scheme}: the two bands of the focus ring reach 9 to 1 against each other`, () => {
+      const t = schemes()[scheme]
+      expect(contrast(t[outer], t[inner])).toBeGreaterThanOrEqual(9)
+    })
+    it(`${scheme}: against every colour token, one band of the focus ring reaches 3 to 1`, () => {
+      const t = schemes()[scheme]
+      for (const [name, value] of Object.entries(t)) {
+        if (name === outer || name === inner) continue
+        const best = Math.max(contrast(t[outer], value), contrast(t[inner], value))
+        expect(best, `${name} ${value}`).toBeGreaterThanOrEqual(3)
+      }
+    })
+  }
+
   it('gives the status bar the page background, the top surface of every screen (no header since 12 December 2026)', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8')
     const meta = (scheme: string) =>
