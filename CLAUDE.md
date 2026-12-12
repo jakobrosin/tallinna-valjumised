@@ -117,6 +117,33 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   sends one request and makes the open announcement once. `src/lib/manual.test.ts` is the drift
   guard: every label and message the manual quotes is built from `src/i18n/et.ts` and must appear in
   the manual inside „ “ exactly. Change a label in both places, or the test fails.
+- The changelog, „Muudatuste logi“ (Jakob, 12 December 2026; release notes, „uuenduste märkmed“, are
+  drawn from it, never kept separately), has one source: `CHANGELOG.md`, Estonian, Keep a Changelog
+  2.0.0 with house rules: first line `# Muudatuste logi`, introductory paragraphs, one `## ` per
+  release newest first, the heading a date written out (`## 12. detsember 2026`: no leading zero,
+  month as a word from `src/i18n/months.ts`, a real date, no duplicates), no „Avaldamata“ section
+  (every merge publishes); an optional one-paragraph summary; then `### ` sections only from
+  „Lisatud“, „Muudetud“, „Iganenud“, „Eemaldatud“, „Parandatud“, „Turvalisus“, in that order, none
+  empty, each followed by exactly one bulleted list and nothing else; no tables, emoji, images or raw
+  HTML; links only `[text](https://…)` with text that names the target. `checkChangelog`
+  (`src/lib/changelog.ts`, on the shared core `parseBlocks` of `src/lib/manual.ts`) returns every
+  break with its line; the `muudatuste-logi` plugin in `vite.config.ts` runs it through
+  `extractChangelog` (throws, failing the build, dev server and unit tests, also when the file is
+  missing or has no release) and serves `virtual:muudatuste-logi` = `{ markdown, older }`, the
+  newest `RELEASES_SHOWN` (10) releases without the title and introduction. `src/lib/changelog.test.ts`
+  runs the check over the real file and breaks each convention once. Files that vite.config.ts
+  imports (`changelog.ts`, `manual.ts`, `calendarDate.ts`, `months.ts`) import with `.ts` extensions
+  and must not reach `__BUILD_DATE__` or et.ts. **A pull request that changes what a user notices adds
+  its changelog line in the same pull request, under today's date** (create the heading at the top if
+  it is missing), written as what changed for the person, in the app's own words. Check each entry
+  against what the app does, like the manual. An entry that came through a pull request or answers an issue ends with a link to it, written `([tõmbetaotlus 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))`; a larger pull request also credits the person responsible by name after the link. Never credit Jakob or Claude (Jakob, 12 December 2026).
+- `ManualView` shows, directly after its h1, the always-visible link "Liigu muudatuste logi juurde"
+  (`href="#muudatuste-logi"`, 44 px); a plain activation is `preventDefault`ed and focuses the h2
+  "Muudatuste logi" (tabindex −1) and scrolls it into view, so the address and history never change
+  (a hash entry is what made the old skip link's first Back do nothing). After the manual: h2
+  "Muudatuste logi", each release an h3 date, its summary, its sections as h4 with their lists, and
+  when the file has more than ten releases a paragraph linking `CHANGELOG_URL` on GitHub (the
+  repository address lives only in `src/lib/changelog.ts`).
 - The footer (`AppFooter`) is the link "Kasutusjuhend" (44 px tall) and then "Tallinna väljumised.
   Versioon …"; on the manual page the link is left out, not shown as text.
 - `src/index.css` tokens: the `theme-color` metas and the manifest `theme_color` equal `--bg`, the page's top surface (there is no header); `src/theme.test.ts` checks that. `--border` is for decorative separators only; control edges use
@@ -149,8 +176,8 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
 README.md is in Estonian (Jakob, 12 December 2026): `# Tallinna väljumised` and a short intro, the user
 manual between the markers above (plain Estonian for ordinary readers, approved wording; edit it only
 on his say), `## Arendajale` with the contributor documentation (requirements, commands, layout, data
-sources, the feed-load rules, accessibility as built and what is unverified on devices, testing,
-deployment, known limitations), and `## Summary in English` at the very end. It must not mention the
+sources, the feed-load rules, the changelog conventions, accessibility as built and what is
+unverified on devices, testing, deployment, known limitations), and `## Summary in English` at the very end. It must not mention the
 PRD, DESIGN.md or plans, which are not in the repository. Use Estonian conventions there: „ “ quotes,
 sentence-case headings without a full stop, dates like "12. detsember 2026", no em dashes. Keep it
 current when data sources, the SIRI ambiguity, deployment, limitations or the UI's behaviour change.
@@ -163,7 +190,7 @@ PRD has two views only):
 
 1. **Nearby stops** — the h1 first (no skip link, no banner: the app name is in the footer, "Tallinna väljumised. Versioon 12. detsember 2026"), then once located the landmark sentence "Lähim peatus Hobujaama, 60 meetrit." (nearest stop, plain text, never announced; `src/lib/landmark.ts`), the location button "Näita minule lähimaid peatuseid" with no explanation paragraph before it, the search disclosure "Otsi peatust" (field "Peatuse nimi" inside), then "Lähimad peatused" directly followed by up to 8 closest boarding points within 1.5 km (configurable), sorted by distance. Since 12 December 2026 (Jakob) there is no approximate-location paragraph between that heading and the list: an approximate position shows only as "umbes" before every distance (100 m rounding), in the landmark sentence, and at the end of the count announcement ("Asukoht on ligikaudne."). Jakob's decisions of 12 December 2026 override the PRD's explanation paragraph (4.1) and always-visible search (4.2).
 2. **Stop details** — stop name as the h1, live/updated status + Refresh button, departures grouped by (mode, line, destination), sorted by first expected arrival, each showing next and following arrival.
-3. **Kasutusjuhend** (`/juhend`) — Back, the h1 "Kasutusjuhend", the manual's sections as h2 with paragraphs and lists; title "Kasutusjuhend – Tallinna väljumised"; works cold and offline (the text is in the bundle; GitHub Pages' `404.html` and the Workbox navigate fallback serve the shell for it).
+3. **Kasutusjuhend** (`/juhend`) — Back, the h1 "Kasutusjuhend", the link "Liigu muudatuste logi juurde", the manual's sections as h2 with paragraphs and lists, then the changelog (h2 "Muudatuste logi", h3 release dates, h4 section names); title "Kasutusjuhend – Tallinna väljumised"; works cold and offline (the text is in the bundle; GitHub Pages' `404.html` and the Workbox navigate fallback serve the shell for it).
 
 Layering requirements that are easy to violate:
 

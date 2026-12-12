@@ -208,12 +208,14 @@ scripts/        update-stops.ts (GTFS → stops.json), gtfs.ts, zip.ts, make-ico
 src/adapters/   siri.ts, ainus fail, mis tunneb reaalajavoo vormingut; fixtures/
 src/lib/        puhas loogika: time, geo, distance, departures, polling, search,
                 stops, lines, lineGroups, sameName, landmark, focus, platform,
-                buildDate, manual (kasutusjuhendi lõikamine ja parsimine)
+                buildDate, calendarDate, manual (kasutusjuhendi lõikamine ja
+                parsimine), changelog (muudatuste logi kontroll ja parsimine)
 src/hooks/      useDepartures, useGeolocation, useStops, useOnline, useNow,
                 useAnnouncer, usePressRecord
 src/views/      NearbyStopsView, StopDetailsView, ManualView
 src/components/ StopList, DepartureList, StatusMessage, StatusEcho, BackLink, AppFooter
-src/i18n/       et.ts, kõik kasutajaliidese tekstid; teine keel tuleb kõrvalfailina
+src/i18n/       et.ts, kõik kasutajaliidese tekstid; teine keel tuleb kõrvalfailina;
+                months.ts, kuunimed (jaluse kuupäev ja muudatuste logi pealkirjad)
 src/app/        router.ts (History API ruuter), serviceWorker.ts
 e2e/            Playwrighti stsenaariumid ja axe-core'i kontrollid
 ```
@@ -231,9 +233,29 @@ Sõltuvused: React ja Vite, `vite-plugin-pwa` (Workboxi teenustöötaja ja manif
 
 Selle faili kasutusjuhend on ühtlasi rakenduse lehe `/juhend` sisu. Allikas on üks: tekst kommentaarimärgendite `<!-- kasutusjuhend:algus -->` ja `<!-- kasutusjuhend:lõpp -->` vahel. Mõlemad märgendid peavad olema eraldi real. Vite'i lisamoodul `kasutusjuhend` failis `vite.config.ts` lõikab koostamise ajal välja ainult selle osa ja annab selle rakendusele virtuaalmoodulina `virtual:kasutusjuhend`, nii et arendaja osa siit failist rakendusse ei jõua. Kui märgend puudub, on kaks korda või vales järjekorras, katkeb koostamine veaga.
 
-Lehel parsib teksti `parseManual` failis `src/lib/manual.ts`. See tunneb ainult juhendi enda vahendeid: teise ja kolmanda taseme pealkirjad, lõigud, nummerdatud ja nummerdamata loendid ning tühjad read. Kõik muu jääb lihttekstiks koos märgistusmärkidega. Juhendis tähendab `##` lehe pealkirja, mille leht võtab tekstimoodulist, ja `###` saab lehel teise taseme pealkirjaks. HTML-i ega Markdowni teeki ei kasutata.
+Lehel parsib teksti `parseManual` failis `src/lib/manual.ts`. See tunneb ainult juhendi enda vahendeid: teise ja kolmanda taseme pealkirjad, lõigud, nummerdatud ja nummerdamata loendid ning tühjad read. Kõik muu jääb lihttekstiks koos märgistusmärkidega. Juhendis tähendab `##` lehe pealkirja, mille leht võtab tekstimoodulist, ja `###` saab lehel teise taseme pealkirjaks. Sama tuuma, `parseBlocks`, kasutab ka muudatuste logi. HTML-i ega Markdowni teeki ei kasutata.
 
 Kui muudad juhendis nupu või teate nime, muuda sama ka failis `src/i18n/et.ts` või vastupidi. Test `src/lib/manual.test.ts` kontrollib, et juhendis nimetatud nupud, väljad ja teated on rakenduses endiselt täpselt samas sõnastuses.
+
+### Muudatuste logi
+
+Rakenduse muudatuste logi on failis [CHANGELOG.md](CHANGELOG.md) hoidla juurkaustas. See on ainus koht, kuhu muudatused kirja pannakse. Logi järgib tava Keep a Changelog 2.0.0 ja neid kokkuleppeid:
+
+- Esimene rida on `# Muudatuste logi`, selle järel sissejuhatavad lõigud.
+- Iga uuendus on teise taseme pealkiri, mille tekst on kuupäev eesti moodi: päev ilma eesnullita, kuu sõnana, aasta, näiteks `## 12. detsember 2026`. Uusim uuendus on esimene ja ükski kuupäev ei kordu.
+- Jaotist „Avaldamata“ ei ole, sest rakendus avaldatakse iga liitmisega.
+- Pealkirja järel võib olla kokkuvõte, üks lõik ühe või kahe lausega.
+- Siis üks või mitu kolmanda taseme jaotist ainult nendest ja selles järjekorras: „Lisatud“, „Muudetud“, „Iganenud“, „Eemaldatud“, „Parandatud“, „Turvalisus“. Tühja jaotist ei ole.
+- Iga jaotise järel on üks täppidega loend ja mitte midagi muud. Üks muudatus loendi punkti kohta, kirjutatud nii, nagu see inimese jaoks muutus, lihtsas eesti keeles ja rakenduse enda sõnadega.
+- Tabeleid, emojisid, pilte ega HTML-i ei kasutata. Lingid on kujul `[tekst](https://…)` ja lingi tekst ütleb, kuhu link viib.
+
+Iga tõmbetaotlus (pull request), mis muudab midagi, mida kasutaja märkab, lisab samas taotluses logisse rea tänase kuupäeva alla. Kui tänase kuupäevaga pealkirja veel ei ole, lisa see kõige ette.
+
+Kui muudatus tuli tõmbetaotluse kaudu või vastab mõnele probleemile (issue), lisa rea lõppu link sellele, näiteks „([tõmbetaotlus 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))“. Kui tõmbetaotlus on suurem töö, lisa lingi järele ka tegija nimi, nii nagu ta soovib end nimetada. Projekti omanikku ja tema tehisabilist logis ei nimetata.
+
+Rakendus näitab logi kasutusjuhendi lehel juhendi järel. Lehe alguses on link „Liigu muudatuste logi juurde“, siis juhend, siis kümme uusimat uuendust; kui uuendusi on rohkem, lõpeb leht lingiga täielikule failile GitHubis. Vite'i lisamoodul `muudatuste-logi` failis `vite.config.ts` loeb faili koostamise ajal ja annab rakendusele ainult uuendused, sissejuhatus rakendusse ei jõua. Kokkuleppeid kontrollib `checkChangelog` failis `src/lib/changelog.ts`. Sama kontrolli teevad koostamine ja ühiktest `src/lib/changelog.test.ts`: kui fail puudub, uuendust pole või mõni kokkulepe on rikutud, katkeb koostamine veaga, mis ütleb rea numbri ja mida parandada.
+
+Uuenduste märkmed, näiteks GitHubi väljalaske tekst või sõnum kasutajatele, võetakse sellest failist. Eraldi neid ei peeta.
 
 ### Andmeallikad
 
@@ -310,7 +332,7 @@ Ehitatud käitumine:
 - Ühendus: brauseri võrguühenduseta märget loetakse uuesti iga lehele naasmise korral ja iga õnnestunud päring tühistab selle; „Uuenda“ proovib alati võrku. Ühenduse kadumine näidatakse kohe, kuid teatatakse alles 5 sekundi pärast, nii et võrgu vahetus ei ütle „kadunud“ ja siis „taastunud“. Pärast lahtilukustamist öeldakse „taastunud“ ainult siis, kui uued andmed on saabunud.
 - Asukoht: asukohaluba ei küsita lehe laadimisel, vaid alles pärast asukohanupu vajutamist. Asukohta kasutatakse ainult seadmes, see ei jõua logidesse, aadressidesse ega päringutesse. Päringud küsivad suurt täpsust; esimene vajutus lepib kuni minut vana asukohaga, „Uuenda asukohta“ küsib värsket. Tulemused teatatakse. Pärast esimest õnnestunud asukohta liigub fookus lähima peatuse lingile, kui inimene pole pärast vajutust mujale liikunud (fookus on nupul või lehe kehal, sest WebKit ei anna puudutatud nupule fookust, ja vahepeal pole fookus mujale jõudnud), ka siis, kui peatuste nimekiri saabub pärast asukohta. „Uuenda asukohta“ ja iga ebaõnnestumine jätavad fookuse nupule. Keelatud, kättesaamatu ja aegunud päringul on igaühel oma tekst. Keelatud asukoha tekst ei nimeta menüüteed ja on eri Safaris („Safari seadetes“), avakuva rakenduses („seadme seadetes“, iPhone'is ja iPadis) ning muudes brauserites, ka iOS-i Chrome'is ja Firefoxis („brauseri seadetes“). Päring, mis 30 sekundi jooksul ei vasta (näiteks vastamata loaküsimus), lõpeb aegumise tekstiga. Ebaõnnestunud „Uuenda asukohta“ jätab eelmise loendi alles ja ütleb seda.
 - Peatuste nimekirja tõrke korral ütlevad nii avaleht kui ka peatuse aadress „Peatuste nimekirja ei õnnestunud laadida.“ ja pakuvad päris nuppu „Proovi uuesti“ (avakuva rakendusel pole uuesti laadimist). Ebaõnnestunud kordus teatatakse uuesti. Õnnestunud kordus ütleb avalehel „Peatuste nimekiri laaditud.“ ja viib fookuse asukohanupule või avab peatuse aadressil peatuse fookusega pealkirjal, mõlemal juhul ainult siis, kui inimene pole vahepeal mujale liikunud. Aeglasel esimesel laadimisel näitab `index.html` enne rakenduse käivitumist sõna „Laen“.
-- Kasutusjuhend (`/juhend`): „Tagasi“, pealkiri „Kasutusjuhend“, siis juhendi jaotised teise taseme pealkirjadega, lõigud ja loendid. Lehel pole olekupiirkonda, taimereid ega teateid. Juhendi avamine peatuse lehelt peatab selle peatuse päringud; tagasi tulles avaneb peatus uuesti nagu esimesel korral: üks päring ja üks avamisteade. Otse avatud `/juhend` töötab ka võrguühenduseta, sest tekst on rakenduse sees.
+- Kasutusjuhend (`/juhend`): „Tagasi“, pealkiri „Kasutusjuhend“, link „Liigu muudatuste logi juurde“, siis juhendi jaotised teise taseme pealkirjadega, lõigud ja loendid, siis teise taseme pealkiri „Muudatuste logi“, iga uuenduse kuupäev kolmanda ja jaotiste nimed neljanda taseme pealkirjana koos loenditega. Link viib fookuse pealkirjale „Muudatuste logi“ ja kerib selle nähtavale, aadressi muutmata ja ajalukku kirjet lisamata, nii et esimene „Tagasi“ lahkub lehelt. Lehel pole olekupiirkonda, taimereid ega teateid. Juhendi avamine peatuse lehelt peatab selle peatuse päringud; tagasi tulles avaneb peatus uuesti nagu esimesel korral: üks päring ja üks avamisteade. Otse avatud `/juhend` töötab ka võrguühenduseta, sest tekst on rakenduse sees.
 - Avakuva rakendus: nimi „Tallinna väljumised“, olekuriba värv on lehe taust iga ekraani ülaosas (#ffffff hele, #121212 tume). Ajutised ikoonid on täiesti läbipaistmatud.
 
 Mida on kontrollitud: automaatsed testid (vt „Testimine“) on regressioonikaitse. Need ei tõesta, mida VoiceOver või NVDA tegelikult ütleb. Seisuga 12. detsember 2026 ei ole tehtud ühtegi VoiceOveri seanssi iPhone'is ega Macis ega ühtegi NVDA seanssi. Kontrollimata on kõik seadmel tehtavad kontrollid, sealhulgas:
@@ -321,6 +343,7 @@ Mida on kontrollitud: automaatsed testid (vt „Testimine“) on regressioonikai
 - tagasi liikumine lingiga ja kahe sõrme hõõrumisžestiga, fookus aktiveeritud lingil (ootel);
 - otsingu avamine ja sulgemine, sealhulgas klahv Esc riistvaraklaviatuuril, ekraaniklaviatuuri avanemine samast puudutusest ja otsinguklahvi käitumine (ootel);
 - kasutusjuhendi leht: lugemisjärjekord, pealkirjade rootor, tagasi liikumine jaluse lingile (ootel);
+- muudatuste logi: link „Liigu muudatuste logi juurde“ viib VoiceOveri kursori pealkirjale „Muudatuste logi“ ka puudutusega, esimene „Tagasi“ lahkub lehelt, kuupäevad loetakse õigesti ja pealkirjade rootoris on tasemed kaks, kolm ja neli (ootel);
 - suurim tekstisuurus, 200 protsendi suurendus, tume režiim, vähendatud liikumine ja avakuva rakenduse paigaldamine (ootel);
 - VoiceOver Macis Safaris ja Chrome'is ning NVDA Windowsis (ootel).
 
@@ -328,7 +351,7 @@ Rakendus on selleks serveeritud Tailscale'i kaudu (vt „Testimine Tailscale'i v
 
 ### Testimine
 
-- Ühiktestid (Vitest, vaikimisi jsdom): parser näidisvastustega (kehtiv, tühi, vigane, osaline, südaööd ületav, teises kodeeringus, ainult päis), ajad, kaugused ja nende ümardamine, väljumiste rühmitamine ja aegunud read, ajastus, otsing, peatuste faili lugemine ja hoidlas olev `public/stops.json`, kasutusjuhendi lõikamine ja parsimine, kõigi lausete sõnastus (`src/i18n/et.test.ts`), värvikontrastid ning jsdom-is komponentide käitumine (näiteks peatuse lehe jätkamine taustalt). Näidisfaile lugevad testid vajavad faili algusesse `// @vitest-environment node`. Komponenditestid kutsuvad `cleanup` ise; võltstaimeritega renderdab React iga `act`'i lõpus, nii et teate ilmumiseks on vaja veel üks lühike edasikerimine.
+- Ühiktestid (Vitest, vaikimisi jsdom): parser näidisvastustega (kehtiv, tühi, vigane, osaline, südaööd ületav, teises kodeeringus, ainult päis), ajad, kaugused ja nende ümardamine, väljumiste rühmitamine ja aegunud read, ajastus, otsing, peatuste faili lugemine ja hoidlas olev `public/stops.json`, kasutusjuhendi lõikamine ja parsimine, muudatuste logi kokkulepped (iga rikkumise viis eraldi) ja hoidlas olev `CHANGELOG.md`, kõigi lausete sõnastus (`src/i18n/et.test.ts`), värvikontrastid ning jsdom-is komponentide käitumine (näiteks peatuse lehe jätkamine taustalt). Näidisfaile lugevad testid vajavad faili algusesse `// @vitest-environment node`. Komponenditestid kutsuvad `cleanup` ise; võltstaimeritega renderdab React iga `act`'i lõpus, nii et teate ilmumiseks on vaja veel üks lühike edasikerimine.
 - Brauseritestid (Playwright) käivad ainult Chromiumis, Pixel 7 profiiliga, keeles `et-EE` ja ajavööndis Europe/Tallinn. Need ei tõesta midagi Safari, WebKiti ega VoiceOveri kohta (vt märkust faili `e2e/helpers.ts` alguses). Kus need jäljendavad WebKiti, näiteks klõpsuga, mis nupule fookust ei anna, jäljendavad nad ainult üht teadaolevat erinevust.
 - Teenustöötaja on testides blokeeritud (`serviceWorkers: 'block'`), et `page.route` saaks reaalajavoogu matkida; `e2e/helpers.ts` koostab realistlikke SIRI vastuseid praeguse Tallinna teenusepäeva aja järgi. Projekt `pwa` lubab teenustöötaja ja kontrollib ainult seda, mida töötaja võrguühenduseta serveerib (`e2e/offline.spec.ts`).
 - axe-core kontrollib WCAG 2.0, 2.1 ja 2.2 A ja AA märgenditega ning test kukub tõsiste ja kriitiliste rikkumiste peale. Kontrollitud olekud: algus, asukoht leitud, ligikaudne, keelatud, aegunud päring, ebaõnnestunud uuendus, otsing suletud ja avatud, otsitud, tulemusteta, lühendatud, peatuste nimekirja tõrge (avalehel ja peatuse aadressil), peatuse leht, kättesaamatu, tühi, aegunud, kõik möödas, võrguühenduseta ja kasutusjuhend, heledas ja tumedas ning 320 piksli laiusel 200 protsendi tekstiga.
@@ -402,4 +425,5 @@ The app is live at https://jakobrosin.github.io/tallinna-valjumised/.
 This is not an official app of the City of Tallinn.
 The code is released under the MIT licence (see `LICENSE`); the stop and departure data belong to the city's public data, not to this licence.
 To run it locally: `npm install`, then `npm run dev` (Node 22.18 or newer).
+The changelog is `CHANGELOG.md`, in Estonian, one dated heading per release with a fixed set of sections; a test enforces its conventions and the app shows its newest releases below the manual.
 The user manual is the section „Kasutusjuhend“ and is also shown inside the app; contributor documentation, including data sources, testing and deployment, is the section „Arendajale“, and `CLAUDE.md` has the full working rules in English.

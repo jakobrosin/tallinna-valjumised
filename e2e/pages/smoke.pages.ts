@@ -98,6 +98,35 @@ test('a cold deep link to the manual is answered by 404.html and shows the manua
   await expect(page.getByRole('link', { name: 'Tagasi' })).toHaveAttribute('href', PAGES_PREFIX)
 })
 
+test('the changelog shows on the manual page under the prefix; the jump keeps the address and one Back leaves', async ({
+  page,
+}) => {
+  await page.goto(at())
+  await page.getByRole('contentinfo').getByRole('link', MANUAL_LINK).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Kasutusjuhend' })).toBeFocused()
+  const changelog = page.getByRole('heading', { level: 2, name: 'Muudatuste logi' })
+  await expect(changelog).toBeAttached()
+  // The newest release from CHANGELOG.md, a date written out, with its sections and their lists.
+  await expect(page.getByRole('heading', { level: 3 }).first()).toHaveText(/^[1-9]\d?\. \p{Ll}+ \d{4}$/u)
+  await expect(page.getByRole('heading', { level: 4 }).first()).toHaveText(
+    /^(Lisatud|Muudetud|Iganenud|Eemaldatud|Parandatud|Turvalisus)$/,
+  )
+  expect(await page.locator('.changelog li').count()).toBeGreaterThan(0)
+
+  const entries = await page.evaluate(() => history.length)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Liigu muudatuste logi juurde' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(changelog).toBeFocused()
+  await expect(page).toHaveURL(`${PAGES_ORIGIN}${PAGES_PREFIX}juhend`)
+  expect(await page.evaluate(() => history.length)).toBe(entries)
+  await expectNoSeriousA11yViolations(page)
+
+  await page.goBack()
+  await expect(page).toHaveURL(`${PAGES_ORIGIN}${PAGES_PREFIX}`)
+  await expect(page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)).toBeFocused()
+})
+
 test('an unknown address under the prefix gets the first screen, an unknown stop its own page', async ({ page }) => {
   expect((await page.goto(at('no/such/page')))?.status()).toBe(404)
   await expect(page.getByRole('heading', HOME_H1)).toBeVisible()

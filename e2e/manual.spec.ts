@@ -1,6 +1,10 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { MONTHS } from '../src/i18n/months.ts'
+import { CHANGELOG_URL, RELEASES_SHOWN, extractChangelog, parseChangelog } from '../src/lib/changelog.ts'
+import { splitInline } from '../src/lib/manual.ts'
 import { SIRI_URL, announcements, focusBody, mockSiri, recordAnnouncements } from './helpers.ts'
 
 /**
@@ -8,9 +12,11 @@ import { SIRI_URL, announcements, focusBody, mockSiri, recordAnnouncements } fro
  * reached by the link "Kasutusjuhend" first in the footer of every other
  * screen. Its text is the part of README.md between the markers, put in the
  * bundle at build time. The page has the Back link, the level-one heading
- * "Kasutusjuhend" and the manual's sections as level-two headings; no
- * status region, no timers, nothing announced. Chromium only (see
- * e2e/helpers.ts).
+ * "Kasutusjuhend", the link "Liigu muudatuste logi juurde", the manual's
+ * sections as level-two headings, then the changelog from CHANGELOG.md: the
+ * level-two heading "Muudatuste logi", release dates as level-three and
+ * section names as level-four headings. No status region, no timers,
+ * nothing announced. Chromium only (see e2e/helpers.ts).
  */
 
 const MANUAL_LINK = { name: 'Kasutusjuhend' }
@@ -27,6 +33,18 @@ const SECTIONS = [
   'Sinu andmed',
 ]
 const VERSION = /^Tallinna väljumised\. Versioon /
+const JUMP_LINK = { name: 'Liigu muudatuste logi juurde' }
+const CHANGELOG_HEADING = { level: 2, name: 'Muudatuste logi' } as const
+
+/** The releases the page should show, read from the real file the way the build reads it. */
+const CHANGELOG_FILE = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8')
+const SHOWN = extractChangelog(CHANGELOG_FILE, MONTHS)
+const RELEASES = parseChangelog(SHOWN.markdown)
+/** A list item's text as the page renders it: a link's text without its markdown. */
+const rendered = (text: string) =>
+  splitInline(text)
+    .map((part) => part.text)
+    .join('')
 
 /** The direct children of each landmark in the accessibility tree, as aria-snapshot lines. */
 async function tree(page: Page): Promise<string[]> {
@@ -52,10 +70,13 @@ async function expectManualPage(page: Page) {
   await expect(page).toHaveURL(/\/juhend$/)
   await expect(page).toHaveTitle(TITLE)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kasutusjuhend')
-  // One h1, then the sections as level-two headings in order, nothing deeper.
+  // One h1, the manual's sections and then the changelog as level-two headings, in order.
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(SECTIONS)
-  expect(await page.locator('h3, h4, h5, h6').count()).toBe(0)
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([...SECTIONS, 'Muudatuste logi'])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(RELEASES.map((r) => r.date))
+  expect(await page.locator('h5, h6').count()).toBe(0)
+  // The link that jumps to the changelog comes directly after the heading.
+  await expect(page.getByRole('main').getByRole('link', JUMP_LINK)).toBeVisible()
   // No status region and no link to itself in the footer.
   await expect(page.getByRole('status')).toHaveCount(0)
   await expect(page.locator('[aria-live]')).toHaveCount(0)
@@ -87,7 +108,8 @@ test.describe('the manual page', () => {
     expect(lines[0]).toBe('- main:')
     expect(lines[1]).toMatch(/^ {2}- link "Tagasi"/)
     expect(lines[2]).toBe('  - heading "Kasutusjuhend" [level=1]')
-    expect(lines[3]).toMatch(/^ {2}- paragraph: Tallinna väljumised näitab/)
+    expect(lines[3]).toMatch(/^ {2}- link "Liigu muudatuste logi juurde"/)
+    expect(lines[4]).toMatch(/^ {2}- paragraph: Tallinna väljumised näitab/)
     expect(lines.at(-2)).toBe('- contentinfo:')
     expect(lines.at(-1)).toMatch(/^ {2}- paragraph: Tallinna väljumised\. Versioon /)
 
@@ -101,18 +123,21 @@ test.describe('the manual page', () => {
   test('renders the manual\'s lists as real lists and its text as text', async ({ page }) => {
     await page.goto('/juhend')
     const main = page.getByRole('main')
-    // Ordered lists in five sections, unordered in the rest; every one has items.
-    expect(await main.locator('ol').count()).toBe(5)
-    expect(await main.locator('ul').count()).toBeGreaterThan(5)
+    // Ordered lists in five sections of the manual, unordered in the rest and in the changelog.
+    expect(await main.locator('.manual:not(.changelog) ol').count()).toBe(5)
+    expect(await main.locator('.changelog ol').count()).toBe(0)
+    expect(await main.locator('.manual:not(.changelog) ul').count()).toBeGreaterThan(5)
     await expect(main.locator('ol').first().getByRole('listitem')).toHaveCount(3)
-    await expect(main.getByText('Lähim peatus Hobujaama, 60 meetrit.', { exact: false })).toBeVisible()
-    await expect(main.getByText('Klaviatuuril sulgeb otsingu ka klahv Esc.', { exact: false })).toBeVisible()
+    // The manual part only: the changelog quotes some of the same sentences.
+    const manual = main.locator('.manual:not(.changelog)')
+    await expect(manual.getByText('Lähim peatus Hobujaama, 60 meetrit.', { exact: false })).toBeVisible()
+    await expect(manual.getByText('Klaviatuuril sulgeb otsingu ka klahv Esc.', { exact: false })).toBeVisible()
     // Nothing of the contributor documentation reached the page.
     await expect(main.getByText('Arendajale')).toHaveCount(0)
     await expect(main.getByText('npm run')).toHaveCount(0)
     // Text only: no element the manual's markdown could have produced besides these.
     const tags = await main.evaluate((m) => [...new Set([...m.querySelectorAll('*')].map((e) => e.tagName.toLowerCase()))].sort())
-    expect(tags).toEqual(['a', 'div', 'h1', 'h2', 'li', 'ol', 'p', 'ul'])
+    expect(tags).toEqual(['a', 'div', 'h1', 'h2', 'h3', 'h4', 'li', 'ol', 'p', 'ul'])
   })
 
   test('keyboard only: Tab to the footer link, Enter, Shift-Tab to Back, Enter', async ({ page }) => {
@@ -130,6 +155,10 @@ test.describe('the manual page', () => {
     await expectManualPage(page)
     const heading = page.getByRole('heading', { level: 1, name: 'Kasutusjuhend' })
     await expect(heading).toBeFocused()
+    // From the heading, Tab reaches the jump link first.
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', JUMP_LINK)).toBeFocused()
+    // The heading is not a Tab stop, so Shift-Tab from the jump link reaches Back.
     await page.keyboard.press('Shift+Tab')
     await expect(page.getByRole('link', { name: 'Tagasi' })).toBeFocused()
     await page.keyboard.press('Enter')
@@ -224,6 +253,8 @@ test.describe('the manual page', () => {
         client: document.documentElement.clientWidth,
       }))
       expect(scroll, `${mode.scheme}, big ${mode.big}: horizontal overflow`).toBeLessThanOrEqual(client)
+      const box = await page.getByRole('link', JUMP_LINK).boundingBox()
+      expect(box!.height, `${mode.scheme}, big ${mode.big}: jump link height`).toBeGreaterThanOrEqual(44)
     }
   })
 
@@ -258,4 +289,163 @@ test('the manual links to Apple’s and Google’s own help pages, as ordinary l
   }
   // The raw markdown never shows: no brackets left around a link.
   await expect(main.getByText('](https', { exact: false })).toHaveCount(0)
+})
+
+test.describe('the changelog on the manual page', () => {
+  test('keyboard: Tab to "Liigu muudatuste logi juurde", Enter moves focus to the changelog heading; no address change, nothing announced, one Back leaves', async ({
+    page,
+  }) => {
+    await recordAnnouncements(page)
+    await page.goto('/')
+    const footerLink = page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)
+    await footerLink.click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Kasutusjuhend' })).toBeFocused()
+    const url = page.url()
+    const entries = await page.evaluate(() => history.length)
+
+    const jump = page.getByRole('link', JUMP_LINK)
+    await expect(jump).toHaveAttribute('href', '#muudatuste-logi')
+    const box = await jump.boundingBox()
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+    await page.keyboard.press('Tab')
+    await expect(jump).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    const heading = page.getByRole('heading', CHANGELOG_HEADING)
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveAttribute('tabindex', '-1')
+    await expect(heading).toBeInViewport()
+    // The address and the history are exactly as before: no fragment, no new entry.
+    expect(page.url()).toBe(url)
+    expect(await page.evaluate(() => history.length)).toBe(entries)
+    // Tab from the heading goes on into the changelog, not back to the top.
+    await page.keyboard.press('Tab')
+    const next = await page.evaluate(() => document.activeElement?.closest('.changelog') !== null)
+    expect(next).toBe(true)
+    await expect(page.getByRole('status')).toHaveCount(0)
+    await expect(page.locator('[aria-live]')).toHaveCount(0)
+
+    // One Back, the browser's own, leaves the page with focus on the footer link that opened it.
+    await page.goBack()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+    await expect(footerLink).toBeFocused()
+    expect(await announcements(page)).toEqual([])
+  })
+
+  test('the jump works where a click does not focus the link (WebKit), and the Back link still leaves in one step', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('contentinfo').getByRole('link', MANUAL_LINK).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Kasutusjuhend' })).toBeFocused()
+    const url = page.url()
+    const entries = await page.evaluate(() => history.length)
+
+    await focusBody(page)
+    await page.getByRole('link', JUMP_LINK).dispatchEvent('click')
+    const heading = page.getByRole('heading', CHANGELOG_HEADING)
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    expect(page.url()).toBe(url)
+    expect(await page.evaluate(() => history.length)).toBe(entries)
+
+    // A real click as well, after scrolling back to the top.
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.getByRole('link', JUMP_LINK).click()
+    await expect(heading).toBeFocused()
+    expect(page.url()).toBe(url)
+
+    await page.getByRole('link', { name: 'Tagasi' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)).toBeFocused()
+  })
+
+  test('heading levels run unbroken: h1, the manual as h2, "Muudatuste logi" as h2, dates as h3, sections as h4', async ({
+    page,
+  }) => {
+    await page.goto('/juhend')
+    const headings = await page
+      .getByRole('main')
+      .locator('h1, h2, h3, h4, h5, h6')
+      .evaluateAll((els) => els.map((e) => ({ level: Number(e.tagName[1]), text: e.textContent ?? '' })))
+    const expected = [
+      { level: 1, text: 'Kasutusjuhend' },
+      ...SECTIONS.map((text) => ({ level: 2, text })),
+      { level: 2, text: 'Muudatuste logi' },
+      ...RELEASES.flatMap((r) => [{ level: 3, text: r.date }, ...r.sections.map((sec) => ({ level: 4, text: sec.name }))]),
+    ]
+    expect(headings).toEqual(expected)
+    // No level is skipped anywhere.
+    headings.forEach((h, i) => {
+      if (i > 0) expect(h.level, `${h.text} after ${headings[i - 1].text}`).toBeLessThanOrEqual(headings[i - 1].level + 1)
+    })
+  })
+
+  test('the newest release is first, with its summary, and every entry of the file is a list item under its section', async ({
+    page,
+  }) => {
+    await page.goto('/juhend')
+    const changelog = page.locator('.changelog')
+    const newest = RELEASES[0]
+    await expect(changelog.getByRole('heading', { level: 3 }).first()).toHaveText(newest.date)
+    // The release heading comes straight after "Muudatuste logi", then the summary paragraph.
+    const order = await changelog.evaluate((el) => [...el.children].slice(0, 3).map((c) => `${c.tagName.toLowerCase()}: ${c.textContent}`))
+    expect(order[0]).toBe('h2: Muudatuste logi')
+    expect(order[1]).toBe(`h3: ${newest.date}`)
+    if (newest.summary) expect(order[2]).toBe(`p: ${rendered(newest.summary)}`)
+
+    const lists = changelog.locator('ul')
+    const sections = RELEASES.flatMap((r) => r.sections)
+    await expect(lists).toHaveCount(sections.length)
+    for (const [i, section] of sections.entries()) {
+      const list = lists.nth(i)
+      // Each list follows its own section heading.
+      expect(await list.evaluate((ul) => ul.previousElementSibling?.textContent)).toBe(section.name)
+      await expect(list.getByRole('listitem')).toHaveText(section.items.map((item) => rendered(item.paragraphs.join(' '))))
+    }
+    // The introduction about the convention is for the repository, not the page.
+    await expect(page.getByText('Keep a Changelog')).toHaveCount(0)
+    // A link in an entry is an ordinary https link; no markdown shows.
+    for (const href of await changelog.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))) {
+      expect(href).toMatch(/^https:\/\//)
+    }
+    await expect(changelog.getByText('](https', { exact: false })).toHaveCount(0)
+  })
+
+  test('older releases are linked on GitHub only when the file has more than ten', async ({ page }) => {
+    await page.goto('/juhend')
+    const older = page.getByRole('link', { name: 'muudatuste logi täisversioonis GitHubis' })
+    if (SHOWN.older) {
+      await expect(older).toHaveAttribute('href', CHANGELOG_URL)
+      await expect(older.locator('xpath=..')).toHaveText('Vanemad muudatused on kirjas muudatuste logi täisversioonis GitHubis.')
+      await expect(page.getByRole('heading', { level: 3 })).toHaveCount(RELEASES_SHOWN)
+    } else {
+      await expect(older).toHaveCount(0)
+    }
+  })
+
+  test('axe after the jump, in light and dark and at 320 pixels with 200 percent text', async ({ page }) => {
+    await page.goto('/juhend')
+    await page.getByRole('link', JUMP_LINK).click()
+    await expect(page.getByRole('heading', CHANGELOG_HEADING)).toBeFocused()
+    for (const mode of [
+      { scheme: 'light' as const, big: false },
+      { scheme: 'dark' as const, big: false },
+      { scheme: 'light' as const, big: true },
+      { scheme: 'dark' as const, big: true },
+    ]) {
+      await page.emulateMedia({ colorScheme: mode.scheme })
+      if (mode.big) {
+        await page.setViewportSize({ width: 320, height: 640 })
+        await page.evaluate(() => {
+          document.documentElement.style.fontSize = '200%'
+        })
+      }
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+      const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`), `${mode.scheme}, big ${mode.big}`).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    }
+  })
 })
