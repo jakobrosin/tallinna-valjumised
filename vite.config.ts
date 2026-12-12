@@ -1,10 +1,12 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { MONTHS } from './src/i18n/months.ts'
+import { extractChangelog } from './src/lib/changelog.ts'
 import { extractManual } from './src/lib/manual.ts'
 import { tallinnIsoDate } from './src/lib/tallinnDate.ts'
 
@@ -110,6 +112,37 @@ function manualPlugin(): Plugin {
 }
 
 /**
+ * The changelog („Muudatuste logi“) has one source too: CHANGELOG.md in the
+ * repository root. This plugin checks the whole file against its
+ * conventions (src/lib/changelog.ts) and exposes the newest releases as the
+ * virtual module `virtual:muudatuste-logi` (`{ markdown, older }`), which the
+ * manual page shows after the manual. A missing file, a file without a
+ * release or any broken convention throws, with the line and what to fix,
+ * which fails the build, the dev server and the unit tests. The file is
+ * watched, so an edit shows up in the dev server.
+ */
+const CHANGELOG_MODULE = 'virtual:muudatuste-logi'
+const CHANGELOG = fileURLToPath(new URL('./CHANGELOG.md', import.meta.url))
+
+function changelogPlugin(): Plugin {
+  const resolvedId = `\0${CHANGELOG_MODULE}`
+  return {
+    name: 'muudatuste-logi',
+    resolveId(id) {
+      return id === CHANGELOG_MODULE ? resolvedId : undefined
+    },
+    load(id) {
+      if (id !== resolvedId) return undefined
+      this.addWatchFile(CHANGELOG)
+      if (!existsSync(CHANGELOG)) {
+        throw new Error('CHANGELOG.md is missing from the repository root; the manual page shows it (see „Muudatuste logi“ in README.md).')
+      }
+      return `export default ${JSON.stringify(extractChangelog(readFileSync(CHANGELOG, 'utf8'), MONTHS))}\n`
+    },
+  }
+}
+
+/**
  * The build date in Europe/Tallinn, shown as "Versioon 12. detsember 2026"
  * at the end of every screen (decision D10). Written into the bundle as a
  * constant, so no inline script is needed and the CSP stays as it is.
@@ -124,6 +157,7 @@ export default defineConfig({
   plugins: [
     react(),
     manualPlugin(),
+    changelogPlugin(),
     cspPlugin(),
     staticHostFilesPlugin(),
     VitePWA({

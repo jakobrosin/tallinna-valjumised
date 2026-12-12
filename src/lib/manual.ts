@@ -6,12 +6,13 @@
  * in the page and turns that text into blocks that the view renders as
  * text, never as HTML.
  *
- * The parser understands exactly the subset the manual uses: headings of
- * levels two and three, paragraphs, ordered lists, unordered lists and
- * blank lines, and inside a paragraph or list item one inline construct, a
- * link written as [text](https://address). Anything else (other heading
- * levels, quotes, code, tables, emphasis, links to anything but https) is
- * kept as plain text, markup characters included.
+ * The parser understands exactly the subset the manual and the changelog
+ * use: headings of the levels the caller allows, paragraphs, ordered lists,
+ * unordered lists and blank lines, and inside a paragraph or list item one
+ * inline construct, a link written as [text](https://address). Anything
+ * else (other heading levels, quotes, code, tables, emphasis, links to
+ * anything but https) is kept as plain text, markup characters included.
+ * The changelog (src/lib/changelog.ts) uses the same core, `parseBlocks`.
  */
 
 export const MANUAL_START = '<!-- kasutusjuhend:algus -->'
@@ -64,7 +65,19 @@ export type ManualBlock =
   | { kind: 'paragraph'; text: string }
   | { kind: 'list'; ordered: boolean; start: number; items: ManualListItem[] }
 
-const HEADING = /^(#{2,3}) +(.+?)\s*$/
+/**
+ * A block of the shared markdown subset, as `parseBlocks` reads it: a
+ * heading keeps its number of `#` characters as `depth`, and every block
+ * records the line it starts on (counted from one), so a checker can say
+ * where a problem is. The manual (`parseManual`) and the changelog
+ * (src/lib/changelog.ts) are both read with it.
+ */
+export type MarkdownBlock =
+  | { kind: 'heading'; depth: number; text: string; line: number }
+  | { kind: 'paragraph'; text: string; line: number }
+  | { kind: 'list'; ordered: boolean; start: number; items: ManualListItem[]; line: number }
+
+const HEADING = /^(#{1,6}) +(.+?)\s*$/
 const UNORDERED = /^[-*] +(.*)$/
 const ORDERED = /^(\d{1,9})\. +(.*)$/
 /** A continuation of a list item is indented by at least two spaces (or a tab). */
@@ -79,22 +92,25 @@ function listItemStart(line: string): { ordered: boolean; number: number; text: 
 }
 
 /**
- * The manual's markdown as blocks. Lines of one paragraph are joined with a
- * space. A list runs while its lines are items of the same kind; a blank
- * line between two such items does not end it. A line indented under an
- * item continues that item's paragraph, or starts a new paragraph inside the
- * item when a blank line came before it.
+ * The shared core: markdown as blocks. Only headings whose number of `#`
+ * characters is in `headingDepths` are headings; any other heading line is
+ * kept as paragraph text, markup characters included. Lines of one
+ * paragraph are joined with a space. A list runs while its lines are items
+ * of the same kind; a blank line between two such items does not end it. A
+ * line indented under an item continues that item's paragraph, or starts a
+ * new paragraph inside the item when a blank line came before it.
  */
-export function parseManual(markdown: string): ManualBlock[] {
-  const lines = markdown.replace(/^﻿/, '').split(/\r?\n/)
-  const blocks: ManualBlock[] = []
+export function parseBlocks(markdown: string, headingDepths: readonly number[]): MarkdownBlock[] {
+  const lines = markdown.replace(/^\uFEFF/, '').split(/\r?\n/)
+  const blocks: MarkdownBlock[] = []
   let paragraph: string[] = []
-  let list: Extract<ManualBlock, { kind: 'list' }> | null = null
+  let paragraphLine = 0
+  let list: Extract<MarkdownBlock, { kind: 'list' }> | null = null
   /** A blank line was seen since the last line that belonged to the open list. */
   let blankInList = false
 
   const endParagraph = () => {
-    if (paragraph.length > 0) blocks.push({ kind: 'paragraph', text: paragraph.join(' ') })
+    if (paragraph.length > 0) blocks.push({ kind: 'paragraph', text: paragraph.join(' '), line: paragraphLine })
     paragraph = []
   }
   const endList = () => {
@@ -102,16 +118,17 @@ export function parseManual(markdown: string): ManualBlock[] {
     blankInList = false
   }
 
-  for (const raw of lines) {
+  lines.forEach((raw, index) => {
+    const lineNumber = index + 1
     const line = raw.replace(/\s+$/, '')
     if (line.trim() === '') {
       endParagraph()
       if (list) blankInList = true
-      continue
+      return
     }
 
     if (list) {
-      const open: Extract<ManualBlock, { kind: 'list' }> = list
+      const open: Extract<MarkdownBlock, { kind: 'list' }> = list
       const indented = INDENTED.exec(line)
       if (indented && indented[1].trim() !== '') {
         const item = open.items[open.items.length - 1]
@@ -119,42 +136,61 @@ export function parseManual(markdown: string): ManualBlock[] {
         if (blankInList) item.paragraphs.push(text)
         else item.paragraphs[item.paragraphs.length - 1] += ` ${text}`
         blankInList = false
-        continue
+        return
       }
       const start = listItemStart(line)
       if (start && start.ordered === open.ordered) {
         open.items.push({ paragraphs: [start.text] })
         blankInList = false
-        continue
+        return
       }
       endList()
     }
 
     const heading = HEADING.exec(line)
-    if (heading) {
+    if (heading && headingDepths.includes(heading[1].length)) {
       endParagraph()
-      blocks.push({ kind: 'heading', level: heading[1].length === 2 ? 1 : 2, text: heading[2] })
-      continue
+      blocks.push({ kind: 'heading', depth: heading[1].length, text: heading[2], line: lineNumber })
+      return
     }
 
     const start = listItemStart(line)
     if (start) {
       endParagraph()
-      const opened: Extract<ManualBlock, { kind: 'list' }> = {
+      const opened: Extract<MarkdownBlock, { kind: 'list' }> = {
         kind: 'list',
         ordered: start.ordered,
         start: start.number,
         items: [{ paragraphs: [start.text] }],
+        line: lineNumber,
       }
       blocks.push(opened)
       list = opened
-      continue
+      return
     }
 
+    if (paragraph.length === 0) paragraphLine = lineNumber
     paragraph.push(line.trim())
-  }
+  })
   endParagraph()
   return blocks
+}
+
+/**
+ * The manual's markdown as blocks: `##` and `###` are headings (levels one
+ * and two on the page), every other heading level is plain text.
+ */
+export function parseManual(markdown: string): ManualBlock[] {
+  return parseBlocks(markdown, [2, 3]).map((block): ManualBlock => {
+    switch (block.kind) {
+      case 'heading':
+        return { kind: 'heading', level: block.depth === 2 ? 1 : 2, text: block.text }
+      case 'paragraph':
+        return { kind: 'paragraph', text: block.text }
+      case 'list':
+        return { kind: 'list', ordered: block.ordered, start: block.start, items: block.items }
+    }
+  })
 }
 
 /** A run of a paragraph's text: plain, or a link when `href` is set. */

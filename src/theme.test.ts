@@ -48,7 +48,7 @@ const TEXT_PAIRS: [fg: string, bg: string, where: string][] = [
   ['--error', '--bg', 'location and stop list errors'],
   ['--accent-fg', '--accent', 'primary button'],
   ['--muted', '--bg', 'footer with the app name and build date'],
-  ['--accent', '--bg', 'footer link "Kasutusjuhend"'],
+  ['--accent', '--bg', 'footer link "Kasutusjuhend" and the manual page\'s "Liigu muudatuste logi juurde"'],
   ['--fg', '--surface', 'stop link name under a hovering pointer'],
   ['--muted', '--surface', 'stop link details under a hovering pointer'],
 ]

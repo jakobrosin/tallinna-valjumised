@@ -15,7 +15,7 @@
   --surface: #f2f4f8;
   --border: #c9ced8;
   --control-border: #767c88;
-  --focus: #b3261e;
+  --focus: #0b3d91;
   --error: #9a1b14;
   --radius: 10px;
   --space: 1rem;
@@ -60,7 +60,7 @@
     --surface: #1f2430;
     --border: #4a5160;
     --control-border: #737b8c;
-    --focus: #ffb4ab;
+    --focus: #8fb4ff;
     --error: #ffb4ab;
   }
 }
@@ -170,6 +170,35 @@ p {
  */
 .manual h2 {
   margin-top: 1.75em;
+}
+/* After the jump, the heading and its focus outline stop a little below the top edge, not cut off. */
+.changelog h2 {
+  scroll-margin-top: 1rem;
+}
+/* The changelog after the manual: release dates (h3) and section names (h4). */
+.manual h3,
+.manual h4 {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.manual h3 {
+  font-size: 1.1rem;
+  margin: 1.75em 0 0.5em;
+}
+.manual h4 {
+  font-size: 1rem;
+  margin: 1.25em 0 0.4em;
+}
+/*
+ * "Liigu muudatuste logi juurde", directly after the manual's heading: always
+ * visible, a 44 pixel target like every other control.
+ */
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-bottom: 0.5rem;
+  color: var(--accent);
 }
 .manual p,
 .manual li {

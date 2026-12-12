@@ -6,3 +6,9 @@ declare module 'virtual:kasutusjuhend' {
   const manual: string
   export default manual
 }
+
+/** The newest releases from CHANGELOG.md, checked against its conventions; written by the `muudatuste-logi` plugin in vite.config.ts. */
+declare module 'virtual:muudatuste-logi' {
+  const changelog: { markdown: string; older: boolean }
+  export default changelog
+}

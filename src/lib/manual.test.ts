@@ -5,7 +5,16 @@ import manualFromPlugin from 'virtual:kasutusjuhend'
 import { describe, expect, it } from 'vitest'
 import { et } from '../i18n/et'
 import type { DepartureRow } from './departures'
-import { MANUAL_END, MANUAL_START, extractManual, parseManual, type ManualBlock, splitInline } from './manual'
+import {
+  MANUAL_END,
+  MANUAL_START,
+  extractManual,
+  parseBlocks,
+  parseManual,
+  type ManualBlock,
+  type MarkdownBlock,
+  splitInline,
+} from './manual'
 
 const README = readFileSync(fileURLToPath(new URL('../../README.md', import.meta.url)), 'utf8')
 
@@ -133,6 +142,39 @@ describe('parseManual', () => {
       { kind: 'paragraph', text: 'Tekst.' },
       { kind: 'heading', level: 2, text: 'Pealkiri' },
     ])
+  })
+})
+
+describe('parseBlocks, the core shared with the changelog', () => {
+  it('keeps the number of "#" as depth and the line each block starts on', () => {
+    const text = ['# Logi', '', 'Sissejuhatus', 'jätkub.', '', '## 12. detsember 2026', '### Lisatud', '', '- Üks.', '  jätk', '- Kaks.', '', '1. Number.'].join('\n')
+    expect(parseBlocks(text, [1, 2, 3])).toEqual<MarkdownBlock[]>([
+      { kind: 'heading', depth: 1, text: 'Logi', line: 1 },
+      { kind: 'paragraph', text: 'Sissejuhatus jätkub.', line: 3 },
+      { kind: 'heading', depth: 2, text: '12. detsember 2026', line: 6 },
+      { kind: 'heading', depth: 3, text: 'Lisatud', line: 7 },
+      { kind: 'list', ordered: false, start: 1, items: [{ paragraphs: ['Üks. jätk'] }, { paragraphs: ['Kaks.'] }], line: 9 },
+      { kind: 'list', ordered: true, start: 1, items: [{ paragraphs: ['Number.'] }], line: 13 },
+    ])
+  })
+  it('keeps a heading of a level the caller did not allow as paragraph text', () => {
+    expect(parseBlocks('#### Neljas\n\n## Teine', [2])).toEqual<MarkdownBlock[]>([
+      { kind: 'paragraph', text: '#### Neljas', line: 1 },
+      { kind: 'heading', depth: 2, text: 'Teine', line: 3 },
+    ])
+  })
+  it('counts lines after a byte-order mark and CRLF line ends from one', () => {
+    expect(parseBlocks('\uFEFF\r\nTekst.\r\n', [2])).toEqual<MarkdownBlock[]>([{ kind: 'paragraph', text: 'Tekst.', line: 2 }])
+  })
+  it('gives parseManual exactly what it gave before the core was shared: no depth, no line', () => {
+    const blocks = parseManual('## A\n\n### B\n\nTekst.\n\n- x')
+    expect(blocks).toEqual<ManualBlock[]>([
+      { kind: 'heading', level: 1, text: 'A' },
+      { kind: 'heading', level: 2, text: 'B' },
+      { kind: 'paragraph', text: 'Tekst.' },
+      { kind: 'list', ordered: false, start: 1, items: [{ paragraphs: ['x'] }] },
+    ])
+    for (const b of blocks) expect(Object.keys(b)).not.toContain('line')
   })
 })
 

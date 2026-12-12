@@ -69,5 +69,7 @@ test('offline, the first screen reloads and a stop and the manual open cold from
   expect(manual?.status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1, name: 'Kasutusjuhend' })).toBeVisible()
   await expect(page).toHaveTitle('Kasutusjuhend – Tallinna väljumised')
+  // The changelog is part of the bundle too, so it shows offline.
+  await expect(page.getByRole('heading', { level: 2, name: 'Muudatuste logi' })).toBeVisible()
   await context.setOffline(false)
 })

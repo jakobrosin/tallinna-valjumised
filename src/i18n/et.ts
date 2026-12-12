@@ -17,6 +17,7 @@ import type { CalendarDate } from '../lib/buildDate'
 import type { ArrivalView, DepartureRow } from '../lib/departures'
 import type { RoundedDistance } from '../lib/distance'
 import type { LineGroup } from '../lib/lineGroups'
+import { MONTHS } from './months'
 
 interface ModeWords {
   /** Start of a departure sentence. */
@@ -81,25 +82,6 @@ function directionsText(directions: readonly string[], more = false): string {
   if (directions.length === 0) return ''
   return `suunas ${directions.join(', ')}${more ? ' ja teised' : ''}`
 }
-
-/**
- * Month names in the nominative, which is what follows an ordinal day in a
- * written-out date: "12. detsember 2026" (the day's full stop makes it ordinal).
- */
-const MONTHS = [
-  'jaanuar',
-  'veebruar',
-  'märts',
-  'aprill',
-  'mai',
-  'juuni',
-  'juuli',
-  'august',
-  'september',
-  'oktoober',
-  'november',
-  'detsember',
-] as const
 
 /** The first departure for the open and Refresh announcements: "Buss 21 suunas Landi, väljub 3 minuti pärast." */
 function firstDeparture(row: DepartureRow): string {
@@ -184,6 +166,34 @@ export const et = {
     /** The link in the footer of every other screen, before the app name and version. */
     footerLink: 'Kasutusjuhend',
   },
+
+  /**
+   * The changelog, „Muudatuste logi“ (Jakob, 12 December 2026), shown on the
+   * manual page after the manual. The releases themselves come from
+   * CHANGELOG.md (src/lib/changelog.ts); only the page's own words live here.
+   */
+  changelog: {
+    /** The link directly after the manual's level-one heading; it moves focus to `title`. */
+    jumpLink: 'Liigu muudatuste logi juurde',
+    /** The level-two heading after the manual. The file's own "#" title must say the same. */
+    title: 'Muudatuste logi',
+    /**
+     * The paragraph after the tenth release when the file has more:
+     * "Vanemad muudatused on kirjas muudatuste logi täisversioonis GitHubis."
+     * The middle part is the link, so its text names where it leads.
+     */
+    older: {
+      before: 'Vanemad muudatused on kirjas ',
+      link: 'muudatuste logi täisversioonis GitHubis',
+      after: '.',
+    },
+  },
+
+  /**
+   * Month names for written-out dates ("12. detsember 2026"), shared with the
+   * changelog's release headings; the list itself is in ./months.ts.
+   */
+  months: MONTHS,
 
   nearby: {
     title: 'Lähedal asuvad peatused',
