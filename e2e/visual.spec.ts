@@ -374,6 +374,54 @@ test.describe('the wide row: the second line never narrows the destination', () 
     })
     expect(broken).toEqual([])
   })
+
+  /*
+   * The longest unbreakable words among the real destinations are "Radarikeskus" (12 letters) and
+   * "Paljassaare" (11). Beside a clock time, the widest next time, the row has the least room for
+   * them. Root font 16 is a desktop or Android default, 17 the iPhone default, 19 and 21 the first
+   * larger iPhone text steps. Whatever form the row takes, the word must not break inside.
+   */
+  for (const { width, root } of [
+    { width: 330, root: 16 },
+    { width: 340, root: 16 },
+    { width: 360, root: 16 },
+    { width: 375, root: 17 },
+    { width: 393, root: 17 },
+    { width: 375, root: 19 },
+    { width: 430, root: 21 },
+  ]) {
+    test(`at ${width} pixels with a ${root} pixel root font, a long one-word destination beside a clock time is never broken inside the word`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await mockSiri(page, [
+        { line: '8', destination: 'Radarikeskus', inSeconds: 2 * 3600 },
+        { line: '73', destination: 'Paljassaare', inSeconds: 3 * 3600, predicted: false },
+        { line: '114', destination: 'Radarikeskus', inSeconds: 14 * 60 },
+      ])
+      await page.addInitScript((px) => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.fontSize = `${px}px`
+        })
+      }, root)
+      await page.goto(STOP)
+      await expect(page.getByRole('list', { name: 'Väljumised' })).toBeVisible()
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll('.departure-list > li')].map((li) => {
+          const dest = li.querySelector<HTMLElement>('.departure-destination')!
+          const text = dest.firstChild as Text
+          const range = document.createRange()
+          range.selectNodeContents(text)
+          return {
+            form: getComputedStyle(li.querySelector('.departure-visual')!).display,
+            lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+          }
+        }),
+      )
+      expect(rows).toHaveLength(3)
+      for (const r of rows) expect(r.lines, JSON.stringify(rows)).toBe(1)
+    })
+  }
 })
 
 test.describe('17.14 check 8: targets of at least 44 by 44 pixels', () => {

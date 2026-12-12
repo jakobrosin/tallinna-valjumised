@@ -425,6 +425,13 @@ a {
   .back-link::before {
     forced-color-adjust: none;
   }
+  /* Kept out of the forced palette above, so give each triangle the system colour of the text beside it. */
+  .back-link::before {
+    border-right-color: LinkText;
+  }
+  .disclosure-button::before {
+    border-left-color: ButtonText;
+  }
 }
 .search-region[hidden] {
   display: none;
@@ -575,9 +582,9 @@ a {
  * It keeps pointer events: a row has no action, and touch exploration must
  * hit the sentence, not the aria-hidden block beneath it.
  *
- * Each row is a size container and measures its own width. At least 15
+ * Each row is a size container and measures its own width. At least 17
  * times its body text wide it takes the wide form, otherwise the stacked
- * one. The threshold is written in rem, 15 times --text-body (1.0625rem),
+ * one. The threshold is written in rem, 17 times --text-body (1.0625rem),
  * so it follows the iOS text size through the root font whatever element a
  * browser resolves em against in a container query; src/theme.test.ts keeps
  * the two numbers in step.
@@ -714,7 +721,7 @@ a {
  * column is as wide as the next time alone, the mode column as wide as the
  * mode word alone, and the second line can never narrow the destination.
  */
-@container departure (min-width: 15.9375rem) {
+@container departure (min-width: 18.0625rem) {
   .departure-visual {
     display: grid;
     grid-template-columns: max-content auto minmax(0, 1fr) max-content;

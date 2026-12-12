@@ -172,7 +172,9 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   (`graafiku järgi` / `kell` / figure / `min`), which joined with spaces are exactly the old visible
   text (`src/i18n/et.test.ts`); `.time-figure` (number and unit) is the only `nowrap` besides the
   line box. Each `li.departure` is a size container (`container: departure / inline-size`); at
-  `@container departure (min-width: 15.9375rem)` the block is a grid (wide form), otherwise a wrapping
+  `@container departure (min-width: 18.0625rem)`, 17 times the body size, the block is a grid (wide form; a
+  375 pixel iPhone at default text is wide by 2 pixels, one larger text step stacks, so a long one-word
+  destination beside a clock time never breaks inside the word: `e2e/visual.spec.ts`), otherwise a wrapping
   flex row (stacked form). The wide grid's columns are box, mode, `minmax(0, 1fr)`, next time; the
   destination spans mode and flexible, the following departure spans flexible and time (at most
   about 60 percent of the second line, via `cqi`), so neither spanning item sizes a content column

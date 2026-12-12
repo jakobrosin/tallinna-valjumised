@@ -8,7 +8,7 @@
  *   (17.14 check 3), with each exception named and its reason given;
  * - that the theme colours and the manifest follow the page colour (17.14
  *   check 14);
- * - that the departure row's wide or stacked switch is 15 times the body
+ * - that the departure row's wide or stacked switch is 17 times the body
  *   size (17.7).
  */
 import { readFileSync } from 'node:fs'
@@ -303,12 +303,12 @@ describe('tokens only (DESIGN.md 17.14, check 3)', () => {
 })
 
 describe('the departure row form (DESIGN.md 17.7)', () => {
-  it('switches to the wide form at 15 times the body size, written in rem so it follows the iOS text size', () => {
+  it('switches to the wide form at 17 times the body size, written in rem so it follows the iOS text size', () => {
     const body = /--text-body:\s*([\d.]+)rem;/.exec(withoutComments)?.[1]
     const threshold = /@container departure \(min-width: ([\d.]+)rem\)/.exec(withoutComments)?.[1]
     expect(body).toBeDefined()
     expect(threshold).toBeDefined()
-    expect(Number(threshold)).toBeCloseTo(15 * Number(body), 6)
+    expect(Number(threshold)).toBeCloseTo(17 * Number(body), 6)
   })
   it('never uses display: contents, which can take a list, an item or a heading out of the tree in WebKit', () => {
     expect(withoutComments).not.toMatch(/display:\s*contents/)
