@@ -1,0 +1,138 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Kasutusjuhend" [level=1]
+  - link "Liigu muudatuste logi juurde":
+    - /url: "#muudatuste-logi"
+  - paragraph: Tallinna väljumised näitab, millal väljub sinu peatusest järgmine buss, tramm või troll.
+  - paragraph: Rakendus töötab telefoni ja arvuti brauseris. Kontot ei ole vaja. Rakendus on tasuta.
+  - heading "Kuidas leida lähimad peatused" [level=2]
+  - list:
+    - listitem: Ava rakendus. Avalehe pealkiri on „Lähedal asuvad peatused“.
+    - listitem: Vali nupp „Näita minule lähimaid peatuseid“.
+    - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kuni kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
+  - paragraph: "Iga peatuse kohta näed nelja asja:"
+  - list:
+    - listitem: peatuse nimi;
+    - listitem: suunad, kuhu sellest peatusest sõidetakse;
+    - listitem: kaugus sinust;
+    - listitem: liinid, mis seal peatuvad.
+  - paragraph: "Näide: „Hobujaama, suunas Kopli, Tondi, 240 meetrit, trammid 1, 2, 3“."
+  - paragraph: Sama nimega peatusi on sageli kaks, üks kummalgi pool teed. Õige peatuse tunned ära suuna järgi.
+  - paragraph: Peale oma asukoha lubamist on lehel pealkirja järel lause, mis nimetab sulle kõige lähema peatuse. Näiteks „Lähim peatus Hobujaama, 60 meetrit.“ Selle järgi saad kontrollida, kas rakendus teab õigesti, kus sa oled.
+  - paragraph: Kui oled oma asukohta vahetanud, vali nupp „Uuenda asukohta“. Rakendus leiab lähimad peatused uuesti.
+  - paragraph: Rakendus näitab peatusi, mis on sinust kuni 1500 meetri kaugusel.
+  - heading "Kuidas otsida peatust nime järgi" [level=2]
+  - list:
+    - listitem: Vali avalehel nupp „Otsi peatust“. Avaneb väli „Peatuse nimi“.
+    - listitem: Kirjuta peatuse nimi või osa nimest. Näiteks „Vabaduse“. Rakendus näitab leitud peatusi ja ütleb, mitu peatust ta leidis.
+    - listitem: Vali loendist õige peatus.
+  - paragraph: Täpitähti ei pea kirjutama. Kui kirjutad „valjak“, leiab rakendus ka sõna „väljak“.
+  - paragraph: Kui rakendus leiab üle 20 peatuse, näitab ta neist 20 esimest. Kirjuta siis nimi pikemalt.
+  - paragraph: Otsingu sulgemiseks vali uuesti nupp „Otsi peatust“. Klaviatuuril sulgeb otsingu ka klahv Esc.
+  - heading "Kuidas vaadata, millal buss tuleb" [level=2]
+  - list:
+    - listitem: Vali peatus lähimate peatuste loendist või otsingust. Avaneb peatuse leht. Lehe pealkiri on peatuse nimi.
+    - listitem: Rakendus ütleb kohe, mis sõiduk väljub järgmisena. Näiteks „Buss 21 suunas Landi, väljub 3 minuti pärast.“
+    - listitem: "Vaata väljumiste loendit. Iga liini ja suuna kohta on üks rida. Reas on kaks aega: järgmine väljumine ja sellele järgnev väljumine. Näiteks „Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.“"
+  - paragraph: Ajad uuenevad ise. Kui tahad värsket teavet kohe, vali nupp „Uuenda“.
+  - paragraph: Avalehele tagasi saad lingiga „Tagasi“.
+  - heading "Mida sõnad väljumiste juures tähendavad" [level=2]
+  - list:
+    - listitem: "„kohe“: sõiduk väljub kuni ühe minuti pärast või on just väljumas."
+    - listitem: "„3 minuti pärast“: sõiduk väljub nii mitme minuti pärast."
+    - listitem: "„kell H:MM“: väljumiseni on tund või rohkem. Siis näitab rakendus kellaaega."
+    - listitem: "„graafiku järgi“: rakendus ei tea, kus sõiduk praegu on. Aeg on võetud sõiduplaanist."
+    - listitem: "„hilisemat väljumist pole teada“: rakendus teab selle liini kohta ainult ühte väljumist. Tavaliselt ulatub teave umbes tunni võrra ette."
+    - listitem: "„Reaalajas“: rakendus saab Tallinna andmeteenusest värsket teavet. Enamik aegu arvestab sõidukite tegelikku liikumist."
+    - listitem: "„Aegunud“ ja „plaani järgi kell H:MM“: rakendus ei ole saanud värsket teavet. Ta näitab kellaaega, mis oli viimati teada."
+    - listitem: "„umbes“: telefon teab sinu asukohta ainult ligikaudu. Kaugused on siis ümardatud."
+    - listitem: "„ja veel“: peatuses peatub rohkem liine, kui rakendus loetleb."
+    - listitem: "„ja teised“: peatusest sõidetakse rohkematesse suundadesse, kui rakendus loetleb."
+  - heading "Kuidas lisada rakendus iPhone’i avakuvale" [level=2]
+  - paragraph: Kui lisad rakenduse avakuvale, saad selle avada ühe puudutusega nagu iga teise rakenduse.
+  - paragraph: iPhone’i menüüd on inglise keeles, sest iPhone’is ei ole eesti keelt. Allpool on nuppude nimed kirjas nii, nagu need telefonis on.
+  - list:
+    - listitem: Ava rakendus brauseris Safari.
+    - listitem: Vali nupp „Share“. Kui seda nuppu näha ei ole, vali enne nupp „Page Menu“ ja siis valik „Share“.
+    - listitem: Liigu valikute loendis allapoole ja vali „Add to Home Screen“.
+    - listitem: Lülita sisse valik „Open as Web App“.
+    - listitem: Vali nupp „Add“. Rakenduse ikoon ilmub avakuvale.
+  - paragraph: Vanemas iPhone’is võivad nuppude nimed olla teistsugused.
+  - paragraph:
+    - text: "Apple’i juhend selle kohta on inglise keeles:"
+    - link "Turn a website into an app in Safari on iPhone":
+      - /url: https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios
+    - text: .
+  - heading "Kuidas lisada rakendus Androidi telefoni avakuvale" [level=2]
+  - paragraph: Kui lisad rakenduse avakuvale, saad selle avada ühe puudutusega nagu iga teise rakenduse.
+  - list:
+    - listitem: Ava rakendus brauseris Chrome.
+    - listitem: Vali menüünupp „Rohkem“.
+    - listitem: Vali menüüst „Installi ja loo otsetee“.
+    - listitem: Vali nupp „Installi“. Rakenduse ikoon ilmub avakuvale.
+  - paragraph: Teises Chrome’i versioonis või teises brauseris võivad valikute nimed olla teistsugused.
+  - paragraph:
+    - text: "Google’i juhend selle kohta:"
+    - link "Veebirakenduste kasutamine Androidi telefonis":
+      - /url: https://support.google.com/chrome/answer/9658361?hl=et&co=GENIE.Platform%3DAndroid
+    - text: .
+  - heading "Kui midagi ei tööta" [level=2]
+  - paragraph: "Kui näed teadet „Asukoha kasutamine on keelatud“:"
+  - list:
+    - listitem: "Põhjus: sa ei ole lubanud brauseril asukohta kasutada."
+    - listitem: "Mida teha: otsi peatust nime järgi. Või luba asukoha kasutamine telefoni või brauseri seadetes ja proovi uuesti."
+  - paragraph: "Kui näed teadet „Asukohta ei õnnestunud määrata“ või „Asukoha määramine võttis liiga kaua aega“:"
+  - list:
+    - listitem: "Põhjus: telefon ei saanud oma asukohta kätte. Siseruumis juhtub seda sagedamini."
+    - listitem: "Mida teha: proovi uuesti õues või akna juures. Või otsi peatust nime järgi."
+  - paragraph: "Kui kauguste ees on sõna „umbes“:"
+  - list:
+    - listitem: "Põhjus: telefon teab sinu asukohta ebatäpselt."
+    - listitem: "Mida teha: kontrolli peatuse nime ja suunda. Kui õiget peatust loendis ei ole, otsi seda nime järgi."
+  - paragraph: "Kui näed teadet „Reaalajas väljumised pole praegu saadaval“:"
+  - list:
+    - listitem: "Põhjus: Tallinna ühistranspordi andmeteenus ei vasta. Viga ei ole sinu telefonis."
+    - listitem: "Mida teha: oota. Rakendus proovib ise uuesti."
+  - paragraph: "Kui näed teadet „Oled võrguühenduseta“:"
+  - list:
+    - listitem: "Põhjus: telefonil ei ole internetiühendust."
+    - listitem: "Mida teha: kontrolli mobiilset andmesidet või WiFi-ühendust. Kui ühendus taastub, ilmuvad väljumised ise."
+  - paragraph: "Kui näed teadet „Andmed on aegunud“:"
+  - list:
+    - listitem: "Põhjus: rakendus ei ole mõnda aega värsket teavet saanud."
+    - listitem: "Mida teha: vali nupp „Uuenda“."
+  - paragraph: "Kui näed teadet „Uuendamine on peatatud“:"
+  - list:
+    - listitem: "Põhjus: sa ei ole lehte pikka aega kasutanud. Rakendus lõpetab siis aegade küsimise, et Tallinna andmeteenust asjata mitte koormata."
+    - listitem: "Mida teha: vali nupp „Uuenda“."
+  - paragraph: "Kui näed teadet „Lähiajal väljumisi ei ole“:"
+  - list:
+    - listitem: "Põhjus: rakendus ei tea sellest peatusest lähiajal ühtegi väljumist. Öösel on see tavaline."
+    - listitem: "Mida teha: vaata mõne aja pärast uuesti või vali teine peatus."
+  - paragraph: "Kui näed teadet „Peatuste nimekirja ei õnnestunud laadida“:"
+  - list:
+    - listitem: "Põhjus: rakendus ei saanud peatuste nimekirja kätte. Enamasti on põhjus nõrk internetiühendus."
+    - listitem: "Mida teha: vali nupp „Proovi uuesti“."
+  - paragraph: "Kui otsing ei leia sinu peatust:"
+  - list:
+    - listitem: "Mida teha: kirjuta nimest lühem osa. Näiteks „Vabaduse väljak“ asemel „Vabaduse“."
+  - heading "Kasutamine ekraanilugejaga" [level=2]
+  - paragraph: Rakendus on tehtud nii, et seda saab kasutada ekraanilugejaga, näiteks ekraanilugejaga VoiceOver.
+  - list:
+    - listitem: Iga lehe esimene asi on pealkiri või link „Tagasi“.
+    - listitem: Iga peatus on üks link. Ekraanilugeja loeb peatuse nime, suunad, kauguse ja liinid ühe korraga.
+    - listitem: Iga väljumiste rida loetakse ühe lausena.
+    - listitem: Kui avad peatuse lehe, ütleb ekraanilugeja järgmise väljumise.
+    - listitem: Kui valid nupu „Uuenda“, ütleb ekraanilugeja järgmise väljumise uuesti.
+    - listitem: Ajad uuenevad vaikselt ja sinu koht lehel ei muutu. Ekraanilugeja ütleb midagi ise ainult siis, kui muutub midagi olulist, näiteks kui ühendus kaob.
+    - listitem: Kui rakendus leiab sinu asukoha esimest korda, liigub fookus kõige lähemale peatusele.
+  - heading "Sinu andmed" [level=2]
+  - list:
+    - listitem: Rakendus kasutab sinu asukohta ainult sinu seadmes. Asukohta ei saadeta kuhugi ja seda ei salvestata.
+    - listitem: Rakendus ei kogu sinu kohta andmeid. Kontot, reklaami ega jälgimist ei ole.
+    - listitem: Väljumisajad tulevad Tallinna ühistranspordi avalikust andmeteenusest. Rakendus küsib sealt ainult selle peatuse väljumisi, mille sa avasid.
+    - listitem: See ei ole Tallinna linna ametlik rakendus.
+  - heading "Muudatuste logi" [level=2]
+- contentinfo:
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

@@ -1,26 +1,70 @@
 /*
- * Design tokens. Colours meet WCAG AA contrast in both schemes; src/theme.test.ts
- * computes the text and control-boundary pairs from this file. --border is for
- * decorative separators only (row lines, the footer edge), which need no
- * contrast; --control-border is the edge of a control such as the search
- * field and reaches 3 to 1 against the page (WCAG 1.4.11).
+ * Design tokens (DESIGN.md 17.3). Every colour, text size, weight, line
+ * height and spacing value the stylesheet uses is a custom property here;
+ * src/theme.test.ts fails on a raw colour, size or spacing value anywhere
+ * else, and computes the contrast of every text and boundary pair in both
+ * schemes. --border is for decorative hairlines only (row separators, panel
+ * edges, the footer's top line), which need no contrast; --control-border
+ * is the edge of the search field and reaches 3 to 1 against the page and
+ * against the field's own fill (WCAG 1.4.11).
  */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
+  /* Colour roles, light scheme. */
+  --bg: #f4f6fa;
+  --panel: #ffffff;
+  --panel-hover: #e9edf4;
   --fg: #1a1a1a;
-  --muted: #4d4d4d;
+  --muted: #4a5263;
   --accent: #0b3d91;
   --accent-fg: #ffffff;
-  --surface: #f2f4f8;
-  --border: #c9ced8;
-  --control-border: #767c88;
+  --border: #d3d9e3;
+  --control-border: #6b7385;
   --focus: #0b3d91;
   --focus-inner: #ffffff;
   --error: #9a1b14;
-  --radius: 10px;
-  --space: 1rem;
+
+  /*
+   * Four text sizes and no others. The two larger ones are capped against
+   * the body, so at the largest iOS text sizes a heading grows more slowly
+   * than the text under it; under browser zoom both terms scale alike.
+   */
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-large: min(1.5rem, calc(var(--text-body) + 8px));
+  --text-display: min(2rem, calc(var(--text-body) + 16px));
+  --leading-small: 1.4;
+  --leading-body: 1.5;
+  --leading-tight: 1.3;
+  --leading-large: 1.2;
+  --leading-display: 1.15;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* One spacing scale in rem, so vertical space grows with text. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  /* Horizontal insets stay 16 pixels at any text size, so text keeps its width on a narrow screen. */
+  --inset: 16px;
+
+  --radius: 8px;
+  --radius-box: 4px;
+  --hairline: 1px;
+  --control-edge: 2px;
+  --error-bar: 4px;
   --target: 44px;
+  --button-height: 3rem;
+  --column: 40rem;
+  /* About 66 characters of Estonian prose; em, so it is measured in the text's own size. */
+  --measure: 34em;
+  --mark: 40px;
+
   font-family:
     system-ui,
     -apple-system,
@@ -53,16 +97,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
+    --bg: #0f1115;
+    --panel: #1b1e25;
+    --panel-hover: #262a33;
     --fg: #f0f0f0;
-    --muted: #c2c2c2;
+    --muted: #bcc2cc;
     --accent: #8fb4ff;
     --accent-fg: #0b1f4a;
-    --surface: #1f2430;
-    --border: #4a5160;
-    --control-border: #737b8c;
+    --border: #353b47;
+    --control-border: #7f879a;
     --focus: #8fb4ff;
-    --focus-inner: #121212;
+    --focus-inner: #0f1115;
     --error: #ffb4ab;
   }
 }
@@ -71,6 +116,7 @@
   box-sizing: border-box;
 }
 
+/* The page colour reaches every edge, also where an iPhone page is pulled past its end. */
 html,
 body {
   margin: 0;
@@ -88,15 +134,30 @@ body {
 }
 
 body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-regular);
+}
+
+/*
+ * The page is a column at least as tall as the screen, and main takes the
+ * spare height, so on a short screen the footer sits at the bottom of the
+ * screen, not halfway up it (17.5). On a long screen it follows the content.
+ */
+#root {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /*
  * Focus is a ring of two bands: --focus-inner directly around the element,
  * then --focus outside it. The two reach 9 to 1 against each other, so at
  * least one of them reaches 3 to 1 against any colour the ring touches: the
- * page, a filled button, text beside it. The outer band is a real outline, so
- * it stays in forced-colours mode, which drops the box-shadow.
+ * page, a panel, a filled button, text beside it. The outer band is a real
+ * outline, so it stays in forced-colours mode, which drops the box-shadow.
+ * Nothing clips it: no panel has overflow hidden.
  */
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -105,18 +166,23 @@ body {
 }
 
 h1,
-h2 {
-  line-height: 1.25;
-  margin: 0 0 0.5em;
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: var(--weight-bold);
   /* Long stop names ("Autobussikoondis") must wrap at large text on narrow screens. */
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: 1.6rem;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  margin-bottom: var(--space-3);
 }
 h2 {
-  font-size: 1.15rem;
-  margin-top: 1.5em;
+  font-size: var(--text-large);
+  line-height: var(--leading-large);
+  margin: var(--space-7) 0 var(--space-3);
 }
 h1:focus,
 h2[tabindex]:focus {
@@ -129,7 +195,12 @@ h2[tabindex]:focus-visible {
 }
 
 p {
-  margin: 0 0 0.75em;
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
 }
 
 .visually-hidden {
@@ -144,85 +215,133 @@ p {
   border: 0;
 }
 
+/* The content column: at most 40rem, centred, with the safe area of a notched phone added at the top. */
 .main {
-  max-width: 40rem;
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--column);
   margin: 0 auto;
-  padding: var(--space);
-  padding-bottom: 2rem;
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--inset) var(--space-6);
 }
 
-/* The build date at the end of every screen (decision D10). */
-.app-footer {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0.75rem var(--space) 2rem;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.95rem;
+/*
+ * The first screen (the only main with the location section) starts a
+ * little lower, so its controls sit in the upper third of a phone screen,
+ * and has the decorative mark above its heading (option B of 17.4.4). The
+ * mark is a background on a pseudo-element with no text: it enters no
+ * accessibility tree, and the heading stays the first element. The image is
+ * the app icon from this site, so the content security policy needs no
+ * data: source.
+ */
+.main:has(> .location-section) {
+  padding-top: calc(var(--space-4) + var(--space-5) + env(safe-area-inset-top));
 }
-.app-footer p {
-  margin: 0;
+.main:has(> .location-section)::before {
+  content: '';
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  background: url('/icons/icon.svg') center / contain no-repeat;
+}
+.main:has(> .location-section) > h1 {
+  margin-bottom: var(--space-5);
+}
+
+/* The footer at the end of every screen (decision D10): the manual link, then the name and build date. */
+.app-footer {
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: var(--space-3) var(--inset) calc(var(--space-6) + env(safe-area-inset-bottom));
+  border-top: var(--hairline) solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
 }
 /* The link to the manual, first in the footer; a 44 pixel target like every other control. */
 .footer-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  width: fit-content;
   min-height: var(--target);
-  margin-bottom: 0.25rem;
-  color: var(--accent);
-  font-size: 1rem;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+}
+
+/* Back, with a small left-pointing triangle drawn by borders before it, like the disclosure's (17.8). */
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: var(--target);
+  margin-bottom: var(--space-2);
+  line-height: var(--leading-tight);
+}
+.back-link::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: 0.35em solid transparent;
+  border-bottom: 0.35em solid transparent;
+  border-right: 0.55em solid currentColor;
 }
 
 /*
- * The user manual (12 December 2026): ordinary reading text. Lists keep
- * their numbers and bullets, so WebKit keeps their list semantics.
+ * The user manual (12 December 2026): ordinary reading text on the page,
+ * at most 34em wide. Lists keep their numbers and bullets, so WebKit keeps
+ * their list semantics.
  */
-.manual h2 {
-  margin-top: 1.75em;
-}
-/* After the jump, the heading and its focus outline stop a little below the top edge, not cut off. */
-.changelog h2 {
-  scroll-margin-top: 1rem;
-}
-/* The changelog after the manual: release dates (h3) and section names (h4). */
-.manual h3,
-.manual h4 {
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.manual h3 {
-  font-size: 1.1rem;
-  margin: 1.75em 0 0.5em;
-}
-.manual h4 {
-  font-size: 1rem;
-  margin: 1.25em 0 0.4em;
-}
-/*
- * "Liigu muudatuste logi juurde", directly after the manual's heading: always
- * visible, a 44 pixel target like every other control.
- */
+/* "Liigu muudatuste logi juurde", directly after the manual's heading: always visible, a 44 pixel target. */
 .jump-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  width: fit-content;
   min-height: var(--target);
-  margin-bottom: 0.5rem;
-  color: var(--accent);
+  margin-bottom: var(--space-5);
+  line-height: var(--leading-tight);
 }
 .manual p,
-.manual li {
-  overflow-wrap: anywhere;
+.manual ul,
+.manual ol {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
 }
 .manual ol,
 .manual ul {
-  margin: 0 0 0.75em;
-  padding-left: 1.75em;
+  padding: 0 0 0 var(--space-5);
 }
 .manual li {
-  margin-bottom: 0.35em;
+  margin-bottom: var(--space-2);
 }
 .manual li p {
-  margin-bottom: 0.35em;
+  margin-bottom: var(--space-2);
+}
+/* The changelog after the manual: a line across the column marks a new part. */
+.changelog {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: var(--hairline) solid var(--border);
+}
+.changelog h2 {
+  margin-top: 0;
+  /* After the jump, the heading and its focus outline stop a little below the top edge, not cut off. */
+  scroll-margin-top: var(--space-4);
+}
+/* Release dates (h3) and section names (h4). */
+.manual h3 {
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+  margin: var(--space-6) 0 var(--space-2);
+}
+.manual h4 {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  margin: var(--space-4) 0 var(--space-1);
 }
 
 button,
@@ -231,32 +350,41 @@ a {
   font: inherit;
 }
 
+/*
+ * Buttons: at least 3rem tall and never under 44 pixels, one radius, the
+ * label in bold. The primary button is filled; the secondary ones are
+ * outlined in the accent on the page.
+ */
 .button-primary,
 .button-secondary {
   display: inline-block;
-  min-height: var(--target);
+  min-height: max(var(--target), var(--button-height));
   min-width: var(--target);
-  padding: 0.6em 1.2em;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius);
-  border: 2px solid var(--accent);
+  border: var(--control-edge) solid var(--accent);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
   cursor: pointer;
   text-align: center;
 }
 .button-primary {
+  display: block;
+  width: 100%;
   background: var(--accent);
   color: var(--accent-fg);
-  width: 100%;
-  font-weight: 600;
 }
 .button-secondary {
   background: transparent;
   color: var(--accent);
 }
+
+/* Screen one (17.6): the landmark sentence, the location button, its errors. */
 .location-section {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-3);
 }
-.location-section .button-secondary {
-  margin-bottom: 0.75em;
+.landmark {
+  margin-bottom: var(--space-3);
 }
 
 /*
@@ -267,15 +395,14 @@ a {
  * only sign of the state. It turns without animation.
  */
 .search-disclosure {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-7);
 }
 .disclosure-button {
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: var(--space-2);
   width: 100%;
   text-align: start;
-  font-weight: 600;
 }
 .disclosure-button::before {
   content: '';
@@ -290,11 +417,12 @@ a {
   transform: rotate(90deg);
 }
 .search-region {
-  margin-top: 0.75rem;
+  margin-top: var(--space-4);
 }
-/* Forced colours would paint the transparent borders too and draw a box; keep the triangle. */
+/* Forced colours would paint the transparent borders too and draw a box; keep the triangles. */
 @media (forced-colors: active) {
-  .disclosure-button::before {
+  .disclosure-button::before,
+  .back-link::before {
     forced-color-adjust: none;
   }
 }
@@ -302,42 +430,67 @@ a {
   display: none;
 }
 
+/* An error: bold, in the error colour, with a bar along its start edge that ties it to its place. The words carry the meaning. */
 .inline-error {
-  margin-top: 0.75em;
+  margin: var(--space-3) 0;
+  padding-left: var(--space-3);
+  border-left: var(--error-bar) solid var(--error);
   color: var(--error);
-  font-weight: 600;
+  font-weight: var(--weight-bold);
 }
 
 .search-section label {
   display: block;
-  font-weight: 600;
-  margin-bottom: 0.25em;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-bold);
 }
 .search-section input {
   display: block;
   width: 100%;
-  min-height: var(--target);
-  padding: 0.5em 0.75em;
+  min-height: max(var(--target), var(--button-height));
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   /* iOS zooms the page when a field's text is under 16 pixels, which happens at the smallest system text sizes. */
-  font-size: max(16px, 1rem);
-  border: 2px solid var(--control-border);
+  font-size: max(16px, var(--text-body));
+  line-height: var(--leading-tight);
+  border: var(--control-edge) solid var(--control-border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--panel);
   color: var(--fg);
   -webkit-appearance: none;
   appearance: none;
 }
+.search-section h2 {
+  margin-top: var(--space-5);
+}
 .hint {
+  margin-bottom: var(--space-4);
   color: var(--muted);
-  font-size: 0.95rem;
-  margin-top: 0.35em;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+.search-section h2 + .hint {
+  margin-bottom: var(--space-3);
 }
 
+/*
+ * Lists are white panels on the tinted page (option A of 17.4.3): a
+ * hairline edge, one radius, no shadow, and never overflow hidden, so a
+ * focus ring is never cut at the panel's edge. Rows are separated by
+ * hairlines, none after the last.
+ */
 .stop-list,
 .departure-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  background: var(--panel);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius);
+}
+.stop-list li + li,
+.departure + .departure {
+  border-top: var(--hairline) solid var(--border);
 }
 
 .stop-list li,
@@ -359,15 +512,23 @@ a {
 .stop-link {
   display: block;
   min-height: var(--target);
-  padding: 0.75em 0.5em;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) var(--inset);
   color: var(--fg);
+  line-height: var(--leading-tight);
   text-decoration: none;
+}
+.stop-list li:first-child .stop-link {
+  border-top-left-radius: calc(var(--radius) - var(--hairline));
+  border-top-right-radius: calc(var(--radius) - var(--hairline));
+}
+.stop-list li:last-child .stop-link {
+  border-bottom-left-radius: calc(var(--radius) - var(--hairline));
+  border-bottom-right-radius: calc(var(--radius) - var(--hairline));
 }
 /* Only where a pointer can hover: on a touch screen the style would stick after a tap. */
 @media (hover: hover) {
   .stop-link:hover {
-    background: var(--surface);
+    background: var(--panel-hover);
   }
 }
 .stop-link-parts {
@@ -376,13 +537,13 @@ a {
 .stop-detail,
 .stop-lines {
   display: block;
+  margin-top: var(--space-1);
   color: var(--muted);
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
 }
 .stop-name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-underline-offset: 0.15em;
@@ -391,97 +552,245 @@ a {
   color: var(--fg);
 }
 
-.back-link {
-  display: inline-block;
-  min-height: var(--target);
-  padding: 0.6em 0;
-  color: var(--accent);
-}
-
-.update-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5em 1em;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
+/*
+ * Screen two (17.8). The status paragraph, then "Uuenda" on a line of its
+ * own, always in the same place; then the visible copy of the status.
+ */
 .update-status {
-  margin: 0;
+  margin-bottom: var(--space-3);
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .update-status[data-state='stale'],
 .update-status[data-state='unavailable'],
 .update-status[data-state='paused'] {
   color: var(--fg);
-  font-weight: 600;
+  font-weight: var(--weight-bold);
 }
 
-.departure {
-  padding: 0.75em 0.25em;
-  border-bottom: 1px solid var(--border);
-}
 /*
- * The spoken sentence lies over the whole row with zero opacity (plan item
- * A17), so touch exploration finds it anywhere on the row; the visible
- * block under it is hidden from assistive technology. It keeps pointer
- * events: a row has no action, and touch exploration must hit the sentence,
- * not the aria-hidden block beneath it.
+ * A departure row (17.7). The spoken sentence lies over the whole row with
+ * zero opacity (plan item A17), so touch exploration finds it anywhere on
+ * the row; the visible block under it is hidden from assistive technology.
+ * It keeps pointer events: a row has no action, and touch exploration must
+ * hit the sentence, not the aria-hidden block beneath it.
+ *
+ * Each row is a size container and measures its own width. At least 15
+ * times its body text wide it takes the wide form, otherwise the stacked
+ * one. The threshold is written in rem, 15 times --text-body (1.0625rem),
+ * so it follows the iOS text size through the root font whatever element a
+ * browser resolves em against in a container query; src/theme.test.ts keeps
+ * the two numbers in step.
  */
+.departure {
+  container: departure / inline-size;
+  padding: var(--space-3) var(--inset);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+}
 .row-sentence {
   position: absolute;
+  z-index: 1;
   inset: 0;
   overflow: hidden;
   opacity: 0;
 }
-.departure-mode {
-  font-size: 0.95rem;
-  color: var(--muted);
-  min-width: 3.5em;
-}
-.departure-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6em;
-  align-items: baseline;
-  margin: 0;
-  font-size: 1.15rem;
-}
+
+/* The line box: filled with the accent (option A of 17.4.2), never cut or wrapped; a longer name widens its own box. */
 .departure-number {
-  font-weight: 700;
-  font-size: 1.35rem;
-  min-width: 2.2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3em;
+  min-height: 2em;
+  padding: 0 var(--space-1);
+  /* Invisible on the fill; in forced colours, where fills go, it still draws the box. */
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-box);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .departure-destination {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
 }
-.departure-times {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25em 1.25em;
-  margin: 0.25em 0 0;
+/* Every row has its mode word, so tram 4 and bus 4 are told apart by a word, never by colour or shape. */
+.departure-mode {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
 }
+/* The next departure: the figure large and bold, "min" and "kell" in the body size, "graafiku järgi" small. */
 .departure-next {
-  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-large);
 }
-.departure[data-stale] .departure-next {
-  font-size: 1rem;
+.departure-next .time-value {
+  font-size: var(--text-large);
+  font-weight: var(--weight-bold);
 }
-/* The stale line is one sentence with its own comma, so the parts sit closer. */
-.departure[data-stale] .departure-times {
-  column-gap: 0.35em;
+.time-qualifier {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+/* A number and its "min", and a clock time, never break apart. */
+.time-figure {
+  white-space: nowrap;
 }
 .departure-after {
   color: var(--muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  font-variant-numeric: tabular-nums;
+}
+.departure-after .time-qualifier {
+  font-size: inherit;
 }
 
+/*
+ * Stacked form, the default: the line box with the mode word beside it
+ * (under it when it does not fit), the destination across the row, then
+ * the next departure with the following one after it on the same line when
+ * it fits. Nothing is right-aligned.
+ */
+.departure-visual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.departure-number {
+  order: 1;
+}
+.departure-mode {
+  order: 2;
+}
+.departure-destination {
+  order: 3;
+  flex: 1 0 100%;
+}
+.departure-next {
+  order: 4;
+}
+.departure-after {
+  order: 5;
+}
+
+/*
+ * Stale rows: no large time, because a large number reads as a live
+ * countdown. Today's stale sentence on a line of its own, its first part
+ * bold, in the text colour; never greyed.
+ */
+.departure-times {
+  order: 4;
+  flex: 1 0 100%;
+}
+.departure-times .departure-next,
+.departure-times .departure-after {
+  color: var(--fg);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+}
+.departure-times .departure-next {
+  font-weight: var(--weight-bold);
+}
+
+/*
+ * Wide form, two lines sized independently of each other.
+ *
+ * First line: the line box, the destination taking all remaining width, and
+ * the next time at its natural width at the row's end; box, destination and
+ * time share one baseline, and the times of every row end on one vertical
+ * line. Second line, from the destination's start edge: the mode word, and
+ * the following departure at the row's end, at most about 60 percent of that
+ * line, wrapping inside it.
+ *
+ * Columns: the box, the mode word, a flexible column, the next time. The
+ * destination spans the mode and flexible columns and the following
+ * departure spans the flexible and time columns. Grid sizing leaves items
+ * that span a flexible column out of the content-sized columns, so the time
+ * column is as wide as the next time alone, the mode column as wide as the
+ * mode word alone, and the second line can never narrow the destination.
+ */
+@container departure (min-width: 15.9375rem) {
+  .departure-visual {
+    display: grid;
+    grid-template-columns: max-content auto minmax(0, 1fr) max-content;
+    grid-template-areas:
+      'box dest dest next'
+      '. mode after after';
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    align-items: baseline;
+  }
+  .departure-number {
+    grid-area: box;
+  }
+  .departure-destination {
+    grid-area: dest;
+  }
+  .departure-mode {
+    grid-area: mode;
+  }
+  .departure-next,
+  .departure-after {
+    justify-self: end;
+    text-align: end;
+  }
+  .departure-next {
+    grid-area: next;
+  }
+  .departure-after {
+    grid-area: after;
+    /* About 60 percent of the second line: the row less the line box at its narrowest (3em of body text) and one gap. */
+    max-width: calc(0.6 * (100cqi - 3 * var(--text-body) - var(--space-3)));
+  }
+  /*
+   * "graafiku järgi" stands right-aligned above the next time, in room the
+   * time makes for it, and takes no width: the time alone sizes its column,
+   * and the time, not the qualifier, sits on the first line's baseline.
+   * Being positioned, it would paint over the spoken sentence; the
+   * sentence's z-index keeps it on top for touch.
+   */
+  .departure-next:has(> .time-qualifier) {
+    position: relative;
+    padding-top: var(--space-5);
+  }
+  .departure-next > .time-qualifier {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: max-content;
+  }
+  .departure[data-stale] .departure-visual {
+    grid-template-areas:
+      'box dest dest dest'
+      '. mode mode mode'
+      '. times times times';
+  }
+  .departure-times {
+    grid-area: times;
+  }
+  .departure-times .departure-next,
+  .departure-times .departure-after {
+    justify-self: auto;
+    text-align: start;
+  }
+}
+
+/* "Laen", nothing near, no departures, all passed: the panel's shape holds the list's place. */
 .empty-state {
-  padding: 1em 0;
+  padding: var(--space-4);
+  background: var(--panel);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius);
 }
 
+/* The first screen's and the placeholders' status region, visible, one line reserved. */
 .status-message {
-  margin-top: 1rem;
+  margin-top: var(--space-5);
   min-height: 1.5em;
   color: var(--muted);
 }
@@ -493,8 +802,8 @@ a {
  * is never lowered, so the list moves at most once, downward.
  */
 .status-echo {
-  margin: -0.5rem 0 0.5rem;
-  line-height: 1.5;
+  margin: var(--space-2) 0 var(--space-3);
+  line-height: var(--leading-body);
   min-height: max(3em, var(--status-echo-floor, 0px));
   color: var(--muted);
 }

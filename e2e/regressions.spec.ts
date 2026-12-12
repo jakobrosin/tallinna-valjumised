@@ -285,7 +285,7 @@ test.describe('2.13: small defects', () => {
       return { border: getComputedStyle(input).borderTopColor, token }
     })
     expect(colours.border).toBe(colours.token)
-    expect(colours.border).toBe('rgb(118, 124, 136)')
+    expect(colours.border).toBe('rgb(107, 115, 133)') // #6b7385, DESIGN.md 17.3
   })
 })
 

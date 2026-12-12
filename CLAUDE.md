@@ -16,7 +16,7 @@ npm run test:e2e       # playwright test (builds, serves on :4183, never reuses 
 npx playwright test e2e/search.spec.ts     # one browser test file
 npm run test:e2e:pages # sub-path smoke suite: builds BASE_PATH=/tallinna-valjumised/ into dist-pages/, serves it on :4193 like GitHub Pages
 npm run stops:update   # download GTFS, regenerate public/stops.json (commit the result)
-npm run icons:generate # regenerate placeholder PNG icons
+npm run icons:generate # redraw the app icon set in public/icons (scripts/make-icons.ts, no image dependency)
 ```
 
 Node 22.18+ is required (`engines` in package.json, `.nvmrc`): `scripts/*.ts` run directly under Node's type stripping, so they must
@@ -146,9 +146,61 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   repository address lives only in `src/lib/changelog.ts`).
 - The footer (`AppFooter`) is the link "Kasutusjuhend" (44 px tall) and then "Tallinna väljumised.
   Versioon …"; on the manual page the link is left out, not shown as text.
-- `src/index.css` tokens: the `theme-color` metas and the manifest `theme_color` equal `--bg`, the page's top surface (there is no header); `src/theme.test.ts` checks that. `--border` is for decorative separators only; control edges use
-  `--control-border`. `src/theme.test.ts` parses the file and checks text (4.5) and boundary (3)
-  contrast in both schemes, so add new text or control tokens to its pair lists. The focus ring is two bands
+- `src/index.css` tokens (visual design pass, DESIGN.md 17, Jakob, 12 December 2026): colour roles
+  `--bg` (tinted page, #f4f6fa / #0f1115), `--panel` (lists, the empty-state panel, the field's fill),
+  `--panel-hover` (replaced `--surface`), `--fg`, `--muted`, `--accent`, `--accent-fg`, `--border`,
+  `--control-border`, `--focus`, `--focus-inner` (= dark `--bg`), `--error`; four text sizes
+  `--text-small` 0.875rem, `--text-body` 1.0625rem, `--text-large` and `--text-display` (capped
+  against the body with `min()`), weights 400 and 700 only, line heights `--leading-*`, spacing
+  `--space-1` to `--space-8` (rem) and `--inset` (16px, does not grow with text), `--radius` 8px,
+  `--radius-box` 4px. The light `:root` block holds every token; the dark block overrides colours.
+  `src/theme.test.ts` fails on any hex, `rgb()` or named colour outside those two blocks, on any
+  margin, padding or gap that is not a space token, `--inset`, 0, `auto` or a space token plus
+  `env(safe-area-inset-*)`, on any font size that is not a text token, and on any weight that is
+  not a weight token; exceptions are listed in the test with a reason. The `theme-color` metas, the
+  manifest `theme_color` and `background_color` equal the light/dark `--bg`; the same test checks
+  that and every contrast pair of DESIGN.md 17.13, so add new text or control tokens to its pair lists.
+  `--border` is for decorative hairlines only; control edges use `--control-border`. Lists are
+  panels with no overflow hidden, so focus rings are never clipped. The first screen's decorative
+  mark is `.main:has(> .location-section)::before`, a 40px background of `/icons/icon.svg` (Vite
+  prefixes the URL with `base`; no `data:` URI, the CSP has none); `.back-link::before` is a CSS
+  triangle. Neither has text, so neither enters the accessibility tree.
+- The departure row (`DepartureList.tsx`, DESIGN.md 17.7): the aria-hidden `.departure-visual` is a
+  flat set of parts: `.departure-number` (the line box), `.departure-destination`, `.departure-mode`,
+  then while live `.departure-next` and `.departure-after`, or while stale one `.departure-times`
+  span holding both as prose. `t.stop.rowVisibleTimes` returns `nextParts` and `afterParts`
+  (`graafiku järgi` / `kell` / figure / `min`), which joined with spaces are exactly the old visible
+  text (`src/i18n/et.test.ts`); `.time-figure` (number and unit) is the only `nowrap` besides the
+  line box. Each `li.departure` is a size container (`container: departure / inline-size`); at
+  `@container departure (min-width: 15.9375rem)` the block is a grid (wide form), otherwise a wrapping
+  flex row (stacked form). The wide grid's columns are box, mode, `minmax(0, 1fr)`, next time; the
+  destination spans mode and flexible, the following departure spans flexible and time (at most
+  about 60 percent of the second line, via `cqi`), so neither spanning item sizes a content column
+  and the second line never narrows the destination. "graafiku järgi" is absolutely positioned
+  above the next time (padding reserves the room), so it adds no width; `.row-sentence` has
+  `z-index: 1` to stay above it for touch. `e2e/visual.spec.ts` checks a 14-letter destination
+  stays on one line at 375 pixels. The threshold is 15 x `--text-body` written in rem so it follows the iOS
+  text size whatever an engine resolves `em` against in a container query; `src/theme.test.ts` keeps
+  it equal to 15 x the body token. Never `display: contents` on lists, items or headings (the test
+  forbids it everywhere). The overlay `.row-sentence` must keep covering the whole `li`.
+- Icons (DESIGN.md 17.11): `scripts/make-icons.ts` draws `public/icons/icon.svg` (master, browser
+  icon, the mark; it hides its timetable bars at 32px or smaller with a media query of its own),
+  `icon-32.png`, `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png` (purpose `any`) and
+  `icon-maskable-512.png` (purpose `maskable`, art at 90 percent). All PNGs are opaque.
+  `src/icons.test.ts` decodes them and checks sizes, opacity, the maskable safe zone and that
+  `index.html` links exactly the SVG, the 32px PNG and the touch icon. No `favicon.ico` at the root.
+- `e2e/a11y-tree.spec.ts` is the accessibility-tree guard of the visual pass: ARIA snapshots (text)
+  of `main` and the footer in eleven primary states, compared with
+  `e2e/__snapshots__/a11y-tree.spec.ts/*-aria.yml` (recorded from commit db253e9, before the pass).
+  `snapshotPathTemplate` in `playwright.config.ts` drops the platform suffix so Mac-recorded
+  baselines are compared as they are on Linux CI. The stop list is frozen
+  (`e2e/fixtures/stops-tree.json`), clock times and the build date are normalised, and the
+  changelog's releases are cut after its heading. A deliberate label or manual-text change is
+  recorded with `npx playwright test e2e/a11y-tree.spec.ts --update-snapshots` and reviewed.
+  Never add pixel screenshot baselines. `e2e/visual.spec.ts` holds the measurable rules of 17.14
+  (checks 4 to 13: sizes and weights, equal right edges, tabular digits, row height, 44px targets,
+  no sideways scroll, nothing truncated, stacking, line length, heading spacing, the mark).
+  `MIXED_DEPARTURES` and `predicted: false` (schedule-only) are in `e2e/helpers.ts`. The focus ring is two bands
   (`:focus-visible`: a `box-shadow` in `--focus-inner` around the element, then the `outline` in `--focus`);
   the test requires 9 to 1 between the bands and that one band reaches 3 to 1 against every colour token, so
   never give the ring one colour or drop the outline (forced-colours mode keeps only the outline).

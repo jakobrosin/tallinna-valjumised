@@ -99,10 +99,36 @@ function arrivalSpoken(a: ArrivalView, alreadySaid = false): string {
   return a.scheduled && !alreadySaid ? `graafiku järgi ${core}` : core
 }
 
+/**
+ * A visible live arrival split into the parts the row draws in different
+ * sizes (DESIGN.md 17.7): "graafiku järgi" (`qualifier`), "kell"
+ * (`prefix`), the figure "3", "kohe" or "18:40", and "min" (`unit`). Joined
+ * with single spaces the parts are exactly the visible text, so the split
+ * adds and removes no word. Hidden from assistive technology like the rest
+ * of the row's visible block.
+ */
+export interface VisibleTimeParts {
+  qualifier: string | null
+  prefix: string | null
+  figure: string
+  unit: string | null
+}
+
+function arrivalVisibleParts(a: ArrivalView, alreadySaid = false): VisibleTimeParts {
+  const qualifier = a.scheduled && !alreadySaid ? 'graafiku järgi' : null
+  if (a.kind === 'now') return { qualifier, prefix: null, figure: 'kohe', unit: null }
+  if (a.kind === 'minutes') return { qualifier, prefix: null, figure: String(a.minutes), unit: 'min' }
+  return { qualifier, prefix: 'kell', figure: a.hhmm, unit: null }
+}
+
+/** The parts joined as one text: "graafiku järgi 3 min". */
+function joinTimeParts(p: VisibleTimeParts): string {
+  return [p.qualifier, p.prefix, p.figure, p.unit].filter((part) => part !== null).join(' ')
+}
+
 /** Visible arrival while live: "kohe", "3 min", "kell 18:40", "graafiku järgi 3 min"; same once-per-row rule. */
 function arrivalVisible(a: ArrivalView, alreadySaid = false): string {
-  const core = a.kind === 'now' ? 'kohe' : a.kind === 'minutes' ? `${a.minutes} min` : `kell ${a.hhmm}`
-  return a.scheduled && !alreadySaid ? `graafiku järgi ${core}` : core
+  return joinTimeParts(arrivalVisibleParts(a, alreadySaid))
 }
 
 /** Stale arrival: the first says whose plan the time was; a schedule-only one keeps "graafiku järgi". */
@@ -404,17 +430,35 @@ export const et = {
       const after = row.following ? `seejärel ${arrivalSpoken(row.following, row.next.scheduled)}` : NO_LATER
       return `${head}, ${arrivalSpoken(row.next)}, ${after}.`
     },
-    /** The visible second line in two parts: the next arrival (shown in bold) and the rest. */
-    rowVisibleTimes: (row: DepartureRow): { next: string; after: string } => {
+    /**
+     * The visible times of a row in two texts: the next arrival and the rest.
+     * While live, each also comes in parts so the row can draw the figure
+     * large and the words around it smaller (DESIGN.md 17.7): `nextParts`,
+     * and `afterParts` with its lead word "seejärel" (null when there is no
+     * later departure). Stale rows have no parts; their text is one sentence.
+     */
+    rowVisibleTimes: (
+      row: DepartureRow,
+    ): {
+      next: string
+      after: string
+      nextParts: VisibleTimeParts | null
+      afterParts: { lead: string; time: VisibleTimeParts } | null
+    } => {
       if (row.stale) {
         return {
           next: `${STALE_WORD} ${capitalise(staleFirst(row.next))},`,
           after: row.following ? `seejärel ${staleFollowing(row.following, row.next.scheduled)}` : NO_LATER,
+          nextParts: null,
+          afterParts: null,
         }
       }
+      const following = row.following ? arrivalVisibleParts(row.following, row.next.scheduled) : null
       return {
         next: arrivalVisible(row.next),
-        after: row.following ? `seejärel ${arrivalVisible(row.following, row.next.scheduled)}` : NO_LATER,
+        after: following ? `seejärel ${joinTimeParts(following)}` : NO_LATER,
+        nextParts: arrivalVisibleParts(row.next),
+        afterParts: following ? { lead: 'seejärel', time: following } : null,
       }
     },
   },

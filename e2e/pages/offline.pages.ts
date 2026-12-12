@@ -38,7 +38,7 @@ test('the worker registers with the prefix as its scope and precaches only prefi
   })
   const paths = cached.map((u) => new URL(u).pathname)
   expect(cached.every((u) => u.startsWith(`${PAGES_ORIGIN}${PAGES_PREFIX}`)), cached.join('\n')).toBe(true)
-  for (const file of ['index.html', 'stops.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']) {
+  for (const file of ['index.html', 'stops.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg']) {
     expect(paths, file).toContain(`${PAGES_PREFIX}${file}`)
   }
   expect(paths.filter((p) => p.endsWith('404.html'))).toEqual([])

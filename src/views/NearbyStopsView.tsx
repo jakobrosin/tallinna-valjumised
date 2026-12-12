@@ -441,7 +441,7 @@ export function NearbyStopsView({
           {/* The list follows the heading directly (Jakob, 12 December 2026): an approximate position shows as "umbes" in every link. */}
           <h2 id={nearbyHeadingId}>{t.nearby.nearestHeading}</h2>
           {!stops ? (
-            <p>{t.loading}</p>
+            <p className="empty-state">{t.loading}</p>
           ) : nearby.length > 0 ? (
             <StopList
               items={nearby}
@@ -451,7 +451,7 @@ export function NearbyStopsView({
               approximate={approximate}
             />
           ) : (
-            <p>{t.nearby.noNearbyStops}</p>
+            <p className="empty-state">{t.nearby.noNearbyStops}</p>
           )}
         </section>
       )}

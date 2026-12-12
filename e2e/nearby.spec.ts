@@ -81,8 +81,9 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const list = page.getByRole('list', { name: 'Väljumised' })
   const items = list.getByRole('listitem')
   await expect(items).toHaveCount(3)
-  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^Tramm\s*3\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
-  await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^Buss\s*21\s*Landi\s*3 min\s*seejärel 17 min$/)
+  // The visible block (DESIGN.md 17.7): line box, destination, mode word, then the times.
+  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^3\s*Kadriorg\s*Tramm\s*kohe\s*hilisemat väljumist pole teada$/)
+  await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^21\s*Landi\s*Buss\s*3 min\s*seejärel 17 min$/)
   await expect(items.nth(2)).toContainText(/kell \d{1,2}:\d\d/)
   await expect(items.nth(2)).not.toContainText(/kell 0\d:/)
   // The screen-reader sentence, one per row.

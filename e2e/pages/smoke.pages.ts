@@ -28,8 +28,14 @@ test('the first screen opens at the prefix, with the CSP and referrer meta tags 
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer')
 
   for (const selector of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]']) {
-    await expect(page.locator(selector)).toHaveAttribute('href', new RegExp(`^${PAGES_PREFIX}`))
+    // Two browser icons since the visual pass: the SVG and a 32 pixel PNG.
+    for (const link of await page.locator(selector).all()) {
+      await expect(link).toHaveAttribute('href', new RegExp(`^${PAGES_PREFIX}`))
+    }
   }
+  // The decorative mark above the heading is the icon from under the prefix, never from the origin's root.
+  const mark = await page.evaluate(() => getComputedStyle(document.querySelector('main')!, '::before').backgroundImage)
+  expect(mark).toBe(`url("${PAGES_ORIGIN}${PAGES_PREFIX}icons/icon.svg")`)
   // The footer shows the build date, so the bundle and its define made it through.
   await expect(page.getByRole('contentinfo')).toContainText(/Tallinna väljumised\. Versioon \d{1,2}\. \S+ \d{4}/)
   await expectNoSeriousA11yViolations(page)
@@ -155,6 +161,9 @@ test('icons, manifest, stop list and worker answer 200 under the prefix and 404 
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/apple-touch-icon.png',
+    'icons/icon-maskable-512.png',
+    'icons/icon.svg',
+    'icons/icon-32.png',
     'manifest.webmanifest',
     'stops.json',
     'sw.js',

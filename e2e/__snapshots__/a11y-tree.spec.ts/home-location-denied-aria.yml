@@ -1,0 +1,10 @@
+- main:
+  - heading "Lähedal asuvad peatused" [level=1]
+  - button "Näita minule lähimaid peatuseid"
+  - paragraph: Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.
+  - button "Otsi peatust"
+  - status: Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

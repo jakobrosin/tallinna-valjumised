@@ -151,7 +151,7 @@ describe('StopDetailsView', () => {
     // 17:00 plus 300 s is 17:05; the row gives that clock time and never minutes.
     expect(sentences()).toEqual(['Aegunud. Buss 21 suunas Landi, plaani järgi kell 17:05, hilisemat väljumist pole teada.'])
     expect(document.querySelector('.departure-times')?.textContent).toBe(
-      'Aegunud. Plaani järgi kell 17:05,hilisemat väljumist pole teada',
+      'Aegunud. Plaani järgi kell 17:05, hilisemat väljumist pole teada',
     )
     await advance(60_000)
     expect(sentences()[0]).toContain('kell 17:05')

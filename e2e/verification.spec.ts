@@ -520,8 +520,8 @@ test.describe('3. stop page', () => {
       expect.soft(snapshot).toContain(`listitem: ${chrome}`)
     }
     // Visible block wording per DESIGN 4.2.
-    const visible = await list.locator('.departure-times').allInnerTexts()
-    console.log('Visible time lines:\n' + visible.map((v) => v.replace(/\n/g, ' ')).join('\n'))
+    const visible = await list.locator('.departure-visual').allInnerTexts()
+    console.log('Visible rows:\n' + visible.map((v) => v.replace(/\n/g, ' ')).join('\n'))
     expect.soft(visible.join('\n')).not.toMatch(/Nüüd|Järgmine|Seejärel:|Graafikujärgne/)
     await auditAll(page, testInfo, 'stop page, live')
   })
