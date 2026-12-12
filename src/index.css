@@ -345,6 +345,10 @@ a {
   /* The link or the hidden sentence covers the whole row for touch exploration. */
   position: relative;
 }
+/* A hovered neighbour has a background; the focused row is raised so that background cannot cover its focus ring. */
+.stop-list li:focus-within {
+  z-index: 1;
+}
 
 /*
  * The link's name is its aria-label; the visible parts below are hidden

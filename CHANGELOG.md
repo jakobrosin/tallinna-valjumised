@@ -45,7 +45,7 @@ Esimene avalik uuendus. Rakendus kolis uuele aadressile, sai kasutusjuhendi ja n
 - Link „Tagasi“ ei töötanud vahel esimesel korral. Nüüd töötab.
 - Kellaajad võisid kellakeeramise ööl olla tunni võrra valed. Nüüd on need õiged.
 - Otsinguvälja äär oli nii hele, et välja oli raske näha. Nüüd on äär tumedam.
-- Klaviatuuriga liikudes oli aktiivse nupu või välja ümber punane raam, mis nägi välja nagu veateade. Nüüd on raam kahevärviline: seespool hele ja väljaspool sinine, tumedas kujunduses vastupidi. Nii paistab raam välja igal taustal, ka sinise nupu ümber ja teksti kõrval. ([tõmbetaotlus 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2), [tõmbetaotlus 3](https://github.com/jakobrosin/tallinna-valjumised/pull/3))
+- Klaviatuuriga liikudes oli aktiivse nupu või välja ümber punane raam, mis nägi välja nagu veateade. Nüüd on raam kahevärviline: väljaspool sinine ja seespool lehe tausta värvi. Nii paistab raam välja igal taustal, ka sinise nupu ümber ja teksti kõrval. ([tõmbetaotlus 2](https://github.com/jakobrosin/tallinna-valjumised/pull/2), [tõmbetaotlus 3](https://github.com/jakobrosin/tallinna-valjumised/pull/3))
 - Suure tekstiga kitsal ekraanil nihkus leht külgsuunas. Nüüd murduvad pikad sõnad järgmisele reale.
 - Vanemas iPhone’is, mille iOS on vanem kui 17.4, väljumised ei laadinud. Nüüd laadivad.
 
