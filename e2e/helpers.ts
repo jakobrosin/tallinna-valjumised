@@ -11,6 +11,27 @@ import { expect, type Locator, type Page } from '@playwright/test'
  * the device checks that are the real proof.
  */
 
+/**
+ * The Content-Security-Policy the built page must carry in its meta tag, one
+ * directive per item. Written out here on purpose, so a change to the policy
+ * in vite.config.ts is a visible change to the tests as well. GitHub Pages
+ * cannot send response headers, so the meta tag is the only copy that
+ * reaches the browser (e2e/page-meta.spec.ts, e2e/pages/smoke.pages.ts).
+ */
+export const EXPECTED_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self' https://transport.tallinn.ee",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+]
+
 export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
 
 /**

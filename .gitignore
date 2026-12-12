@@ -9,6 +9,8 @@ lerna-debug.log*
 
 node_modules
 dist
+# The sub-path build of the GitHub Pages smoke suite (npm run test:e2e:pages)
+dist-pages
 dist-ssr
 *.local
 

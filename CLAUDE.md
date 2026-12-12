@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm run dev            # Vite dev server on :5173
-npm run build          # tsc -b && vite build → dist/ (also generates sw.js)
+npm run build          # tsc -b && vite build → dist/ (also sw.js, 404.html, .nojekyll); BASE_PATH=/x/ for a sub-path
 npm run preview        # serve dist/ on :4173
 npm run typecheck      # tsc -b (app, scripts, e2e)
 npm run lint           # oxlint
@@ -14,6 +14,7 @@ npm test               # vitest run (unit tests: src/**/*.test.ts, scripts/**/*.
 npx vitest run src/lib/time.test.ts        # one unit test file
 npm run test:e2e       # playwright test (builds, serves on :4183, never reuses a server; needs `npx playwright install chromium` once)
 npx playwright test e2e/search.spec.ts     # one browser test file
+npm run test:e2e:pages # sub-path smoke suite: builds BASE_PATH=/tallinna-valjumised/ into dist-pages/, serves it on :4193 like GitHub Pages
 npm run stops:update   # download GTFS, regenerate public/stops.json (commit the result)
 npm run icons:generate # regenerate placeholder PNG icons
 ```
@@ -53,11 +54,34 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
 - `src/i18n/et.ts` holds every UI string; views import `t` from `src/i18n`.
 - `src/app/router.ts` is a three-route History API router (home, `/stop/<id>`, `/juhend`); no routing
   library. Paths are built with `homePath()`/`stopPath()`/`manualPath()` so the app works under a sub-path: `BASE_PATH=/repo/ npm run build` sets
-  Vite's `base`, the manifest scope and the SW fallback. Netlify is the deploy target (`netlify.toml`);
-  the build writes `dist/_redirects` and `dist/_headers` from `vite.config.ts` so the CSP header and
-  the meta tag share one definition. `.github/workflows/ci.yml` runs typecheck, lint, unit and
-  browser tests on every push to main; it never deploys. `build.target` in `vite.config.ts` sets the
-  supported browsers (iOS 16.4 and up); the README states the same.
+  Vite's `base` (which also rewrites the root-relative icon links in `index.html`), the manifest
+  `start_url`/`scope` and the SW fallback; `vite.config.ts` throws unless BASE_PATH starts and ends
+  with `/`. Manifest icon `src` values stay relative (`icons/icon-192.png`): the PWA plugin finds them
+  in `public/` by that path to precache them, and a prefixed absolute path silently dropped them.
+  `build.target` in `vite.config.ts` sets the supported browsers (iOS 16.4 and up); the README states the same.
+- Deployment is GitHub Pages (Jakob, 12 December 2026), at
+  `https://jakobrosin.github.io/tallinna-valjumised/`. `.github/workflows/ci.yml` runs the checks
+  (typecheck, lint, unit, `test:e2e`, `test:e2e:pages`) on every push to main and every pull request;
+  its `deploy` job runs only on a push to main in this repository (not a fork) after the checks pass,
+  builds with `BASE_PATH` from the repository variable `PAGES_BASE_PATH` or `/<repo name>/` (a custom
+  domain means setting it to `/`), and publishes with `actions/configure-pages`,
+  `actions/upload-pages-artifact` (`include-hidden-files` keeps `.nojekyll`) and `actions/deploy-pages`.
+  **A merge to main publishes, so changes reach main only through pull requests; never push to main
+  directly.** Pages has no rewrites and no response headers: `staticHostFilesPlugin` in `vite.config.ts`
+  writes `404.html` (a copy of `index.html`, so a cold `/stop/<id>` or `/juhend` starts the app with
+  HTTP 404) and an empty `.nojekyll` into whatever `outDir` the build uses, and `globIgnores` keeps
+  `404.html` out of the precache. The CSP exists only as the meta tag and `<meta name="referrer">`
+  replaces the old Referrer-Policy header; `frame-ancestors`, nosniff, Permissions-Policy, a CSP on
+  `sw.js` itself and `no-cache` on `sw.js`/`stops.json` are lost (README, „Paigaldamine“).
+  `e2e/page-meta.spec.ts` pins the meta tags against `EXPECTED_CSP` in `e2e/helpers.ts`; change both
+  when the policy changes.
+- The sub-path smoke suite (`playwright.pages.config.ts`, specs `e2e/pages/*.pages.ts`, which the main
+  config never matches) builds into `dist-pages/` (git-ignored) and serves it with
+  `e2e/pages/server.ts`, which imitates Pages: files 200, everything else under the prefix `404.html`
+  with 404, the bare prefix 301, outside the prefix a bare 404, `max-age=600` on all. Prefix, port and
+  directory are in `e2e/pages/site.ts`. An automatic fixture (`e2e/pages/fixtures.ts`) fails any test
+  in which a page or the worker requests this origin outside the prefix. Never build a sub-path
+  variant into `dist/`: the owner's device preview on 4173 serves it.
 - `src/lib/lines.ts` is the one place that names a line for people (trams `T4` → `4`); both
   `scripts/gtfs.ts` and `src/adapters/siri.ts` import it so the stop list and departures agree.
 - `src/hooks/useAnnouncer.ts` owns the view's single polite status region: clear, set after 150 ms,
@@ -139,7 +163,7 @@ PRD has two views only):
 
 1. **Nearby stops** — the h1 first (no skip link, no banner: the app name is in the footer, "Tallinna väljumised. Versioon 12. detsember 2026"), then once located the landmark sentence "Lähim peatus Hobujaama, 60 meetrit." (nearest stop, plain text, never announced; `src/lib/landmark.ts`), the location button "Näita minule lähimaid peatuseid" with no explanation paragraph before it, the search disclosure "Otsi peatust" (field "Peatuse nimi" inside), then "Lähimad peatused" directly followed by up to 8 closest boarding points within 1.5 km (configurable), sorted by distance. Since 12 December 2026 (Jakob) there is no approximate-location paragraph between that heading and the list: an approximate position shows only as "umbes" before every distance (100 m rounding), in the landmark sentence, and at the end of the count announcement ("Asukoht on ligikaudne."). Jakob's decisions of 12 December 2026 override the PRD's explanation paragraph (4.1) and always-visible search (4.2).
 2. **Stop details** — stop name as the h1, live/updated status + Refresh button, departures grouped by (mode, line, destination), sorted by first expected arrival, each showing next and following arrival.
-3. **Kasutusjuhend** (`/juhend`) — Back, the h1 "Kasutusjuhend", the manual's sections as h2 with paragraphs and lists; title "Kasutusjuhend – Tallinna väljumised"; works cold and offline (the text is in the bundle; Netlify's `_redirects` and the Workbox navigate fallback serve the shell for it).
+3. **Kasutusjuhend** (`/juhend`) — Back, the h1 "Kasutusjuhend", the manual's sections as h2 with paragraphs and lists; title "Kasutusjuhend – Tallinna väljumised"; works cold and offline (the text is in the bundle; GitHub Pages' `404.html` and the Workbox navigate fallback serve the shell for it).
 
 Layering requirements that are easy to violate:
 

@@ -204,8 +204,9 @@ test('2.10: a malformed stop address gives the unknown-stop page, not a blank on
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await mockSiri(page, [])
-  // Vite's preview server answers 404 for an address it cannot decode; Netlify's fallback and the
-  // service worker serve the shell for it, so this route plays their part.
+  // Vite's preview server answers 404 for an address it cannot decode; on GitHub Pages the site's
+  // 404.html (a copy of the shell) and the service worker serve the shell for it, so this route
+  // plays their part.
   const shell = await (await request.get('/')).text()
   await page.route('**/stop/%E0%A4%A', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: shell }))
   await page.goto('/stop/%E0%A4%A')

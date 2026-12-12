@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
@@ -10,14 +10,24 @@ import { tallinnIsoDate } from './src/lib/tallinnDate.ts'
 
 const LIVE_DATA_ORIGIN = 'https://transport.tallinn.ee'
 
-/** Deploy under a sub-path (e.g. GitHub Pages) by setting BASE_PATH=/repo-name/. */
-const BASE = process.env.BASE_PATH ?? '/'
+/**
+ * Deploy under a sub-path by setting BASE_PATH=/repo-name/. The publish
+ * workflow (.github/workflows/ci.yml) sets it for GitHub Pages: the
+ * repository variable PAGES_BASE_PATH, or /<repository name>/. A value
+ * without both slashes would give asset and router paths that do not join,
+ * so the build stops instead.
+ */
+const BASE = process.env.BASE_PATH || '/'
+if (!BASE.startsWith('/') || !BASE.endsWith('/')) {
+  throw new Error(`BASE_PATH must start and end with "/", for example "/tallinna-valjumised/"; got "${BASE}"`)
+}
 
 /**
  * Content Security Policy for production builds. Dev mode needs inline
  * styles/scripts for HMR, so the meta tag is only injected at build time.
- * The deployment host should send the same policy as an HTTP header, adding
- * `frame-ancestors 'none'`, which browsers ignore in a meta tag.
+ * GitHub Pages cannot send response headers, so this meta tag is the only
+ * place the policy reaches the browser. `frame-ancestors` is left out
+ * because browsers ignore it in a meta tag (see README, „Paigaldamine“).
  */
 const CSP = [
   "default-src 'self'",
@@ -47,38 +57,27 @@ function cspPlugin(): Plugin {
 }
 
 /**
- * Netlify reads `_redirects` and `_headers` from the publish directory. The
- * SPA fallback keeps deep links working on reload; the headers deliver the
- * CSP (with frame-ancestors, which only works as a header) and keep the
- * service worker uncached so updates are picked up.
+ * GitHub Pages has no rewrite rules: an address it has no file for, such as
+ * `/stop/1013` or `/juhend` opened cold, is answered with the site's
+ * `404.html` (HTTP status 404). A copy of `index.html` there starts the app,
+ * whose router reads the address. Written into whatever directory the build
+ * writes to (`--outDir`), so every build output has it. `.nojekyll` tells
+ * Pages not to run Jekyll over a branch deploy; the Actions deploy does not
+ * run Jekyll anyway, so it is only a safeguard. The service worker never
+ * precaches `404.html` (see `globIgnores`): its navigate fallback serves
+ * `index.html`.
  */
-function netlifyFilesPlugin(): Plugin {
+function staticHostFilesPlugin(): Plugin {
   let outDir = 'dist'
   return {
-    name: 'netlify-files',
+    name: 'static-host-files',
     apply: 'build',
     configResolved(config) {
-      outDir = config.build.outDir
+      outDir = resolve(config.root, config.build.outDir)
     },
-    closeBundle() {
-      writeFileSync(resolve(outDir, '_redirects'), `${BASE}*    ${BASE}index.html   200\n`)
-      writeFileSync(
-        resolve(outDir, '_headers'),
-        [
-          '/*',
-          `  Content-Security-Policy: ${CSP}; frame-ancestors 'none'`,
-          '  X-Content-Type-Options: nosniff',
-          '  Referrer-Policy: no-referrer',
-          '  Permissions-Policy: geolocation=(self)',
-          '',
-          `${BASE}sw.js`,
-          '  Cache-Control: no-cache',
-          '',
-          `${BASE}stops.json`,
-          '  Cache-Control: no-cache',
-          '',
-        ].join('\n'),
-      )
+    writeBundle() {
+      copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'))
+      writeFileSync(resolve(outDir, '.nojekyll'), '')
     },
   }
 }
@@ -126,7 +125,7 @@ export default defineConfig({
     react(),
     manualPlugin(),
     cspPlugin(),
-    netlifyFilesPlugin(),
+    staticHostFilesPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       // Registered from src/app/serviceWorker.ts through virtual:pwa-register,
@@ -148,10 +147,14 @@ export default defineConfig({
         // The light page background, the top surface of every screen since the header went
         // (12 December 2026); index.html sets per-scheme theme colours.
         theme_color: '#ffffff',
+        // Relative to the manifest, which sits at the base path, so they work under any prefix.
+        // They must be relative: the plugin finds them in public/ by these paths to precache
+        // them, and an absolute "/repo/icons/…" matched nothing, so a sub-path build left
+        // both icons out of the precache.
         icons: [
-          { src: `${BASE}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
-          { src: `${BASE}icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
-          { src: `${BASE}icons/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
@@ -166,6 +169,8 @@ export default defineConfig({
         // The plugin adds the manifest and its icons itself, so the glob
         // leaves them out to keep each file in the precache once.
         globPatterns: ['**/*.{js,css,html,json}', 'icons/apple-touch-icon.png'],
+        // A copy of index.html for GitHub Pages (staticHostFilesPlugin); caching it twice is waste.
+        globIgnores: ['404.html'],
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
         runtimeCaching: [
