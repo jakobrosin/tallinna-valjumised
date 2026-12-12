@@ -1,0 +1,178 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```bash
+npm run dev            # Vite dev server on :5173
+npm run build          # tsc -b && vite build → dist/ (also generates sw.js)
+npm run preview        # serve dist/ on :4173
+npm run typecheck      # tsc -b (app, scripts, e2e)
+npm run lint           # oxlint
+npm test               # vitest run (unit tests: src/**/*.test.ts, scripts/**/*.test.ts)
+npx vitest run src/lib/time.test.ts        # one unit test file
+npm run test:e2e       # playwright test (builds, serves on :4183, never reuses a server; needs `npx playwright install chromium` once)
+npx playwright test e2e/search.spec.ts     # one browser test file
+npm run stops:update   # download GTFS, regenerate public/stops.json (commit the result)
+npm run icons:generate # regenerate placeholder PNG icons
+```
+
+Node 22.18+ is required (`engines` in package.json, `.nvmrc`): `scripts/*.ts` run directly under Node's type stripping, so they must
+use only erasable TypeScript syntax (no enums, no parameter properties) and import with `.ts`
+extensions. `tsconfig.app.json` covers `src/`, `tsconfig.node.json` covers `vite.config.ts`,
+`playwright.config.ts`, `scripts/` and `e2e/` (the latter two use `nodenext` resolution, so
+relative imports there need explicit extensions).
+
+Unit tests that read fixture files need `// @vitest-environment node` at the top; the default
+environment is jsdom. Playwright runs with `serviceWorkers: 'block'` so `page.route` mocks of
+the live endpoint are honoured; `e2e/helpers.ts` builds realistic SIRI bodies for the current
+Tallinn service-day time. A routed request still answers while `context.setOffline(true)` is on, so
+an offline test needs a mock that aborts (see `e2e/failure.spec.ts`). Vite's preview answers 404 for
+an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself.
+
+## Layout
+
+- `src/adapters/siri.ts` is the only file that knows the live feed format; fixtures live beside it.
+- `src/lib/` holds pure logic (time, geo, distance rounding, departures grouping, search, stops asset
+  parsing). `departureRows` in `src/lib/departures.ts` decides the live or stale form of each row
+  (stale rows carry clock times, never minutes); `src/i18n/et.ts` turns rows, distances and line
+  groups into words. Component tests (`*.test.tsx`, jsdom) call `cleanup` themselves; with fake timers,
+  React renders at the end of each `act`, so an announcement needs one more short advance to appear.
+- `src/hooks/useDepartures.ts` does the visibility-aware polling with one self-rescheduling timer;
+  every timing decision (interval, staleness threshold, back-off, Retry-After, spread, idle pause)
+  is a pure function in `src/lib/polling.ts`. The hook takes an injectable `random` for the spread;
+  tests pass `() => 0.5` (or spy on `Math.random`) so times are exact. It is mounted keyed by
+  stop id in `App.tsx`, so a stop change remounts it rather than resetting state in an effect.
+  `fetchDepartures` throws `SiriHttpError` (status, raw Retry-After, `throttled` for 429 and 403).
+  The idle limit is 15 minutes with a fine primary pointer and 60 with a coarse one (the Pixel 7
+  profile is coarse); `primaryPointer(page, 'fine' | 'coarse')` in `e2e/helpers.ts` pins it. Playwright
+  tests that run the clock past the limit must move the mouse now and then, or the stop page pauses.
+  The browser tests run in Chromium only (note at the top of `e2e/helpers.ts`); `focusBody` plus
+  `dispatchEvent('click')` imitates WebKit, which does not focus a button on click or tap.
+- `src/i18n/et.ts` holds every UI string; views import `t` from `src/i18n`.
+- `src/app/router.ts` is a three-route History API router (home, `/stop/<id>`, `/juhend`); no routing
+  library. Paths are built with `homePath()`/`stopPath()`/`manualPath()` so the app works under a sub-path: `BASE_PATH=/repo/ npm run build` sets
+  Vite's `base`, the manifest scope and the SW fallback. Netlify is the deploy target (`netlify.toml`);
+  the build writes `dist/_redirects` and `dist/_headers` from `vite.config.ts` so the CSP header and
+  the meta tag share one definition. `.github/workflows/ci.yml` runs typecheck, lint, unit and
+  browser tests on every push to main; it never deploys. `build.target` in `vite.config.ts` sets the
+  supported browsers (iOS 16.4 and up); the README states the same.
+- `src/lib/lines.ts` is the one place that names a line for people (trams `T4` → `4`); both
+  `scripts/gtfs.ts` and `src/adapters/siri.ts` import it so the stop list and departures agree.
+- `src/hooks/useAnnouncer.ts` owns the view's single polite status region: clear, set after 150 ms,
+  clear again after 10 s, timers cancelled on every call. Views never set the status text directly.
+  The stops-failed placeholder in `App.tsx` has its own region for its "Proovi uuesti" outcome.
+- `src/hooks/useStops.ts` loads the stop list, exposes `retry()` for the "Proovi uuesti" button (the
+  state stays failed while a retry runs, so the focused button stays) and `needsLines`, the ids from
+  `stopsSharingNameAndDirections` in `src/lib/sameName.ts`, worked out once per loaded list: those
+  stop pages add their lines to the identity line.
+- The build date reaches the bundle through `define: { __BUILD_DATE__ }` in `vite.config.ts`
+  (`src/lib/tallinnDate.ts`, Europe/Tallinn); `src/lib/buildDate.ts` parses it and `AppFooter` shows
+  "Versioon 12. detsember 2026". No inline script, no reload.
+- `src/hooks/useOnline.ts` does not trust the browser's offline flag alone: it re-reads it on every
+  return to the page, `useDepartures` reports each success (`onSuccess`) as proof of being online,
+  and `offlineSettled` turns true only after `OFFLINE_ANNOUNCE_AFTER_MS` (5 s) offline; the stop page
+  announces going offline only then. Its announcement effect returns early while `resuming` and
+  leaves its refs untouched, so it compares against the state from before the lock.
+- The router marks a stop entry pushed from home with `history.state.fromHome`; Back goes
+  `history.back()` only for such an entry, otherwise it replaces with home. The manual entry pushed by
+  the footer link carries `history.state.fromApp`, with the same rule for its Back. Focus moves once per
+  navigation (`navigationSeq`), never again when the stop list arrives; leaving the manual (Back, or
+  Back after Forward) returns focus to the footer link `a[data-manual-link]`.
+- The user manual (Jakob, 12 December 2026) has one source: README.md between the lines
+  `<!-- kasutusjuhend:algus -->` and `<!-- kasutusjuhend:lõpp -->`. The `kasutusjuhend` plugin in
+  `vite.config.ts` cuts that part out at build time with `extractManual` (`src/lib/manual.ts`) and
+  serves it as the string module `virtual:kasutusjuhend` (typed in `src/build-env.d.ts`), so the
+  contributor part never reaches the bundle; missing, repeated, inline or reversed markers throw and
+  fail the build, the dev server and the unit tests. `parseManual` reads only `##` (the title, taken
+  from `t.manual.title` instead), `###` (rendered as h2), paragraphs, `-`/`1.` lists, indented item
+  continuations and blank lines; everything else stays literal text. `ManualView` renders it with
+  JSX text only, never `dangerouslySetInnerHTML`, and has no status region, timers or announcements.
+  Opening it from a stop page unmounts the stop page (its polling stops); Back remounts it, which
+  sends one request and makes the open announcement once. `src/lib/manual.test.ts` is the drift
+  guard: every label and message the manual quotes is built from `src/i18n/et.ts` and must appear in
+  the manual inside „ “ exactly. Change a label in both places, or the test fails.
+- The footer (`AppFooter`) is the link "Kasutusjuhend" (44 px tall) and then "Tallinna väljumised.
+  Versioon …"; on the manual page the link is left out, not shown as text.
+- `src/index.css` tokens: the `theme-color` metas and the manifest `theme_color` equal `--bg`, the page's top surface (there is no header); `src/theme.test.ts` checks that. `--border` is for decorative separators only; control edges use
+  `--control-border`. `src/theme.test.ts` parses the file and checks text (4.5) and boundary (3)
+  contrast in both schemes, so add new text or control tokens to its pair lists.
+- `scripts/update-stops.ts` → `public/stops.json` (schema 4: compact
+  `[id, code, name, lat, lon, lines, directions, moreLines, moreDirections, liveId]` rows, where `lines`
+  is up to 6 `[name, mode]` pairs such as `["4", "tram"]`, most trips first, `directions` up to 3
+  headsigns, the two booleans say a list was cut (a cut line list ends with "ja veel", cut directions with "ja teised" in the UI), and
+  `liveId` is the live feed's id from stops.txt's `thoreb_id`, falling back to `stop_id` when blank,
+  absent or not a number; `schemaVersion` is checked by `src/lib/stops.ts`, which exposes
+  `Stop.liveId`, `Stop.lines: { name, mode }[]`, `Stop.moreLines` and `Stop.moreDirections`).
+  `Stop.id` (the GTFS stop_id) is the stop's identity and address (`/stop/<id>`); `Stop.liveId` is used
+  only to ask the live feed, and differs from `id` for about 200 stops (Lennujaam: 138215 and 708).
+  Lines, modes and directions come from routes, trips and stop_times at build time, counting only calls
+  where one can board: a trip's final stop (highest stop_sequence) and `pickup_type` 1 are skipped. Mode codes match the live feed (`tram`, `trol`, `bus`, `train`,
+  else `other`); `modeFromRouteType` in `src/lib/lines.ts` maps GTFS `route_type` to them, and
+  `src/lib/lineGroups.ts` groups a stop's lines by mode in natural order for the stop link.
+  `src/lib/stops-asset.test.ts` checks the committed asset. `scripts/zip.ts` is a minimal ZIP reader.
+  Bump the schema version in both `scripts/gtfs.ts` and `src/lib/stops.ts` when the row shape changes.
+- The production CSP is injected by a build-only plugin in `vite.config.ts`; the live endpoint is
+  `NetworkOnly` in the service worker, the shell and `stops.json` are precached. The worker is
+  registered from `src/app/serviceWorker.ts` through `virtual:pwa-register` (`injectRegister: false`,
+  so nothing is injected into `index.html`), which also calls `registration.update()` on becoming
+  visible at most once an hour. Its no-op `onNeedReload` is deliberate: in autoUpdate mode the
+  module would otherwise reload the page on every update, and Jakob decided against reloads (D10).
+  Keep `workbox.skipWaiting`/`clientsClaim` explicit, or a new worker would never activate. The CSP
+  has no `data:` source; nothing in the build uses one.
+
+README.md is in Estonian (Jakob, 12 December 2026): `# Tallinna väljumised` and a short intro, the user
+manual between the markers above (plain Estonian for ordinary readers, approved wording; edit it only
+on his say), `## Arendajale` with the contributor documentation (requirements, commands, layout, data
+sources, the feed-load rules, accessibility as built and what is unverified on devices, testing,
+deployment, known limitations), and `## Summary in English` at the very end. It must not mention the
+PRD, DESIGN.md or plans, which are not in the repository. Use Estonian conventions there: „ “ quotes,
+sentence-case headings without a full stop, dates like "12. detsember 2026", no em dashes. Keep it
+current when data sources, the SIRI ambiguity, deployment, limitations or the UI's behaviour change.
+
+## Architecture the PRD mandates
+
+Two task views, navigated with browser history and a Back button (no bottom nav bar), plus the user
+manual at `/juhend`, linked from the footer of both, which is Jakob's decision of 12 December 2026 (the
+PRD has two views only):
+
+1. **Nearby stops** — the h1 first (no skip link, no banner: the app name is in the footer, "Tallinna väljumised. Versioon 12. detsember 2026"), then once located the landmark sentence "Lähim peatus Hobujaama, 60 meetrit." (nearest stop, plain text, never announced; `src/lib/landmark.ts`), the location button "Näita minule lähimaid peatuseid" with no explanation paragraph before it, the search disclosure "Otsi peatust" (field "Peatuse nimi" inside), then "Lähimad peatused" directly followed by up to 8 closest boarding points within 1.5 km (configurable), sorted by distance. Since 12 December 2026 (Jakob) there is no approximate-location paragraph between that heading and the list: an approximate position shows only as "umbes" before every distance (100 m rounding), in the landmark sentence, and at the end of the count announcement ("Asukoht on ligikaudne."). Jakob's decisions of 12 December 2026 override the PRD's explanation paragraph (4.1) and always-visible search (4.2).
+2. **Stop details** — stop name as the h1, live/updated status + Refresh button, departures grouped by (mode, line, destination), sorted by first expected arrival, each showing next and following arrival.
+3. **Kasutusjuhend** (`/juhend`) — Back, the h1 "Kasutusjuhend", the manual's sections as h2 with paragraphs and lists; title "Kasutusjuhend – Tallinna väljumised"; works cold and offline (the text is in the bundle; Netlify's `_redirects` and the Workbox navigate fallback serve the shell for it).
+
+Layering requirements that are easy to violate:
+
+- **Typed data-adapter layer.** All provider-specific parsing lives behind typed adapters with fixture-based tests. UI components never parse feed text.
+- **Static stop data is produced at build time.** A script downloads `https://transport.tallinn.ee/data/gtfs.zip`, extracts and validates `stops.txt` (`stop_id`, `stop_code`, `stop_name`, `stop_lat`, `stop_lon`, plus the optional `thoreb_id` the live feed is keyed by), strips unneeded fields, writes a compact JSON asset with the retrieval time, and fails loudly on missing columns or an empty feed. The asset is committed or produced at deploy so the app works when the GTFS server is down. The client never unzips GTFS.
+- **Live departures** come from `https://transport.tallinn.ee/siri-stop-departures.php?stopid={liveId}` (CSV-like, CORS-enabled, legacy, behind Cloudflare). The feed is keyed by the provider's id, GTFS `thoreb_id` (`Stop.liveId`), not by `stop_id`; asking with a `stop_id` that differs gets the header line alone. Fields: mode, line, expected seconds from service-day start, scheduled seconds, destination, seconds-until-expected at response time, provider status code. The parser must tolerate BOM/blank lines/trailing fields, validate the header and the echoed live id, reject HTML or oversized responses, skip malformed rows instead of failing, handle midnight crossing and values above 86,400, and use `Europe/Tallinn` for clock times. A header line with nothing after it is read as "no departures", not an error; it is what the feed sends for an id it does not know, and a known stop with nothing due may instead send its `stop` line with no rows. Arrivals are anchored to receipt time plus the feed's seconds-until value; expected − feed time is only the fallback when that field is missing or absurd, and nothing resolves a service day for display.
+- **Do not use** `https://transport.tallinn.ee/gps.txt` in the MVP.
+- **Nearest-stop calculation** runs in the browser (Haversine or equivalent) from a single geolocation request. Never render all Tallinn stops into the DOM.
+- **UI text** lives in a separate resource layer. The MVP is Estonian-only, but the structure must allow adding English without restructuring code.
+
+## Behavioural rules that shape the code
+
+- Word order in every announcement and data sentence (Jakob, 12 December 2026): the important information first, the framing words after it. "Buss 21 suunas Landi, väljub 3 minuti pärast", not "Esimesena buss 21 …"; "12 peatust leitud", not "Leidsin 12 peatust". A state word that changes how the rest must be read ("Aegunud.", "Reaalajas.") still leads. No ellipsis character in any string that can be spoken.
+- Never trigger the geolocation permission prompt on page load; it follows the user activating "Näita minule lähimaid peatuseid" (no explanatory paragraph since 12 December 2026, by Jakob's decision; the button says what it does). Location is processed locally and must never appear in logs, analytics, URLs or requests. Requests ask for high accuracy; the first press accepts a position up to 60 s old, "Uuenda asukohta" requires a fresh one; a reported accuracy worse than `APPROXIMATE_ACCURACY_METRES` (100) is approximate.
+- After the first successful location, focus moves to the nearest stop link, but only if focus is still on the location button and the list has a stop; if the stop list arrives after the position, this happens when it arrives. The count is still announced. "Uuenda asukohta" and every failure keep focus on the button.
+- When a stop page's first departures arrive (also after a failed or offline first load), it announces once "Buss 21 suunas Landi, väljub 3 minuti pärast." or "Lähiajal väljumisi ei ole."; "Reaalajas andmed on taas saadaval." is kept for a real loss and recovery. Refresh announces the same sentence followed by "Uuendatud."; a Refresh outcome stands in for the open announcement, never both. The stop page's one status region is the last element of main and visually hidden; `StatusEcho` shows the same text after the Refresh button, `aria-hidden`, reserving two lines and never shrinking, so the list never jumps back up and the element after Refresh in reading order is always the first departure.
+- Focus moves that follow a press (the nearest stop link after the first location, the location button or the stop heading after "Proovi uuesti") use `usePressRecord`: the press is recorded, "focus on the pressed control or on the body" counts as not moved on, and any focus event elsewhere forgets the press. Never test `document.activeElement === button` for this; WebKit does not focus buttons on click.
+- Search sits behind a disclosure: a `<button type="button">` "Otsi peatust" with `aria-expanded`/`aria-controls`, collapsed by default, after the location button and before the nearby section. Its open state lives in `App.tsx` beside the query, so it survives a visit to a stop. Opening moves focus into the field synchronously in the click (`flushSync`), so iOS can open the keyboard from that tap; closing keeps focus on the button, keeps the query and announces nothing. Escape (no modifier, not while composing) anywhere inside the open disclosure (field, result link, the expanded button) closes it the same way, with `preventDefault` so Chromium does not clear the search field (Jakob, 12 December 2026); while collapsed Escape is left alone. While closed no search work, timer or announcement runs. The controlled region is always in the DOM (`hidden`, empty) so `aria-controls` names an element.
+- Search results: the results heading (level two, tabindex −1) is the count and names the list; the count is announced automatically only from 3 characters of trimmed query; Enter or the Search key announces at any length, except that with the on-screen keyboard open the field is blurred and focus moves to that heading instead. The hint paragraph is removed, and is no longer the field's description, while the field has text.
+- Live times are fetched for one stop at a time, the open one, and never for a list of stops at once.
+- Polling, only while `document.visibilityState === 'visible'`: the interval is decided by the latest good response, 15 s while the next departure is at most 10 minutes away (and before the first response), 30 s up to 30 minutes, 60 s beyond that or when the stop has no departures, each wait spread by up to 10 percent either way. After failures wait 15, 30, 60, then 120 s, reset by the first success; after HTTP 429 or 403 wait the larger of `Retry-After` (15 s to 10 minutes, or 120 s without it) and the back-off step, a 429 or 403 counting as a failure, and while that wait runs send neither the quick retry nor the refresh on return. Immediate refresh on becoming visible, at most once per 5 s (`VISIBILITY_REFRESH_MIN_GAP_MS`), with one retry 1.5 s later if it fails, because iOS often drops the first request after unlock, but no retry when two or more attempts in a row had already failed. After 15 minutes (fine pointer) or 60 (coarse pointer, `idlePauseMs`) without a pointer, touch, key, wheel, scroll, focusin or click event on a visible page, automatic polling stops; the status line says "Uuendamine on peatatud. Uuendatud kell 17:43. Jätkamiseks vajuta Uuenda." and "Uuendamine on peatatud. Jätkamiseks vajuta Uuenda." is announced once; the next interaction, a return to the page or "Uuenda" resumes, silently except for Uuenda's own outcome or a failed fetch. "Uuenda" always sends one request whatever the wait, and its outcome resets or continues the back-off. Prevent overlapping requests (a manual press during a poll waits for that poll and announces its result) and cancel obsolete ones when the stop changes. Data is stale after three intervals of visible time without a successful response (45, 90 or 180 s); while resuming from the background or an idle pause the view announces nothing until that first refresh lands. A single failed poll is shown in the status text but is not a state change. Never keep counting down a stale prediction.
+- Refreshes keep the existing list on screen (no spinner replacement), never move focus, scroll or reading position, and never put the departure list in a live region. Automatic refresh announces only material state changes and the open announcement above; a manual refresh announces one polite outcome. The status line changes at most once a minute and never shows seconds; clock times have no leading zero; sentence parts are separated by full stops, never symbols.
+- No control is ever disabled to show it is busy (that drops keyboard focus). Ignore repeat presses and announce the outcome once. There is no skip link and `main` has no id or tabindex (Jakob, 12 December 2026); nothing may rely on either.
+- Arrival formatting: ≤60 s → "Now"; otherwise whole minutes rounded up; ≥60 min → local clock time; no prediction but a schedule → labelled "Scheduled"; only one departure → "No later departure shown"; drop departures more than 30 s in the past.
+- Client-side navigation updates `document.title` and moves focus to the new h1; Back returns focus to the previously activated stop, or from the manual to the footer link that opened it.
+- Native HTML semantics before ARIA. Every control has a visible text label. Meaning is never carried by colour, icons or badges alone. Respect `prefers-reduced-motion`; never animate list reordering.
+- Render all transport-supplied text (stop names, destinations) as text, never as HTML.
+- Enforce a restrictive CSP compatible with the two transport.tallinn.ee endpoints. Service worker: cache the app shell and stop asset with explicit versions; live responses are network-first and never served indefinitely from cache.
+
+## Explicit non-goals (require approval before adding)
+
+Journey planning, maps, tickets/accounts, push notifications, background location, saved location history, native App Store distribution, GPS-based prediction, favourites/recent stops, extra languages, configurable refresh interval.
+
+## Acceptance bar
+
+WCAG 2.2 AA (and EN 301 549). axe-core must report no serious or critical violations on all primary states, and the core scenarios must be verified manually on iPhone Safari with VoiceOver, at 200% zoom and large text, keyboard-only, light/dark, reduced motion, and across the location and network failure states listed in PRD section 12. Parser fixtures must cover valid, blank, malformed, partial, midnight-crossing and unexpectedly encoded responses.

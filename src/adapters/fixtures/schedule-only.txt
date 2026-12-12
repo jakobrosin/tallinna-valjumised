@@ -1,0 +1,4 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,78418,version20201024
+stop,1013
+bus,57,,78700,Kalev,,Z
+bus,57,-1,79000,Kalev,582,Z

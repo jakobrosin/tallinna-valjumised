@@ -1,0 +1,6 @@
+﻿Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,78418,version20201024
+stop,1013
+
+bus,21,77500,77404,Landi,-918,Z,extra,fields
+tram,3,78500,78500,Kadriorg,82,Z
+

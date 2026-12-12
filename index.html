@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="et">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The page background (--bg in src/index.css), the surface at the top of every screen now that there is no header, so the status bar looks like part of the page. -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="Tallinna väljumised" />
+    <meta name="description" content="Lähedal asuvad peatused ja järgmised väljumised reaalajas." />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+    <title>Tallinna väljumised</title>
+  </head>
+  <body>
+    <!-- Shown until the app starts, so a slow first load is not a blank page; React replaces it. Same word as t.loading in src/i18n/et.ts. -->
+    <div id="root"><p>Laen</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

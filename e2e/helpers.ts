@@ -1,0 +1,192 @@
+/// <reference lib="dom" />
+import { expect, type Locator, type Page } from '@playwright/test'
+
+/**
+ * Every browser test runs in Chromium only (playwright.config.ts: a Pixel 7
+ * profile and a Home Screen profile, both Chromium). They prove nothing about
+ * Safari, WebKit or VoiceOver: Chromium focuses a button on click and WebKit
+ * does not, iOS fires different events, and no screen reader is involved.
+ * Where a test imitates WebKit (a click that leaves focus on the body), it
+ * imitates one known difference, not the browser. DESIGN.md section 13 lists
+ * the device checks that are the real proof.
+ */
+
+export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
+
+/**
+ * The search results list is named by its heading, which is the count
+ * (decision D5): "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
+ * list, "Lähimad peatused", never matches.
+ */
+export const SEARCH_RESULTS = { name: / leitud$/ }
+
+/**
+ * The search sits behind a disclosure button, "Otsi peatust", and the field
+ * inside is labelled "Peatuse nimi" (Jakob, 12 December 2026).
+ */
+export const SEARCH_TOGGLE = { name: 'Otsi peatust' }
+export const SEARCH_FIELD = { name: 'Peatuse nimi' }
+
+/** The search field, whether or not the disclosure is open. */
+export function searchField(page: Page): Locator {
+  return page.getByRole('searchbox', SEARCH_FIELD)
+}
+
+/**
+ * Opens the search disclosure with a click, unless it is open already, and
+ * returns the field, which takes focus when the disclosure opens.
+ */
+export async function openSearch(page: Page): Promise<Locator> {
+  const toggle = page.getByRole('button', SEARCH_TOGGLE)
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click()
+    await expect(searchField(page)).toBeFocused()
+  }
+  return searchField(page)
+}
+
+/** Vabaduse väljak, central Tallinn. */
+export const CENTRAL_TALLINN = { latitude: 59.4339, longitude: 24.7442 }
+
+/** Seconds since local midnight in Europe/Tallinn. */
+export function tallinnServiceSeconds(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Tallinn',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
+  return get('hour') * 3600 + get('minute') * 60 + get('second')
+}
+
+export interface MockDeparture {
+  mode?: string
+  line: string
+  destination: string
+  inSeconds: number
+}
+
+/**
+ * Builds a body in the shape the live feed really sends: with departures it
+ * has a "stop" line echoing the requested id, then rows; with none it is the
+ * header line alone, which is what the feed sends for an id it does not know
+ * and which the app reads as zero departures. `liveId` is the id that was
+ * requested (`stopid=`), the stop's live id, not its stop_id.
+ */
+export function siriBody(liveId: string, departures: MockDeparture[], now = new Date()): string {
+  const feed = tallinnServiceSeconds(now)
+  const header = `Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,${feed},version20201024`
+  if (departures.length === 0) return `${header}\n`
+  const rows = departures.map(
+    (d) => `${d.mode ?? 'bus'},${d.line},${feed + d.inSeconds},${feed + d.inSeconds},${d.destination},${d.inSeconds},Z`,
+  )
+  return [header, `stop,${liveId}`, ...rows, ''].join('\n')
+}
+
+export const DEFAULT_DEPARTURES: MockDeparture[] = [
+  { line: '21', destination: 'Landi', inSeconds: 170 },
+  { line: '3', mode: 'tram', destination: 'Kadriorg', inSeconds: 45 },
+  { line: '21', destination: 'Landi', inSeconds: 1010 },
+  { line: '42', destination: 'Kaubamaja', inSeconds: 4000 },
+]
+
+/** Mocks the live endpoint for any stop with the given departures, echoing the requested id. */
+export async function mockSiri(page: Page, departures: MockDeparture[] = DEFAULT_DEPARTURES) {
+  await page.route(SIRI_URL, async (route) => {
+    const url = new URL(route.request().url())
+    const liveId = url.searchParams.get('stopid') ?? ''
+    await route.fulfill({ status: 200, contentType: 'text/plain; charset=UTF-8', body: siriBody(liveId, departures) })
+  })
+}
+
+export async function expectNoSeriousA11yViolations(page: Page) {
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+  const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  if (serious.length > 0) {
+    throw new Error(
+      'Serious/critical accessibility violations:\n' +
+        serious.map((v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.map((n) => n.html).join('\n  ')}`).join('\n'),
+    )
+  }
+}
+
+/**
+ * Records every non-empty text the status region shows, in order, so a test
+ * can assert what was announced and how often without racing the
+ * announcer's ten-second clear. Call before page.goto.
+ */
+export async function recordAnnouncements(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __announced: string[] }
+    w.__announced = []
+    let last = ''
+    new MutationObserver(() => {
+      const text = document.querySelector('[role="status"]')?.textContent ?? ''
+      if (text !== last && text !== '') w.__announced.push(text)
+      last = text
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+}
+
+export async function announcements(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as unknown as { __announced: string[] }).__announced)
+}
+
+/**
+ * Replaces getCurrentPosition so each call answers with the next outcome:
+ * a position, or a GeolocationPositionError code (1 denied, 2 unavailable,
+ * 3 timeout). Call before page.goto.
+ */
+export async function scriptGeolocation(
+  page: Page,
+  outcomes: ({ latitude: number; longitude: number; accuracy: number } | { error: 1 | 2 | 3 })[],
+) {
+  await page.addInitScript((list) => {
+    let i = 0
+    const w = window as unknown as { __geoOptions: (PositionOptions | undefined)[] }
+    w.__geoOptions = []
+    navigator.geolocation.getCurrentPosition = (success, failure, options) => {
+      w.__geoOptions.push(options)
+      const next = list[Math.min(i++, list.length - 1)]
+      setTimeout(() => {
+        if ('error' in next) {
+          failure?.({ code: next.error, message: '', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError)
+        } else {
+          success({
+            coords: { ...next, altitude: null, altitudeAccuracy: null, heading: null, speed: null },
+            timestamp: Date.now(),
+          } as GeolocationPosition)
+        }
+      }, 50)
+    }
+  }, outcomes)
+}
+
+/** The options the app passed to each getCurrentPosition call, in order (with scriptGeolocation). */
+export async function geolocationOptions(page: Page): Promise<(PositionOptions | undefined)[]> {
+  return page.evaluate(() => (window as unknown as { __geoOptions: (PositionOptions | undefined)[] }).__geoOptions)
+}
+
+/**
+ * Makes `(pointer: coarse)` and `(pointer: fine)` answer as on a phone or a
+ * desktop, whatever the device profile says. The idle pause is 60 minutes
+ * with a coarse pointer and 15 with a fine one. Call before page.goto.
+ */
+export async function primaryPointer(page: Page, kind: 'coarse' | 'fine') {
+  await page.addInitScript((kind) => {
+    const original = window.matchMedia.bind(window)
+    window.matchMedia = (query: string) => {
+      const m = /^\(pointer: (coarse|fine|none)\)$/.exec(query.trim())
+      if (!m) return original(query)
+      return { ...original(query), matches: m[1] === kind, media: query } as MediaQueryList
+    }
+  }, kind)
+}
+
+/** Blurs whatever has focus, so the active element is the body, as after a tap or click in WebKit. */
+export async function focusBody(page: Page) {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}

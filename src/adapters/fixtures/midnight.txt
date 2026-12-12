@@ -1,0 +1,4 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,86100,version20201024
+stop,1013
+bus,57,86220,86220,Kalev,120,Z
+bus,33,87900,87900,Kopli,1800,Z

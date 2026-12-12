@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Test output
+test-results
+playwright-report
+coverage
+
+# GTFS download cache used by scripts/update-stops.ts
+.gtfs-cache
+
+# Local secrets and settings; only the example file is committed
+.env
+.env.*
+!.env.example
+
+# Per-machine Claude Code permissions
+.claude/settings.local.json
+
+# Netlify CLI local state
+.netlify
+
+# Agent notes are local for now; what is published is decided when the project is opened up
+.claude/agent-memory/
+
+# Plans, proposals and decision documents stay on this machine; GitHub gets the code
+docs/
+DESIGN.md
+tallinn-live-departures-prd.md

@@ -1,0 +1,8 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,78418,version20201024
+stop,1013
+bus,57,78459,78435,Kalev,41,Z
+bus,,78459,78435,Kalev,41,Z
+bus,33,notanumber,79557,Kopli,1139,Z
+bus,33,80714,80714,,2296,Z
+garbage line without commas
+bus,33,81974,81974,Kopli,3556,Z

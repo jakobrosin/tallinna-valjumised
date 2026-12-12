@@ -1,0 +1,8 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,21825,version20201024
+stop,708
+tram,T2,22030,22020,Kopli,205,
+tram,T4,22510,22500,Tondi,685,
+tram,T2,23470,23460,Kopli,1645,
+tram,T4,23950,23940,Tondi,2125,Z
+tram,T2,24850,24840,Kopli,3025,Z
+tram,T4,25330,25320,Tondi,3505,Z

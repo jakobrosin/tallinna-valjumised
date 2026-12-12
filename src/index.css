@@ -1,0 +1,468 @@
+/*
+ * Design tokens. Colours meet WCAG AA contrast in both schemes; src/theme.test.ts
+ * computes the text and control-boundary pairs from this file. --border is for
+ * decorative separators only (row lines, the footer edge), which need no
+ * contrast; --control-border is the edge of a control such as the search
+ * field and reaches 3 to 1 against the page (WCAG 1.4.11).
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #4d4d4d;
+  --accent: #0b3d91;
+  --accent-fg: #ffffff;
+  --surface: #f2f4f8;
+  --border: #c9ced8;
+  --control-border: #767c88;
+  --focus: #b3261e;
+  --error: #9a1b14;
+  --radius: 10px;
+  --space: 1rem;
+  --target: 44px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+/*
+ * iOS large text (plan item A16): Safari follows the system text size only
+ * when the root font is -apple-system-body. The family is reset so the look
+ * stays the same, and rem units then scale with the setting. The
+ * -webkit-touch-callout test keeps this to iOS: on macOS Safari the same
+ * keyword means a fixed 13 pixel size.
+ */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  :root {
+    font: -apple-system-body;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --fg: #f0f0f0;
+    --muted: #c2c2c2;
+    --accent: #8fb4ff;
+    --accent-fg: #0b1f4a;
+    --surface: #1f2430;
+    --border: #4a5160;
+    --control-border: #737b8c;
+    --focus: #ffb4ab;
+    --error: #ffb4ab;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+  /*
+   * Long Estonian compounds ("võrguühenduseta", "internetiühendust") must be
+   * able to break inside the word at large text on a narrow screen, or the
+   * page scrolls sideways. Inherited, so it covers every paragraph, link and
+   * button. Whether it is needed depends on the font, which is why it showed
+   * on the Linux check run and not on a Mac.
+   */
+  overflow-wrap: anywhere;
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* Focus is always visible and does not rely on colour alone (thick outline + offset). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+  /* Long stop names ("Autobussikoondis") must wrap at large text on narrow screens. */
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.6rem;
+}
+h2 {
+  font-size: 1.15rem;
+  margin-top: 1.5em;
+}
+h1:focus,
+h2[tabindex]:focus {
+  outline: none;
+}
+/* The search results heading takes focus after the Search key (decision D5), as h1 does after navigation. */
+h1:focus-visible,
+h2[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+p {
+  margin: 0 0 0.75em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space);
+  padding-bottom: 2rem;
+}
+
+/* The build date at the end of every screen (decision D10). */
+.app-footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.75rem var(--space) 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.app-footer p {
+  margin: 0;
+}
+/* The link to the manual, first in the footer; a 44 pixel target like every other control. */
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-bottom: 0.25rem;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+/*
+ * The user manual (12 December 2026): ordinary reading text. Lists keep
+ * their numbers and bullets, so WebKit keeps their list semantics.
+ */
+.manual h2 {
+  margin-top: 1.75em;
+}
+.manual p,
+.manual li {
+  overflow-wrap: anywhere;
+}
+.manual ol,
+.manual ul {
+  margin: 0 0 0.75em;
+  padding-left: 1.75em;
+}
+.manual li {
+  margin-bottom: 0.35em;
+}
+.manual li p {
+  margin-bottom: 0.35em;
+}
+
+button,
+input,
+a {
+  font: inherit;
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-block;
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0.6em 1.2em;
+  border-radius: var(--radius);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+  text-align: center;
+}
+.button-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  width: 100%;
+  font-weight: 600;
+}
+.button-secondary {
+  background: transparent;
+  color: var(--accent);
+}
+.location-section {
+  margin-bottom: 1.5rem;
+}
+.location-section .button-secondary {
+  margin-bottom: 0.75em;
+}
+
+/*
+ * The search disclosure (12 December 2026). The button is full width like
+ * the location button, left-aligned, with a triangle drawn by borders that
+ * points right while closed and down while open. The triangle only repeats
+ * what aria-expanded says and what the field appearing shows; it is not the
+ * only sign of the state. It turns without animation.
+ */
+.search-disclosure {
+  margin-bottom: 1.5rem;
+}
+.disclosure-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  text-align: start;
+  font-weight: 600;
+}
+.disclosure-button::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: 0.35em solid transparent;
+  border-bottom: 0.35em solid transparent;
+  border-left: 0.55em solid currentColor;
+}
+.disclosure-button[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+.search-region {
+  margin-top: 0.75rem;
+}
+/* Forced colours would paint the transparent borders too and draw a box; keep the triangle. */
+@media (forced-colors: active) {
+  .disclosure-button::before {
+    forced-color-adjust: none;
+  }
+}
+.search-region[hidden] {
+  display: none;
+}
+
+.inline-error {
+  margin-top: 0.75em;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.search-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25em;
+}
+.search-section input {
+  display: block;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0.5em 0.75em;
+  /* iOS zooms the page when a field's text is under 16 pixels, which happens at the smallest system text sizes. */
+  font-size: max(16px, 1rem);
+  border: 2px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 0.35em;
+}
+
+.stop-list,
+.departure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop-list li,
+.departure {
+  /* The link or the hidden sentence covers the whole row for touch exploration. */
+  position: relative;
+}
+
+/*
+ * The link's name is its aria-label; the visible parts below are hidden
+ * from assistive technology (StopList.tsx). Name on the first line,
+ * directions and distance on the second, lines on the third, so the visual
+ * order matches the spoken order.
+ */
+.stop-link {
+  display: block;
+  min-height: var(--target);
+  padding: 0.75em 0.5em;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  text-decoration: none;
+}
+/* Only where a pointer can hover: on a touch screen the style would stick after a tap. */
+@media (hover: hover) {
+  .stop-link:hover {
+    background: var(--surface);
+  }
+}
+.stop-link-parts {
+  display: block;
+}
+.stop-detail,
+.stop-lines {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.stop-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+.stop-distance {
+  color: var(--fg);
+}
+
+.back-link {
+  display: inline-block;
+  min-height: var(--target);
+  padding: 0.6em 0;
+  color: var(--accent);
+}
+
+.update-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1em;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.update-status {
+  margin: 0;
+  color: var(--muted);
+}
+.update-status[data-state='stale'],
+.update-status[data-state='unavailable'],
+.update-status[data-state='paused'] {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.departure {
+  padding: 0.75em 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+/*
+ * The spoken sentence lies over the whole row with zero opacity (plan item
+ * A17), so touch exploration finds it anywhere on the row; the visible
+ * block under it is hidden from assistive technology. It keeps pointer
+ * events: a row has no action, and touch exploration must hit the sentence,
+ * not the aria-hidden block beneath it.
+ */
+.row-sentence {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.departure-mode {
+  font-size: 0.95rem;
+  color: var(--muted);
+  min-width: 3.5em;
+}
+.departure-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  align-items: baseline;
+  margin: 0;
+  font-size: 1.15rem;
+}
+.departure-number {
+  font-weight: 700;
+  font-size: 1.35rem;
+  min-width: 2.2em;
+}
+.departure-destination {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.departure-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 1.25em;
+  margin: 0.25em 0 0;
+}
+.departure-next {
+  font-size: 1.15rem;
+}
+.departure[data-stale] .departure-next {
+  font-size: 1rem;
+}
+/* The stale line is one sentence with its own comma, so the parts sit closer. */
+.departure[data-stale] .departure-times {
+  column-gap: 0.35em;
+}
+.departure-after {
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: 1em 0;
+}
+
+.status-message {
+  margin-top: 1rem;
+  min-height: 1.5em;
+  color: var(--muted);
+}
+/*
+ * The stop page's visible copy of the status message, directly after
+ * Refresh and hidden from assistive technology (the spoken region is the
+ * last element of main). Room for two lines from the first render; a taller
+ * message raises the floor (--status-echo-floor, set by StatusEcho) and it
+ * is never lowered, so the list moves at most once, downward.
+ */
+.status-echo {
+  margin: -0.5rem 0 0.5rem;
+  line-height: 1.5;
+  min-height: max(3em, var(--status-echo-floor, 0px));
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

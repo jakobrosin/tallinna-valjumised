@@ -1,0 +1,413 @@
+/**
+ * Estonian user-interface text. Every user-facing string lives here so a
+ * second language can be added as a sibling module without touching views.
+ *
+ * Spoken text uses full stops and commas only, never symbols, no ellipsis
+ * and no abbreviations; "min" appears only in visible text that is hidden
+ * from assistive technology.
+ *
+ * Word order (Jakob, 12 December 2026): an announcement or a data sentence
+ * gives the important information first and the framing words after it.
+ * "Buss 21 suunas Landi, väljub 3 minuti pärast", not "Esimesena
+ * buss 21 …"; "12 peatust leitud", not "Leidsin 12 peatust". A state word
+ * that changes how the rest must be read ("Aegunud.", "Reaalajas.") still
+ * leads.
+ */
+import type { CalendarDate } from '../lib/buildDate'
+import type { ArrivalView, DepartureRow } from '../lib/departures'
+import type { RoundedDistance } from '../lib/distance'
+import type { LineGroup } from '../lib/lineGroups'
+
+interface ModeWords {
+  /** Start of a departure sentence. */
+  capital: string
+  /** Mid-sentence, one line. */
+  singular: string
+  /** Mid-sentence, several lines of this mode. */
+  plural: string
+}
+
+const modes: Record<string, ModeWords> = {
+  bus: { capital: 'Buss', singular: 'buss', plural: 'bussid' },
+  trol: { capital: 'Troll', singular: 'troll', plural: 'trollid' },
+  tram: { capital: 'Tramm', singular: 'tramm', plural: 'trammid' },
+  train: { capital: 'Rong', singular: 'rong', plural: 'rongid' },
+  nightbus: { capital: 'Öine buss', singular: 'öine buss', plural: 'öised bussid' },
+  regionalbus: { capital: 'Maakonnabuss', singular: 'maakonnabuss', plural: 'maakonnabussid' },
+  'bus-on-demand': { capital: 'Tellimusbuss', singular: 'tellimusbuss', plural: 'tellimusbussid' },
+}
+
+/** Generic words for a transport mode the app does not know, never the raw code. */
+const UNKNOWN_MODE: ModeWords = { capital: 'Liin', singular: 'liin', plural: 'liinid' }
+
+function modeWords(mode: string): ModeWords {
+  return modes[mode.toLowerCase()] ?? UNKNOWN_MODE
+}
+
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+function minutesWord(n: number): string {
+  return n === 1 ? 'minut' : 'minutit'
+}
+
+function updatedAgo(seconds: number): string {
+  if (seconds < 60) return 'Uuendatud just praegu.'
+  const m = Math.floor(seconds / 60)
+  return `Uuendatud ${m} ${minutesWord(m)} tagasi.`
+}
+
+/**
+ * "trammid 1, 2, 3, bussid 5, 67 ja veel"; empty when there are no lines.
+ * A cut line list ends with "ja veel" (Jakob, 12 December 2026); cut
+ * directions keep "ja teised".
+ */
+function linesText(groups: readonly LineGroup[], more: boolean): string {
+  if (groups.length === 0) return ''
+  const parts = groups.map((g) => {
+    const w = modeWords(g.mode)
+    return `${g.lines.length === 1 ? w.singular : w.plural} ${g.lines.join(', ')}`
+  })
+  return `${parts.join(', ')}${more ? ' ja veel' : ''}`
+}
+
+/**
+ * "suunas Kopli, Ülemiste"; "ja teised" ends it when the stored list was cut
+ * (decision D8): "suunas Väike-Õismäe, Pelguranna, Landi ja teised". Empty
+ * when there are none.
+ */
+function directionsText(directions: readonly string[], more = false): string {
+  if (directions.length === 0) return ''
+  return `suunas ${directions.join(', ')}${more ? ' ja teised' : ''}`
+}
+
+/**
+ * Month names in the nominative, which is what follows an ordinal day in a
+ * written-out date: "12. detsember 2026" (the day's full stop makes it ordinal).
+ */
+const MONTHS = [
+  'jaanuar',
+  'veebruar',
+  'märts',
+  'aprill',
+  'mai',
+  'juuni',
+  'juuli',
+  'august',
+  'september',
+  'oktoober',
+  'november',
+  'detsember',
+] as const
+
+/** The first departure for the open and Refresh announcements: "Buss 21 suunas Landi, väljub 3 minuti pärast." */
+function firstDeparture(row: DepartureRow): string {
+  return `${modeWords(row.mode).capital} ${row.line} suunas ${row.destination}, väljub ${arrivalSpoken(row.next)}.`
+}
+
+/**
+ * Spoken arrival while live: "kohe", "3 minuti pärast", "kell 18:40", with
+ * "graafiku järgi" for schedule-only. The qualifier is said once per row:
+ * when the first arrival already carried it, the following one omits it
+ * (DESIGN.md 4.2: "graafiku järgi 3 minuti pärast, seejärel 17 minuti pärast").
+ */
+function arrivalSpoken(a: ArrivalView, alreadySaid = false): string {
+  const core = a.kind === 'now' ? 'kohe' : a.kind === 'minutes' ? `${a.minutes} minuti pärast` : `kell ${a.hhmm}`
+  return a.scheduled && !alreadySaid ? `graafiku järgi ${core}` : core
+}
+
+/** Visible arrival while live: "kohe", "3 min", "kell 18:40", "graafiku järgi 3 min"; same once-per-row rule. */
+function arrivalVisible(a: ArrivalView, alreadySaid = false): string {
+  const core = a.kind === 'now' ? 'kohe' : a.kind === 'minutes' ? `${a.minutes} min` : `kell ${a.hhmm}`
+  return a.scheduled && !alreadySaid ? `graafiku järgi ${core}` : core
+}
+
+/** Stale arrival: the first says whose plan the time was; a schedule-only one keeps "graafiku järgi". */
+function staleFirst(a: ArrivalView): string {
+  const hhmm = a.kind === 'clock' ? a.hhmm : ''
+  return `${a.scheduled ? 'graafiku järgi' : 'plaani järgi'} kell ${hhmm}`
+}
+function staleFollowing(a: ArrivalView, alreadySaid: boolean): string {
+  const hhmm = a.kind === 'clock' ? a.hhmm : ''
+  return a.scheduled && !alreadySaid ? `graafiku järgi kell ${hhmm}` : `kell ${hhmm}`
+}
+
+const APP_NAME = 'Tallinna väljumised'
+
+/**
+ * "240 meetrit", "1,4 kilomeetrit", "umbes 200 meetrit" (decision D7).
+ * The rounding never gives fewer than 10 metres or a whole "1" without a
+ * decimal, so the partitive singular after the number is right for every
+ * value the function can receive, "1,0 kilomeetrit" included.
+ */
+function distanceText(d: RoundedDistance): string {
+  const core = d.unit === 'metres' ? `${d.value} meetrit` : `${Math.floor(d.tenths / 10)},${d.tenths % 10} kilomeetrit`
+  return d.approximate ? `umbes ${core}` : core
+}
+
+/** "Versioon 12. detsember 2026": the day without a leading zero and with its ordinal full stop. */
+function versionText(date: CalendarDate): string {
+  return `Versioon ${date.day}. ${MONTHS[date.month - 1]} ${date.year}`
+}
+
+const NO_LATER = 'hilisemat väljumist pole teada'
+const STALE_WORD = 'Aegunud.'
+
+export const et = {
+  lang: 'et',
+  appName: APP_NAME,
+  back: 'Tagasi',
+  /** index.html holds a static copy of this word for the moment before the app has started; change both together. */
+  loading: 'Laen',
+  /** The build date (decision D10): "Versioon 12. detsember 2026", no leading zero. */
+  version: versionText,
+  /**
+   * The footer at the end of every screen: the app name first, then the
+   * build date, "Tallinna väljumised. Versioon 12. detsember 2026" (Jakob,
+   * 12 December 2026: no banner before the heading, so the name moved
+   * here). Without a build date, the name alone with its full stop.
+   */
+  footer: (date: CalendarDate | null) =>
+    date ? `${APP_NAME}. ${versionText(date)}` : `${APP_NAME}.`,
+
+  /**
+   * The user manual (Jakob, 12 December 2026). The page's text itself comes
+   * from README.md between its markers (src/lib/manual.ts); only the heading,
+   * the title and the footer link live here. The README's own "##" heading
+   * must say the same as `title` (src/lib/manual.test.ts checks it).
+   */
+  manual: {
+    /** The level-one heading of the manual page. */
+    title: 'Kasutusjuhend',
+    documentTitle: `Kasutusjuhend – ${APP_NAME}`,
+    /** The link in the footer of every other screen, before the app name and version. */
+    footerLink: 'Kasutusjuhend',
+  },
+
+  nearby: {
+    title: 'Lähedal asuvad peatused',
+    documentTitle: 'Lähedal asuvad peatused – Tallinna väljumised',
+    /**
+     * The location button before any location (Jakob, 12 December 2026). No
+     * explanation paragraph precedes it any more: a paragraph and a button
+     * saying the same thing cost two swipes. The position still never leaves
+     * the device.
+     */
+    showNearby: 'Näita minule lähimaid peatuseid',
+    /**
+     * Above the location button once a position is known (Jakob, 12 December
+     * 2026): where the app thinks the person is, with the nearest stop as the
+     * landmark. "Lähim peatus Hobujaama, 60 meetrit." The name stays in the
+     * provider's dictionary form, so the sentence never needs to inflect it;
+     * the distance uses the stop link's words. Plain text, never announced.
+     */
+    nearestStop: (name: string, distance: RoundedDistance) => `Lähim peatus ${name}, ${distanceText(distance)}.`,
+    updateLocation: 'Uuenda asukohta',
+    requesting: 'Määran asukohta',
+    /**
+     * The nearby list's heading. Since 12 December 2026 (Jakob) the list
+     * follows it directly: no approximate-location paragraph between them;
+     * an approximate position shows as "umbes" before every distance, in the
+     * landmark sentence and at the end of the count announcement.
+     */
+    nearestHeading: 'Lähimad peatused',
+    /**
+     * The disclosure button that shows and hides the search (Jakob, 12
+     * December 2026). It names the task, so the field inside says what to
+     * type instead of repeating it.
+     */
+    searchToggle: 'Otsi peatust',
+    /** The search field's label, inside the disclosure. */
+    searchLabel: 'Peatuse nimi',
+    searchHint: 'Sisesta osa peatuse nimest, näiteks „Vabaduse“ või „tee“.',
+    /**
+     * The results heading is the count (decision D5): "12 peatust leitud",
+     * "1 peatus leitud", "Üle 20 peatuse leitud", "Selle nimega peatust ei
+     * leitud". It also names the result list.
+     */
+    searchHeading: (count: number, truncated: boolean) => {
+      if (truncated) return `Üle ${count} peatuse leitud`
+      if (count === 0) return 'Selle nimega peatust ei leitud'
+      if (count === 1) return '1 peatus leitud'
+      return `${count} peatust leitud`
+    },
+    /** After the heading when the results were cut. */
+    /** The noun after the number keeps it a cardinal: "esimesed 20." would read as an ordinal. */
+    searchTruncated: (shown: number) => `Näitan esimesed ${shown} peatust. Täpsusta otsingut.`,
+    /**
+     * Announced about 800 ms after typing pauses (from three characters), and
+     * on Enter or the Search key: the heading's words with a full stop.
+     */
+    searchCount: (count: number, truncated: boolean) => {
+      if (truncated) return `Üle ${count} peatuse leitud, näitan esimesed ${count} peatust.`
+      if (count === 0) return 'Selle nimega peatust ei leitud.'
+      if (count === 1) return '1 peatus leitud.'
+      return `${count} peatust leitud.`
+    },
+    noNearbyStops: 'Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.',
+    /**
+     * iOS has no Estonian system language, so no menu path is named; the
+     * Home Screen app takes its permission from the device's settings
+     * ("seadme seadetes" fits an iPhone and an iPad alike), Safari names
+     * Safari, and every other browser, Chrome and Firefox on iOS included,
+     * gets the neutral "browser settings".
+     */
+    locationDenied: (place: 'ios-safari' | 'ios-home-screen' | 'browser') =>
+      place === 'ios-home-screen'
+        ? "Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht seadme seadetes."
+        : place === 'ios-safari'
+          ? 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht Safari seadetes.'
+          : 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.',
+    locationUnavailable: 'Asukohta ei õnnestunud määrata. Proovi uuesti või otsi peatust nime järgi.',
+    locationTimeout: 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.',
+    locationUpdateFailed: 'Asukohta ei õnnestunud uuendada. Lähimad peatused on eelmise asukoha järgi.',
+    locationReady: (count: number, approximate = false) => {
+      const found =
+        count === 0
+          ? 'Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.'
+          : count === 1
+            ? '1 lähedal asuv peatus leitud.'
+            : `${count} lähedal asuvat peatust leitud.`
+      return approximate ? `${found} Asukoht on ligikaudne.` : found
+    },
+    /** Followed by the "Proovi uuesti" button: the Home Screen app has no reload. */
+    stopsLoadFailed: 'Peatuste nimekirja ei õnnestunud laadida.',
+    retryStops: 'Proovi uuesti',
+    /** "Proovi uuesti" succeeded on the first screen and no location is known yet. */
+    stopsLoaded: 'Peatuste nimekiri laaditud.',
+  },
+
+  /** The stop link: one text that is both visible and spoken, parts joined by commas. */
+  stopLink: {
+    /** Between the parts of the label, and between directions and distance in the visible text. */
+    separator: ', ',
+    directions: directionsText,
+    lines: linesText,
+    /** "240 meetrit", "umbes 200 meetrit"; see distanceText. Also used by nearby.nearestStop. */
+    distance: distanceText,
+  },
+
+  stop: {
+    /**
+     * "Vabaduse väljak, suunas Väike-Õismäe, Pelguranna – Tallinna
+     * väljumised", with the first two directions (decision D8); 68 stops
+     * would share a title with only one.
+     */
+    documentTitle: (stopName: string, directions: readonly string[] = []) =>
+      directions.length > 0
+        ? `${stopName}, suunas ${directions.slice(0, 2).join(', ')} – Tallinna väljumised`
+        : `${stopName} – Tallinna väljumised`,
+    /**
+     * The identity part of the line after the heading, which says which
+     * platform this is: the directions ("Suunas Kadriorg, Tondi." with "ja
+     * teised" when cut), or else the lines with a capital, or nothing. With
+     * `withLines`, because another platform has the same name and the same
+     * directions, the lines follow the directions: "Suunas Viru keskus,
+     * Balti jaam. Bussid 21, 41." (decision D8).
+     */
+    identity: (
+      directions: readonly string[],
+      moreDirections: boolean,
+      groups: readonly LineGroup[],
+      moreLines: boolean,
+      withLines = false,
+    ): string | null => {
+      const lines = linesText(groups, moreLines)
+      if (directions.length > 0) {
+        const dirs = `${capitalise(directionsText(directions, moreDirections))}.`
+        return withLines && lines ? `${dirs} ${capitalise(lines)}.` : dirs
+      }
+      return lines ? `${capitalise(lines)}.` : null
+    },
+    unknownStop: 'Sellist peatust ei leitud. Otsi peatust nime järgi.',
+    unknownStopTitle: 'Peatust ei leitud – Tallinna väljumised',
+    stopsFailedTitle: 'Viga – Tallinna väljumised',
+    refresh: 'Uuenda',
+    loadingDepartures: 'Laen väljumisi.',
+    /** Status without data, and the announcement when the first load fails; the app does retry, after 15 seconds and then less often. */
+    unavailable: 'Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.',
+    offline: 'Oled võrguühenduseta. Väljumised ilmuvad, kui ühendus taastub.',
+    noDepartures: 'Lähiajal väljumisi ei ole.',
+    allPassed: 'Viimati teada olnud väljumised on juba möödas.',
+    /** Accessible name of the departure list; there is no heading over it. */
+    departuresListName: 'Väljumised',
+    /**
+     * The status line. Under a minute it says "just now" and then counts
+     * whole minutes, so assistive technology sees a change at most once a
+     * minute; the clock time appears only once the data is stale, when the
+     * exact moment matters. Full stops separate the parts so nothing is
+     * read as a symbol.
+     */
+    statusLive: (secondsAgo: number) => `Reaalajas. ${updatedAgo(secondsAgo)}`,
+    /**
+     * One failed poll is not a state change, so the state word still leads.
+     * "Viimane katse" rather than "Viimane uuendus": the update just reported
+     * did succeed; the attempt after it failed.
+     */
+    statusLiveAfterFailure: (secondsAgo: number) =>
+      `Reaalajas. ${updatedAgo(secondsAgo)} Viimane katse ebaõnnestus.`,
+    statusStale: (hmm: string) => `Andmed on aegunud. Uuendatud kell ${hmm}.`,
+    statusOfflineStale: (hmm: string) => `Oled võrguühenduseta. Andmed on aegunud. Uuendatud kell ${hmm}.`,
+    /**
+     * Announced once when automatic updates stop after 15 minutes without
+     * interaction (60 on a phone or tablet); it names the one way back that
+     * works for everyone, a screen-reader user included.
+     */
+    paused: 'Uuendamine on peatatud. Jätkamiseks vajuta Uuenda.',
+    /**
+     * The status part of the line while paused: the pause, then when the
+     * shown data was last updated, then the way back. Without any data yet
+     * it is the announced sentence alone.
+     */
+    statusPaused: (hmm: string | null) =>
+      hmm === null
+        ? 'Uuendamine on peatatud. Jätkamiseks vajuta Uuenda.'
+        : `Uuendamine on peatatud. Uuendatud kell ${hmm}. Jätkamiseks vajuta Uuenda.`,
+    /**
+     * Announced once when the page's first departures arrive (decision D2):
+     * "Buss 21 suunas Landi, väljub 3 minuti pärast.", with the
+     * row's arrival forms: "kohe", "kell 18:40", "graafiku järgi 3 minuti
+     * pärast".
+     */
+    openedFirst: firstDeparture,
+    openedEmpty: 'Lähiajal väljumisi ei ole.',
+    /** Refresh outcome: the same sentence followed by "Uuendatud." */
+    refreshedFirst: (row: DepartureRow) => `${firstDeparture(row)} Uuendatud.`,
+    refreshedEmpty: 'Lähiajal väljumisi ei ole. Uuendatud.',
+    refreshOffline: 'Oled võrguühenduseta. Väljumisi ei saa praegu uuendada.',
+    departuresUpdateFailed: 'Uuendamine ebaõnnestus. Näitan viimati saadud andmeid.',
+    departuresUpdateFailedNoData: 'Uuendamine ebaõnnestus. Reaalajas väljumised pole praegu saadaval.',
+    liveRestored: 'Reaalajas andmed on taas saadaval.',
+    liveLost: 'Reaalajas andmed pole enam saadaval.',
+    modeName: (mode: string) => modeWords(mode).capital,
+    /**
+     * The sentence for one row, e.g. "Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast."
+     * or while stale "Aegunud. Buss 21 suunas Landi, plaani järgi kell 17:43, seejärel kell 17:57."
+     */
+    rowSpoken: (row: DepartureRow) => {
+      const head = `${modeWords(row.mode).capital} ${row.line} suunas ${row.destination}`
+      if (row.stale) {
+        const after = row.following ? `seejärel ${staleFollowing(row.following, row.next.scheduled)}` : NO_LATER
+        return `${STALE_WORD} ${head}, ${staleFirst(row.next)}, ${after}.`
+      }
+      const after = row.following ? `seejärel ${arrivalSpoken(row.following, row.next.scheduled)}` : NO_LATER
+      return `${head}, ${arrivalSpoken(row.next)}, ${after}.`
+    },
+    /** The visible second line in two parts: the next arrival (shown in bold) and the rest. */
+    rowVisibleTimes: (row: DepartureRow): { next: string; after: string } => {
+      if (row.stale) {
+        return {
+          next: `${STALE_WORD} ${capitalise(staleFirst(row.next))},`,
+          after: row.following ? `seejärel ${staleFollowing(row.following, row.next.scheduled)}` : NO_LATER,
+        }
+      }
+      return {
+        next: arrivalVisible(row.next),
+        after: row.following ? `seejärel ${arrivalVisible(row.following, row.next.scheduled)}` : NO_LATER,
+      }
+    },
+  },
+} as const
+
+export type Strings = typeof et
