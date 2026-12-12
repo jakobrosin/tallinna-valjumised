@@ -251,6 +251,8 @@ Rakenduse muudatuste logi on failis [CHANGELOG.md](CHANGELOG.md) hoidla juurkaus
 
 Iga tõmbetaotlus (pull request), mis muudab midagi, mida kasutaja märkab, lisab samas taotluses logisse rea tänase kuupäeva alla. Kui tänase kuupäevaga pealkirja veel ei ole, lisa see kõige ette.
 
+Kui muudatus tuli tõmbetaotluse kaudu või vastab mõnele probleemile (issue), lisa rea lõppu link sellele, näiteks „([tõmbetaotlus 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))“. Kui tõmbetaotlus on suurem töö, lisa lingi järele ka tegija nimi, nii nagu ta soovib end nimetada. Projekti omanikku ja tema tehisabilist logis ei nimetata.
+
 Rakendus näitab logi kasutusjuhendi lehel juhendi järel. Lehe alguses on link „Liigu muudatuste logi juurde“, siis juhend, siis kümme uusimat uuendust; kui uuendusi on rohkem, lõpeb leht lingiga täielikule failile GitHubis. Vite'i lisamoodul `muudatuste-logi` failis `vite.config.ts` loeb faili koostamise ajal ja annab rakendusele ainult uuendused, sissejuhatus rakendusse ei jõua. Kokkuleppeid kontrollib `checkChangelog` failis `src/lib/changelog.ts`. Sama kontrolli teevad koostamine ja ühiktest `src/lib/changelog.test.ts`: kui fail puudub, uuendust pole või mõni kokkulepe on rikutud, katkeb koostamine veaga, mis ütleb rea numbri ja mida parandada.
 
 Uuenduste märkmed, näiteks GitHubi väljalaske tekst või sõnum kasutajatele, võetakse sellest failist. Eraldi neid ei peeta.

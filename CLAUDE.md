@@ -136,7 +136,7 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   and must not reach `__BUILD_DATE__` or et.ts. **A pull request that changes what a user notices adds
   its changelog line in the same pull request, under today's date** (create the heading at the top if
   it is missing), written as what changed for the person, in the app's own words. Check each entry
-  against what the app does, like the manual.
+  against what the app does, like the manual. An entry that came through a pull request or answers an issue ends with a link to it, written `([tõmbetaotlus 12](https://github.com/jakobrosin/tallinna-valjumised/pull/12))`; a larger pull request also credits the person responsible by name after the link. Never credit Jakob or Claude (Jakob, 12 December 2026).
 - `ManualView` shows, directly after its h1, the always-visible link "Liigu muudatuste logi juurde"
   (`href="#muudatuste-logi"`, 44 px); a plain activation is `preventDefault`ed and focuses the h2
   "Muudatuste logi" (tabindex −1) and scrolls it into view, so the address and history never change
