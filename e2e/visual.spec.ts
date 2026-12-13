@@ -298,7 +298,66 @@ test.describe('17.14 check 11: stacking, and the spoken sentence still covering 
   })
 })
 
-test.describe('the wide row: the second line never narrows the destination', () => {
+/*
+ * Fonts differ in width: Chromium on Linux falls back to a much wider face
+ * than macOS, and Android phones have their own. These cases run the row
+ * under a wide font, and under a wide font with extra letter spacing, so a
+ * layout tuned to one font fails here too. Set through the CSSOM, which the
+ * CSP allows, before the app renders.
+ */
+type Font = 'default font' | 'wide font' | 'wide font, spaced'
+const FONTS: Font[] = ['default font', 'wide font', 'wide font, spaced']
+
+async function useFont(page: Page, font: Font, rootPx?: number) {
+  await page.addInitScript(
+    ({ font, rootPx }) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const root = document.documentElement.style
+        if (rootPx !== undefined) root.fontSize = `${rootPx}px`
+        if (font !== 'default font') root.fontFamily = "Verdana, 'DejaVu Sans', sans-serif"
+        if (font === 'wide font, spaced') document.body.style.letterSpacing = '0.08em'
+      })
+    },
+    { font, rootPx },
+  )
+}
+
+/**
+ * The rule of 17.7 for the destination, measured per word: a word of the
+ * destination lies on one line unless the word alone is wider than the line
+ * the row gives its text (the row less the box and its gap). Returns the
+ * words that break without being that wide, and whether the page scrolls
+ * sideways.
+ */
+async function destinationBreaks(page: Page) {
+  return page.evaluate(() => {
+    const broken: string[] = []
+    for (const li of document.querySelectorAll('.departure-list > li')) {
+      const dest = li.querySelector<HTMLElement>('.departure-destination')!
+      const line = li.querySelector<HTMLElement>('.departure-line') ?? li.querySelector<HTMLElement>('.departure-visual')!
+      const text = dest.firstChild as Text
+      let from = 0
+      for (const word of (text.textContent ?? '').split(' ')) {
+        const range = document.createRange()
+        range.setStart(text, from)
+        range.setEnd(text, from + word.length)
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+        from += word.length + 1
+        if (lines <= 1) continue
+        const probe = document.createElement('span')
+        probe.style.whiteSpace = 'nowrap'
+        probe.textContent = word
+        dest.append(probe)
+        const wordWidth = probe.getBoundingClientRect().width
+        probe.remove()
+        if (wordWidth <= line.clientWidth) broken.push(`${word} (${Math.round(wordWidth)} of ${line.clientWidth} pixels)`)
+      }
+    }
+    return { broken, sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth }
+  })
+}
+
+test.describe('the wide row: the destination breaks only between words, in any font', () => {
   test('at 375 pixels a 14-letter destination stays on one line beside a long second line, with or without "graafiku järgi"', async ({
     page,
   }) => {
@@ -344,84 +403,106 @@ test.describe('the wide row: the second line never narrows the destination', () 
     ])
     for (const r of rows) {
       expect(r.form).toBe('grid')
+      // In this font all three fit beside their time, so each shares the first line with it.
       expect(r.destHeight, r.text).toBeLessThanOrEqual(r.lineHeight + 1)
-      // The next time's column is as wide as the time itself; "graafiku järgi" adds no width.
+      // The next time is as wide as the time itself; "graafiku järgi" adds no width.
       expect(r.nextWidth - r.figureWidth, r.text).toBeLessThanOrEqual(1)
       // The destination and the next time share the first line's baseline.
       expect(Math.abs(r.baselines[0] - r.baselines[1]), r.text).toBeLessThanOrEqual(1)
     }
   })
 
-  test('at 390 pixels the 61-character destination breaks only between words', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await open(page, 'stop live')
-    const broken = await page.evaluate(() => {
-      const dest = [...document.querySelectorAll('.departure-destination')].find((el) =>
-        (el.textContent ?? '').startsWith('Tallinna Lennujaama'),
-      )!
-      const text = dest.firstChild as Text
-      const out: string[] = []
-      let from = 0
-      for (const word of (text.textContent ?? '').split(' ')) {
-        const range = document.createRange()
-        range.setStart(text, from)
-        range.setEnd(text, from + word.length)
-        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
-        if (lines.size > 1) out.push(word)
-        from += word.length + 1
-      }
-      return out
+  for (const font of FONTS) {
+    test(`${font}: at 390 pixels the 61-character destination breaks only between words`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await useFont(page, font)
+      await open(page, 'stop live')
+      expect(await destinationBreaks(page)).toEqual({ broken: [], sideways: false })
     })
-    expect(broken).toEqual([])
-  })
+  }
 
   /*
    * The longest unbreakable words among the real destinations are "Radarikeskus" (12 letters) and
    * "Paljassaare" (11). Beside a clock time, the widest next time, the row has the least room for
    * them. Root font 16 is a desktop or Android default, 17 the iPhone default, 19 and 21 the first
-   * larger iPhone text steps. Whatever form the row takes, the word must not break inside.
+   * larger iPhone text steps. Whatever form the row takes, no word breaks inside unless it is wider
+   * than the whole line, and the page never scrolls sideways.
    */
-  for (const { width, root } of [
-    { width: 330, root: 16 },
-    { width: 340, root: 16 },
-    { width: 360, root: 16 },
-    { width: 375, root: 17 },
-    { width: 393, root: 17 },
-    { width: 375, root: 19 },
-    { width: 430, root: 21 },
-  ]) {
-    test(`at ${width} pixels with a ${root} pixel root font, a long one-word destination beside a clock time is never broken inside the word`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 })
-      await mockSiri(page, [
-        { line: '8', destination: 'Radarikeskus', inSeconds: 2 * 3600 },
-        { line: '73', destination: 'Paljassaare', inSeconds: 3 * 3600, predicted: false },
-        { line: '114', destination: 'Radarikeskus', inSeconds: 14 * 60 },
-      ])
-      await page.addInitScript((px) => {
-        document.addEventListener('DOMContentLoaded', () => {
-          document.documentElement.style.fontSize = `${px}px`
-        })
-      }, root)
-      await page.goto(STOP)
-      await expect(page.getByRole('list', { name: 'Väljumised' })).toBeVisible()
-      const rows = await page.evaluate(() =>
-        [...document.querySelectorAll('.departure-list > li')].map((li) => {
-          const dest = li.querySelector<HTMLElement>('.departure-destination')!
-          const text = dest.firstChild as Text
-          const range = document.createRange()
-          range.selectNodeContents(text)
-          return {
-            form: getComputedStyle(li.querySelector('.departure-visual')!).display,
-            lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
-          }
-        }),
-      )
-      expect(rows).toHaveLength(3)
-      for (const r of rows) expect(r.lines, JSON.stringify(rows)).toBe(1)
-    })
+  for (const font of FONTS) {
+    for (const { width, root } of [
+      { width: 330, root: 16 },
+      { width: 340, root: 16 },
+      { width: 360, root: 16 },
+      { width: 375, root: 17 },
+      { width: 393, root: 17 },
+      { width: 375, root: 19 },
+      { width: 430, root: 21 },
+    ]) {
+      test(`${font}: at ${width} pixels with a ${root} pixel root font, a long one-word destination beside a clock time is never broken inside the word`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await mockSiri(page, [
+          { line: '8', destination: 'Radarikeskus', inSeconds: 2 * 3600 },
+          { line: '73', destination: 'Paljassaare', inSeconds: 3 * 3600, predicted: false },
+          { line: '114', destination: 'Radarikeskus', inSeconds: 14 * 60 },
+        ])
+        await useFont(page, font, root)
+        await page.goto(STOP)
+        await expect(page.getByRole('list', { name: 'Väljumised' })).toHaveCount(1)
+        await expect(page.locator('.departure-list > li')).toHaveCount(3)
+        expect(await destinationBreaks(page)).toEqual({ broken: [], sideways: false })
+      })
+    }
   }
+
+  test('when the longest word and the next time do not fit side by side, the time moves under the destination, at the same right edge', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await mockSiri(page, [
+      { line: '21', destination: 'Landi', inSeconds: 150 },
+      { line: '49', destination: 'Ülemistekaubanduskeskus', inSeconds: 3 * 3600 },
+      { line: '8', destination: 'Zoo', inSeconds: 400 },
+    ])
+    await page.goto(STOP)
+    await expect(page.locator('.departure-list > li')).toHaveCount(3)
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll('.departure-list > li')].map((li) => {
+        const r = li.getBoundingClientRect()
+        const s = li.querySelector('.row-sentence')!.getBoundingClientRect()
+        const dest = li.querySelector('.departure-destination')!
+        const range = document.createRange()
+        range.selectNodeContents(dest.firstChild!)
+        const firstLine = range.getClientRects()[0]
+        const next = li.querySelector('.departure-next')!.getBoundingClientRect()
+        return {
+          name: dest.textContent,
+          form: getComputedStyle(li.querySelector('.departure-visual')!).display,
+          timeBelow: next.top >= firstLine.bottom - 0.5,
+          right: next.right,
+          cover: [r.x - s.x, r.y - s.y, r.width - s.width, r.height - s.height].map(Math.abs),
+        }
+      }),
+    )
+    expect(rows.map((r) => [r.name, r.form, r.timeBelow])).toEqual([
+      ['Landi', 'grid', false],
+      ['Zoo', 'grid', false],
+      ['Ülemistekaubanduskeskus', 'grid', true],
+    ])
+    const rights = rows.map((r) => r.right)
+    expect(Math.max(...rights) - Math.min(...rights)).toBeLessThanOrEqual(1)
+    for (const r of rows) for (const d of r.cover) expect(d).toBeLessThanOrEqual(1)
+    expect(await destinationBreaks(page)).toEqual({ broken: [], sideways: false })
+    const sentence = page.locator('.departure-list > li').nth(2).locator('.row-sentence')
+    // On top for touch: the point in the middle of the moved time hits the spoken sentence.
+    const hit = await page.locator('.departure-list > li').nth(2).locator('.departure-next').evaluate((el) => {
+      const b = el.getBoundingClientRect()
+      return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className
+    })
+    expect(hit).toBe('row-sentence')
+    await expect(sentence).toHaveText(/Buss 49 suunas Ülemistekaubanduskeskus, kell \d+:\d\d/)
+  })
 })
 
 test.describe('17.14 check 8: targets of at least 44 by 44 pixels', () => {

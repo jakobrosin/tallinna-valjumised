@@ -657,10 +657,32 @@ a {
 }
 
 /*
+ * The destination breaks only between words, unless one word alone is wider
+ * than its whole line. The page's inherited `overflow-wrap: anywhere` would
+ * let the destination's min-content shrink to one letter, so a time beside
+ * it could squeeze it into pieces; `break-word` breaks the same overflowing
+ * word but leaves the min-content at the longest word. As a flex item with
+ * the automatic minimum, the destination is then never narrower than its
+ * longest word, and `max-width: 100%` caps that minimum at the line, so a
+ * word wider than the whole line still breaks instead of overflowing.
+ */
+.departure-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.departure-destination {
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+/*
  * Stacked form, the default: the line box with the mode word beside it
- * (under it when it does not fit), the destination across the row, then
- * the next departure with the following one after it on the same line when
- * it fits. Nothing is right-aligned.
+ * (under it when it does not fit), the destination across the row with the
+ * next departure under it, then the following departure. Nothing is
+ * right-aligned.
  */
 .departure-visual {
   display: flex;
@@ -668,21 +690,9 @@ a {
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
 }
-.departure-number {
-  order: 1;
-}
-.departure-mode {
-  order: 2;
-}
+.departure-line,
 .departure-destination {
-  order: 3;
   flex: 1 0 100%;
-}
-.departure-next {
-  order: 4;
-}
-.departure-after {
-  order: 5;
 }
 
 /*
@@ -691,7 +701,6 @@ a {
  * bold, in the text colour; never greyed.
  */
 .departure-times {
-  order: 4;
   flex: 1 0 100%;
 }
 .departure-times .departure-next,
@@ -705,29 +714,28 @@ a {
 }
 
 /*
- * Wide form, two lines sized independently of each other.
+ * Wide form. The line box, then the line: the destination and the next time
+ * on one baseline with the box, the time at its natural width at the row's
+ * end. While the destination's longest word and the time do not fit side by
+ * side, the time wraps under the destination, still at the row's end, so
+ * the times of every row end on one vertical line in any font. Second line,
+ * from the destination's start edge: the mode word, and the following
+ * departure at the row's end, at most about 60 percent of that line,
+ * wrapping inside it.
  *
- * First line: the line box, the destination taking all remaining width, and
- * the next time at its natural width at the row's end; box, destination and
- * time share one baseline, and the times of every row end on one vertical
- * line. Second line, from the destination's start edge: the mode word, and
- * the following departure at the row's end, at most about 60 percent of that
- * line, wrapping inside it.
- *
- * Columns: the box, the mode word, a flexible column, the next time. The
- * destination spans the mode and flexible columns and the following
- * departure spans the flexible and time columns. Grid sizing leaves items
- * that span a flexible column out of the content-sized columns, so the time
- * column is as wide as the next time alone, the mode column as wide as the
- * mode word alone, and the second line can never narrow the destination.
+ * Grid columns: the box, the mode word, a flexible column. The line spans
+ * the mode and flexible columns and the following departure sits in the
+ * flexible one; grid sizing leaves items that span a flexible column out of
+ * the content-sized columns, so the mode column is as wide as the mode word
+ * alone and nothing on the second line narrows the destination.
  */
 @container departure (min-width: 18.0625rem) {
   .departure-visual {
     display: grid;
-    grid-template-columns: max-content auto minmax(0, 1fr) max-content;
+    grid-template-columns: max-content auto minmax(0, 1fr);
     grid-template-areas:
-      'box dest dest next'
-      '. mode after after';
+      'box line line'
+      '. mode after';
     column-gap: var(--space-3);
     row-gap: var(--space-1);
     align-items: baseline;
@@ -735,31 +743,34 @@ a {
   .departure-number {
     grid-area: box;
   }
-  .departure-destination {
-    grid-area: dest;
+  .departure-line {
+    grid-area: line;
   }
   .departure-mode {
     grid-area: mode;
   }
-  .departure-next,
-  .departure-after {
-    justify-self: end;
+  /* Grows into the line; its automatic minimum is its longest word (see above). */
+  .departure-destination {
+    flex: 1 1 0;
+  }
+  .departure-line > .departure-next {
+    flex: none;
+    margin-inline-start: auto;
     text-align: end;
   }
-  .departure-next {
-    grid-area: next;
-  }
-  .departure-after {
+  .departure-visual > .departure-after {
     grid-area: after;
+    justify-self: end;
+    text-align: end;
     /* About 60 percent of the second line: the row less the line box at its narrowest (3em of body text) and one gap. */
     max-width: calc(0.6 * (100cqi - 3 * var(--text-body) - var(--space-3)));
   }
   /*
    * "graafiku järgi" stands right-aligned above the next time, in room the
-   * time makes for it, and takes no width: the time alone sizes its column,
-   * and the time, not the qualifier, sits on the first line's baseline.
-   * Being positioned, it would paint over the spoken sentence; the
-   * sentence's z-index keeps it on top for touch.
+   * time makes for it, and takes no width: the time alone decides whether it
+   * fits beside the destination, and the time, not the qualifier, sits on
+   * the first line's baseline. Being positioned, it would paint over the
+   * spoken sentence; the sentence's z-index keeps it on top for touch.
    */
   .departure-next:has(> .time-qualifier) {
     position: relative;
@@ -773,17 +784,12 @@ a {
   }
   .departure[data-stale] .departure-visual {
     grid-template-areas:
-      'box dest dest dest'
-      '. mode mode mode'
-      '. times times times';
+      'box line line'
+      '. mode mode'
+      '. times times';
   }
   .departure-times {
     grid-area: times;
-  }
-  .departure-times .departure-next,
-  .departure-times .departure-after {
-    justify-self: auto;
-    text-align: start;
   }
 }
 

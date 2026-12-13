@@ -9,12 +9,15 @@ import type { DepartureRow } from '../lib/departures'
  * four. The sentence is laid over the whole row with zero opacity, so touch
  * exploration finds it anywhere on the row (plan item A17).
  *
- * The visible block (DESIGN.md 17.7) is a flat set of parts the stylesheet
- * places: the line box, the destination, the mode word, and while live the
- * next departure and the following one, or while stale the one stale
- * sentence. Wide rows put them in three columns with the times
- * right-aligned; narrow rows, and rows at large text, stack them. Nothing
- * in it reaches assistive technology, so its order and wrappers are free.
+ * The visible block (DESIGN.md 17.7): the line box, the mode word, then a
+ * line holding the destination and, while live, the next departure, then
+ * the following departure, or while stale the one stale sentence. Wide rows
+ * put the box beside the line and the mode word under the destination with
+ * the following departure at the row's end; the next time stays beside the
+ * destination while the destination's longest word and the time fit side by
+ * side, and moves under it, still at the row's end, when they do not.
+ * Narrow rows, and rows at large text, stack the parts. Nothing in it
+ * reaches assistive technology, so its order and wrappers are free.
  *
  * Never a live region: refreshes change the rows silently.
  */
@@ -29,23 +32,26 @@ export function DepartureList({ rows }: { rows: DepartureRow[] }) {
             <span className="row-sentence">{t.stop.rowSpoken(row)}</span>
             <div className="departure-visual" aria-hidden="true">
               <span className="departure-number">{row.line}</span>
-              <span className="departure-destination">{row.destination}</span>
               <span className="departure-mode">{t.stop.modeName(row.mode)}</span>
-              {times.nextParts ? (
-                <>
+              {/* The destination and the next time share a line while both fit, and the time moves under it when not. */}
+              <span className="departure-line">
+                <span className="departure-destination">{row.destination}</span>
+                {times.nextParts && (
                   <span className="departure-next">
                     <TimeParts parts={times.nextParts} />
                   </span>
-                  <span className="departure-after">
-                    {times.afterParts ? (
-                      <>
-                        {times.afterParts.lead} <TimeParts parts={times.afterParts.time} />
-                      </>
-                    ) : (
-                      times.after
-                    )}
-                  </span>
-                </>
+                )}
+              </span>
+              {times.nextParts ? (
+                <span className="departure-after">
+                  {times.afterParts ? (
+                    <>
+                      {times.afterParts.lead} <TimeParts parts={times.afterParts.time} />
+                    </>
+                  ) : (
+                    times.after
+                  )}
+                </span>
               ) : (
                 // The stale line is one sentence in two weights, flowing as prose.
                 <span className="departure-times">

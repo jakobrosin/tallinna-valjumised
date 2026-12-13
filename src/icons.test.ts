@@ -128,13 +128,16 @@ describe('app icons', () => {
     const maskable = icons.find((i) => i.purpose === 'maskable')!
     const png = decodePng(resolve(publicDir, maskable.src))
     const c = png.width / 2
+    // Collected and asserted once: one expect per pixel took seconds on a loaded machine.
+    const off: string[] = []
     for (let y = 0; y < png.height; y++) {
       for (let x = 0; x < png.width; x++) {
         if ((x + 0.5 - c) ** 2 + (y + 0.5 - c) ** 2 <= (0.4 * png.width) ** 2) continue
         const o = (y * png.width + x) * 4
-        expect([png.rgba[o], png.rgba[o + 1], png.rgba[o + 2]], `${x},${y}`).toEqual([0x0b, 0x3d, 0x91])
+        if (png.rgba[o] !== 0x0b || png.rgba[o + 1] !== 0x3d || png.rgba[o + 2] !== 0x91) off.push(`${x},${y}`)
       }
     }
+    expect(off.slice(0, 10)).toEqual([])
   })
 
   it('draws the master SVG on the navy of the accent, with the bars hidden at 32 pixels and smaller', () => {

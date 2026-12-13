@@ -165,26 +165,31 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   mark is `.main:has(> .location-section)::before`, a 40px background of `/icons/icon.svg` (Vite
   prefixes the URL with `base`; no `data:` URI, the CSP has none); `.back-link::before` is a CSS
   triangle. Neither has text, so neither enters the accessibility tree.
-- The departure row (`DepartureList.tsx`, DESIGN.md 17.7): the aria-hidden `.departure-visual` is a
-  flat set of parts: `.departure-number` (the line box), `.departure-destination`, `.departure-mode`,
-  then while live `.departure-next` and `.departure-after`, or while stale one `.departure-times`
-  span holding both as prose. `t.stop.rowVisibleTimes` returns `nextParts` and `afterParts`
-  (`graafiku järgi` / `kell` / figure / `min`), which joined with spaces are exactly the old visible
-  text (`src/i18n/et.test.ts`); `.time-figure` (number and unit) is the only `nowrap` besides the
-  line box. Each `li.departure` is a size container (`container: departure / inline-size`); at
-  `@container departure (min-width: 18.0625rem)`, 17 times the body size, the block is a grid (wide form; a
-  375 pixel iPhone at default text is wide by 2 pixels, one larger text step stacks, so a long one-word
-  destination beside a clock time never breaks inside the word: `e2e/visual.spec.ts`), otherwise a wrapping
-  flex row (stacked form). The wide grid's columns are box, mode, `minmax(0, 1fr)`, next time; the
-  destination spans mode and flexible, the following departure spans flexible and time (at most
-  about 60 percent of the second line, via `cqi`), so neither spanning item sizes a content column
-  and the second line never narrows the destination. "graafiku järgi" is absolutely positioned
-  above the next time (padding reserves the room), so it adds no width; `.row-sentence` has
-  `z-index: 1` to stay above it for touch. `e2e/visual.spec.ts` checks a 14-letter destination
-  stays on one line at 375 pixels. The threshold is 15 x `--text-body` written in rem so it follows the iOS
-  text size whatever an engine resolves `em` against in a container query; `src/theme.test.ts` keeps
-  it equal to 15 x the body token. Never `display: contents` on lists, items or headings (the test
-  forbids it everywhere). The overlay `.row-sentence` must keep covering the whole `li`.
+- The departure row (`DepartureList.tsx`, DESIGN.md 17.7): the aria-hidden `.departure-visual` holds,
+  in this order, `.departure-number` (the line box), `.departure-mode`, `.departure-line` (the
+  destination and, while live, `.departure-next`), then while live `.departure-after`, or while
+  stale one `.departure-times` span holding the stale sentence as prose. `t.stop.rowVisibleTimes`
+  returns `nextParts` and `afterParts` (`graafiku järgi` / `kell` / figure / `min`), which joined
+  with spaces are exactly the old visible text (`src/i18n/et.test.ts`); `.time-figure` (number and
+  unit) is the only `nowrap` besides the line box. Each `li.departure` is a size container
+  (`container: departure / inline-size`); at `@container departure (min-width: 18.0625rem)`, 17 times
+  the body size, the block is a grid (wide form), otherwise a wrapping flex row (stacked form). The
+  threshold is written in rem so it follows the iOS text size whatever an engine resolves `em`
+  against in a container query; `src/theme.test.ts` keeps it equal to 17 x the body token.
+  Wide form, content-aware so it holds in any font: grid columns box, mode (auto), `minmax(0, 1fr)`,
+  areas `'box line line'` over `'. mode after'`. `.departure-line` is a wrapping flex row; the
+  destination is `flex: 1 1 0` with the automatic minimum, `max-width: 100%` and
+  `overflow-wrap: break-word` (not the page's inherited `anywhere`, whose min-content is one letter),
+  so it is never narrower than its longest word unless that word is wider than the line; the next
+  time is `flex: none; margin-inline-start: auto`, so when the word and the time do not fit side by
+  side the time wraps under the destination at the row's end. The following departure is at most
+  about 60 percent of the second line (via `cqi`). "graafiku järgi" is absolutely positioned above
+  the next time (padding reserves the room), so it adds no width; `.row-sentence` has `z-index: 1` to
+  stay above it for touch. In the stacked form the following departure is always on its own line.
+  `e2e/visual.spec.ts` runs the long-destination cases in the default font, a wide font (Verdana or
+  DejaVu Sans) and the wide font with letter spacing, because Linux and Android fonts are wider than
+  Apple's; the rule asserted is per word. Never `display: contents` on lists, items or headings (the
+  test forbids it everywhere). The overlay `.row-sentence` must keep covering the whole `li`.
 - Icons (DESIGN.md 17.11): `scripts/make-icons.ts` draws `public/icons/icon.svg` (master, browser
   icon, the mark; it hides its timetable bars at 32px or smaller with a media query of its own),
   `icon-32.png`, `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png` (purpose `any`) and
