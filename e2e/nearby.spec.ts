@@ -18,8 +18,8 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await recordAnnouncements(page)
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
-  await expect(page).toHaveTitle(/Lähedal asuvad peatused/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
+  await expect(page).toHaveTitle(/Lähimad peatused/)
   await expectNoSeriousA11yViolations(page)
 
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
@@ -105,7 +105,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   // Back returns focus to the stop link that was activated.
   await page.getByRole('link', { name: 'Tagasi' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused()
 
   const said = await announcements(page)

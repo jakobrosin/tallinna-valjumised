@@ -12,7 +12,7 @@ import { PAGES_ORIGIN, PAGES_OUT_DIR, PAGES_PREFIX } from './site.ts'
  * fails on a request outside the prefix (fixtures.ts).
  */
 
-const HOME_H1 = { level: 1, name: 'Lähedal asuvad peatused' } as const
+const HOME_H1 = { level: 1, name: 'Lähimad peatused' } as const
 const MANUAL_LINK = { name: 'Kasutusjuhend' }
 
 test('the first screen opens at the prefix, with the CSP and referrer meta tags and prefixed icon links', async ({
@@ -21,7 +21,7 @@ test('the first screen opens at the prefix, with the CSP and referrer meta tags 
   const response = await page.goto(at())
   expect(response?.status()).toBe(200)
   await expect(page.getByRole('heading', HOME_H1)).toBeVisible()
-  await expect(page).toHaveTitle('Lähedal asuvad peatused – Tallinna väljumised')
+  await expect(page).toHaveTitle('Lähimad peatused – Tallinna väljumised')
 
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
   expect(csp?.split('; ')).toEqual(EXPECTED_CSP)

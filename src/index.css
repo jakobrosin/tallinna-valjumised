@@ -394,6 +394,7 @@ a {
  * what aria-expanded says and what the field appearing shows; it is not the
  * only sign of the state. It turns without animation.
  */
+/* The bottom margin is also the gap before the nearby list, which has no heading of its own (17.6). */
 .search-disclosure {
   margin-bottom: var(--space-7);
 }

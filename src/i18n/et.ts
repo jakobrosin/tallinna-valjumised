@@ -222,8 +222,8 @@ export const et = {
   months: MONTHS,
 
   nearby: {
-    title: 'Lähedal asuvad peatused',
-    documentTitle: 'Lähedal asuvad peatused – Tallinna väljumised',
+    title: 'Lähimad peatused',
+    documentTitle: 'Lähimad peatused – Tallinna väljumised',
     /**
      * The location button before any location (Jakob, 12 December 2026). No
      * explanation paragraph precedes it any more: a paragraph and a button
@@ -241,13 +241,6 @@ export const et = {
     nearestStop: (name: string, distance: RoundedDistance) => `Lähim peatus ${name}, ${distanceText(distance)}.`,
     updateLocation: 'Uuenda asukohta',
     requesting: 'Määran asukohta',
-    /**
-     * The nearby list's heading. Since 12 December 2026 (Jakob) the list
-     * follows it directly: no approximate-location paragraph between them;
-     * an approximate position shows as "umbes" before every distance, in the
-     * landmark sentence and at the end of the count announcement.
-     */
-    nearestHeading: 'Lähimad peatused',
     /**
      * The disclosure button that shows and hides the search (Jakob, 12
      * December 2026). It names the task, so the field inside says what to
@@ -282,6 +275,8 @@ export const et = {
       return `${count} peatust leitud.`
     },
     noNearbyStops: 'Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.',
+    /** While the position is known and the stop list is still on its way. The list has no heading, so the sentence says what is loading. */
+    loadingStops: 'Laen lähimaid peatuseid.',
     /**
      * iOS has no Estonian system language, so no menu path is named; the
      * Home Screen app takes its permission from the device's settings

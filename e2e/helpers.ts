@@ -37,7 +37,7 @@ export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
 /**
  * The search results list is named by its heading, which is the count
  * (decision D5): "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
- * list, "Lähimad peatused", never matches.
+ * list, named by the page heading "Lähimad peatused", never matches.
  */
 export const SEARCH_RESULTS = { name: / leitud$/ }
 

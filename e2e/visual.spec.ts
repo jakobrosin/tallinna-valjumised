@@ -582,7 +582,8 @@ test('17.14 check 12: manual paragraphs and lists are at most 34em of their own 
 })
 
 test.describe('17.14 check 13: a heading has at least one and a half times as much space above it as below it', () => {
-  for (const state of ['home located', 'home search results', 'manual'] as State[]) {
+  // The located first screen has no heading below the h1 since 13 December 2026.
+  for (const state of ['home search results', 'manual'] as State[]) {
     test(state, async ({ page }) => {
       await open(page, state)
       const bad = await page.evaluate(() => {
@@ -624,7 +625,7 @@ test.describe('the decorative mark (17.4.4 option B)', () => {
     expect(mark.width).toBe('40px')
     await expect.poll(() => responses.filter((r) => r.url.endsWith('/icons/icon.svg')).map((r) => r.status)).toContain(200)
     // The heading is still the first thing in main's accessibility tree.
-    expect((await page.locator('main').ariaSnapshot()).split('\n')[1]).toBe('  - heading "Lähedal asuvad peatused" [level=1]')
+    expect((await page.locator('main').ariaSnapshot()).split('\n')[1]).toBe('  - heading "Lähimad peatused" [level=1]')
 
     await open(page, 'stop empty')
     const onStop = await page.evaluate(() => getComputedStyle(document.querySelector('main')!, '::before').content)

@@ -807,13 +807,11 @@ test.describe('6. location', () => {
       expect.soft(name, `stop ${id}`).toContain(`, ${want}`)
     }
     console.log('Approximate nearby names:\n' + names.join('\n'))
-    // No notice paragraph since 12 December 2026 (Jakob): the list is the element after its heading.
+    // No notice paragraph since 12 December 2026 and no list heading since 13 December (Jakob):
+    // the list stands alone in its section.
     await expect(page.getByText('Asukoht on ligikaudne, seega')).toHaveCount(0)
-    expect(
-      await page
-        .getByRole('heading', { level: 2, name: 'Lähimad peatused' })
-        .evaluate((h) => h.nextElementSibling?.matches('ul[role="list"]') ?? false),
-    ).toBe(true)
+    expect(await list.evaluate((el) => el.parentElement?.children.length === 1)).toBe(true)
+    await expect(page.locator('main h2')).toHaveCount(0)
     await auditAll(page, testInfo, 'home, approximate location')
 
     const update = page.getByRole('button', { name: 'Uuenda asukohta' })
@@ -939,7 +937,7 @@ test.describe('8. privacy across the whole flow', () => {
     seen.push(`title ${await page.title()}`, `url ${page.url()}`)
     await page.getByRole('button', { name: 'Uuenda' }).click()
     await page.getByRole('link', { name: 'Tagasi' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
     seen.push(`url ${page.url()}`)
     seen.push(
       await page.evaluate(async () =>

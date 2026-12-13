@@ -1,5 +1,5 @@
 - main:
-  - heading "Lähedal asuvad peatused" [level=1]
+  - heading "Lähimad peatused" [level=1]
   - button "Näita minule lähimaid peatuseid"
   - paragraph: Peatuste nimekirja ei õnnestunud laadida.
   - button "Proovi uuesti"

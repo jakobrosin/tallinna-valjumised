@@ -8,7 +8,7 @@
   - paragraph: Rakendus töötab telefoni ja arvuti brauseris. Kontot ei ole vaja. Rakendus on tasuta.
   - heading "Kuidas leida lähimad peatused" [level=2]
   - list:
-    - listitem: Ava rakendus. Avalehe pealkiri on „Lähedal asuvad peatused“.
+    - listitem: Ava rakendus. Avalehe pealkiri on „Lähimad peatused“.
     - listitem: Vali nupp „Näita minule lähimaid peatuseid“.
     - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kuni kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
   - paragraph: "Iga peatuse kohta näed nelja asja:"

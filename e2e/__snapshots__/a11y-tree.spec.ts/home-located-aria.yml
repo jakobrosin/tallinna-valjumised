@@ -1,9 +1,8 @@
 - main:
-  - heading "Lähedal asuvad peatused" [level=1]
+  - heading "Lähimad peatused" [level=1]
   - paragraph: Lähim peatus Vabaduse väljak, 80 meetrit.
   - button "Uuenda asukohta"
   - button "Otsi peatust"
-  - heading "Lähimad peatused" [level=2]
   - list "Lähimad peatused":
     - listitem:
       - link "Vabaduse väljak, suunas Pelguranna, Sütiste, Kadaka ja teised, 80 meetrit, bussid 23, 35, 40, 67, 93, 94 ja veel":

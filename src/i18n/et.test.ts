@@ -335,6 +335,7 @@ describe('no ellipsis in any string that can be spoken (decision D6)', () => {
     expect(et.loading).toBe('Laen')
     expect(et.nearby.requesting).toBe('Määran asukohta')
     expect(et.stop.loadingDepartures).toBe('Laen väljumisi.')
+    expect(et.nearby.loadingStops).toBe('Laen lähimaid peatuseid.')
   })
 })
 

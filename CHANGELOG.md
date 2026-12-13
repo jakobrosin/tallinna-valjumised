@@ -4,6 +4,13 @@ Siin on kirjas kõik märkimisväärsed muudatused rakenduses Tallinna väljumis
 
 Logi järgib tava [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Rakendust avaldatakse jooksvalt, seepärast tähistab iga uuendust kuupäev, mitte versiooninumber.
 
+## 13. detsember 2026
+
+### Muudetud
+
+- Avalehe pealkiri on nüüd „Lähimad peatused“. Peatuste loendi kohal eraldi pealkirja enam ei ole. ([PR 4](https://github.com/jakobrosin/tallinna-valjumised/pull/4))
+- Rakendusel on uus välimus. Leht on kergelt sinaka tooniga ning peatused ja väljumised on valgetel paneelidel, tumedas režiimis veidi heledamatel. Väljumise reas on liini number sinises kastis ja järgmine aeg suurelt rea paremas servas. Kui andmed on aegunud, on suure aja asemel eraldi rida, mis algab sõnaga „Aegunud“. Rakendusel on uus ikoon, peatusetahvel sõiduplaaniga, ja sama märk on avalehe pealkirja kohal. Ekraanilugeja loeb kõike nagu enne. ([PR 4](https://github.com/jakobrosin/tallinna-valjumised/pull/4))
+
 ## 12. detsember 2026
 
 Esimene avalik uuendus. Rakendus kolis uuele aadressile, sai kasutusjuhendi ja näitab nüüd õigesti ka nende peatuste väljumisi, mis varem tühjad paistsid.
@@ -29,7 +36,6 @@ Esimene avalik uuendus. Rakendus kolis uuele aadressile, sai kasutusjuhendi ja n
 - Rakendus küsib Tallinna andmeteenusest aegu harvemini, kui järgmise väljumiseni on palju aega. Kui sa lehte pikka aega ei kasuta, lõpetab ta küsimise. Jätkamiseks vali nupp „Uuenda“.
 - Kaugused on lühemalt kirjas, näiteks „240 meetrit“. Kui telefon teab asukohta ainult ligikaudu, on kauguse ees sõna „umbes“.
 - Rakenduse lähtekood on nüüd avalik ja MIT-litsentsi all.
-- Rakendusel on uus välimus. Leht on kergelt sinaka tooniga ning peatused ja väljumised on valgetel paneelidel, tumedas režiimis veidi heledamatel. Väljumise reas on liini number sinises kastis ja järgmine aeg suurelt rea paremas servas. Kui andmed on aegunud, on suure aja asemel eraldi rida, mis algab sõnaga „Aegunud“. Rakendusel on uus ikoon, peatusetahvel sõiduplaaniga, ja sama märk on avalehe pealkirja kohal. Ekraanilugeja loeb kõike nagu enne. ([PR 4](https://github.com/jakobrosin/tallinna-valjumised/pull/4))
 
 ### Eemaldatud
 

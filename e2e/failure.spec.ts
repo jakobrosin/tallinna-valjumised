@@ -53,7 +53,7 @@ test('an unknown stop id in the list is a proper page with title, heading and Ba
   ).toBeVisible()
   await expect(page).toHaveTitle(/Peatust ei leitud/)
   await page.getByRole('link', { name: 'Tagasi' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
 })
 

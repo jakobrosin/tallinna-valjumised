@@ -50,12 +50,12 @@ test('offline, the first screen reloads and a stop and the manual open cold from
   context,
 }) => {
   await page.goto(at())
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await waitForControllingWorker(page)
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
 
   // The worker answers the navigation with the shell (status 200, not the host's 404).
   const stop = await page.goto(at('stop/1013'))
