@@ -36,8 +36,9 @@ describe('placeStopContent', () => {
     expect(placeStopContent(answer, '2', AT, false)).toEqual({ kind: 'empty', reason: 'none' })
   })
 
-  it('marks a stop the answer left out as missing, not as having nothing due', () => {
-    expect(placeStopContent(answer, '3', AT, false)).toEqual({ kind: 'missing' })
+  it('says nothing is due for a stop the answer left out, which is how the feed answers for a quiet stop', () => {
+    expect(placeStopContent(answer, '3', AT, false)).toEqual({ kind: 'empty', reason: 'none' })
+    expect(placeStopContent(answer, '3', AT + 20 * 60_000, true)).toEqual({ kind: 'empty', reason: 'none' })
   })
 
   it('while stale shows clock times, and "all passed" once every known departure is gone', () => {
@@ -49,8 +50,11 @@ describe('placeStopContent', () => {
   })
 
   it('reads one stop in the shape of a stop page answer', () => {
-    expect(stopSnapshot(answer, '1')?.response.liveId).toBe('1')
-    expect(stopSnapshot(answer, '3')).toBeNull()
+    expect(stopSnapshot(answer, '1').response.liveId).toBe('1')
+    expect(stopSnapshot(answer, '3')).toEqual({
+      response: { liveId: '3', feedTimeSeconds: FEED, version: 'version20201024', departures: [], skippedRows: 0 },
+      fetchedAtMs: AT,
+    })
   })
 })
 
@@ -63,8 +67,13 @@ describe('placeAnnouncementKind', () => {
     expect(placeAnnouncementKind(snapshot(['1', '2'], { '1': [], '2': [] }), ['1', '2'], AT)).toBe('none')
   })
 
-  it('does not claim none when a stop was left out of the answer', () => {
-    expect(placeAnnouncementKind(snapshot(['1', '2'], { '1': [] }), ['1', '2'], AT)).toBe('departures')
+  it('says none when the stops with nothing due were left out of the answer', () => {
+    expect(placeAnnouncementKind(snapshot(['1', '2'], { '1': [] }), ['1', '2'], AT)).toBe('none')
+    expect(placeAnnouncementKind(snapshot(['1', '2'], { '1': [300] }), ['1', '2'], AT)).toBe('departures')
+  })
+
+  it('says none for an answer with the header line alone', () => {
+    expect(placeAnnouncementKind(snapshot(['1', '2', '3'], {}), ['1', '2', '3'], AT)).toBe('none')
   })
 
   it('ignores departures already more than 30 seconds past', () => {

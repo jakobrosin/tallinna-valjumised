@@ -373,12 +373,6 @@ export const et = {
     unknownHeading: 'Sellist kohta ei leitud. Vali koht loendist.',
     /** Instead of the status line when no stop where one can board is near the place. */
     noStops: 'Selle koha lähedal peatusi ei leitud.',
-    /**
-     * Under a stop's heading when the feed's answer left that stop out. It
-     * says nothing about the stop, so "Lähiajal väljumisi ei ole." would be
-     * a false claim.
-     */
-    stopMissing: 'Selle peatuse väljumisi ei õnnestunud saada.',
   },
 
   /** The stop link: one text that is both visible and spoken, parts joined by commas. */

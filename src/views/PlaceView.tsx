@@ -37,7 +37,9 @@ interface Props {
  * that it is not the person's position, with the live status; "Uuenda";
  * then stop by stop, nearest first, a level-two heading that is the link to
  * that stop's page (the first screen's stop link text) followed by that
- * stop's departures. One request per refresh serves every stop.
+ * stop's departures, in a list with no name of its own (the heading just
+ * before it says which stop it is). A stop the answer leaves out has nothing
+ * due. One request per refresh serves every stop.
  *
  * The heading is there at once, because the name comes from the place
  * record. The stop headings appear as soon as the stop list is loaded,
@@ -149,11 +151,10 @@ function PlaceDepartures({
       <StatusEcho message={message} />
 
       {items.map(({ stop, distanceMetres }) => {
-        const headingId = `place-stop-${stop.id}`
         const content = placeStopContent(live.snapshot, stop.liveId, now, stale)
         return (
           <div key={stop.id} className="place-stop">
-            <h2 id={headingId} className="place-stop-heading">
+            <h2 className="place-stop-heading">
               <a
                 href={stopPath(stop.id)}
                 data-stop-id={stop.id}
@@ -167,11 +168,10 @@ function PlaceDepartures({
                 {stopLinkText(stop, distanceMetres).label}
               </a>
             </h2>
-            {content.kind === 'rows' && <DepartureList rows={content.rows} labelledBy={headingId} />}
+            {content.kind === 'rows' && <DepartureList rows={content.rows} named={false} />}
             {content.kind === 'empty' && (
               <p className="empty-state">{content.reason === 'allPassed' ? t.stop.allPassed : t.stop.noDepartures}</p>
             )}
-            {content.kind === 'missing' && <p className="empty-state">{t.place.stopMissing}</p>}
           </div>
         )
       })}
@@ -182,8 +182,9 @@ function PlaceDepartures({
 
 /**
  * An address under /place/ that names no place: the heading says so and
- * offers the places as links, in a list named by the heading. Nothing is
- * announced and nothing is requested.
+ * offers the places as links. The list has no name of its own: the heading
+ * directly before it says the same. Nothing is announced and nothing is
+ * requested.
  */
 export function UnknownPlaceView({
   onBack,
@@ -200,10 +201,10 @@ export function UnknownPlaceView({
   return (
     <>
       <BackLink onBack={onBack} />
-      <h1 ref={headingRef} tabIndex={-1} id="unknown-place-heading">
+      <h1 ref={headingRef} tabIndex={-1}>
         {t.place.unknownHeading}
       </h1>
-      <PlaceLinks labelledBy="unknown-place-heading" onSelect={onSelectPlace} />
+      <PlaceLinks onSelect={onSelectPlace} />
     </>
   )
 }

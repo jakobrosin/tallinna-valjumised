@@ -2,7 +2,7 @@
   - link "Tagasi":
     - /url: /
   - heading "Sellist kohta ei leitud. Vali koht loendist." [level=1]
-  - list "Sellist kohta ei leitud. Vali koht loendist.":
+  - list:
     - listitem:
       - link "Tallinna bussijaam":
         - /url: /place/bussijaam

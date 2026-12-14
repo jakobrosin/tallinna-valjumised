@@ -4,8 +4,12 @@ import { t } from '../i18n'
 import { PLACES, type Place } from '../lib/places'
 
 interface Props {
-  /** The id of the element that names the list: the first screen's "Olulised kohad" button, or the unknown-place heading. */
-  labelledBy: string
+  /**
+   * The id of the element that names the list: the first screen's "Olulised
+   * kohad" button. Left out on the unknown-place page, whose heading directly
+   * before the list already says what it is.
+   */
+  labelledBy?: string
   /** A place link was activated without a modifier key: open that place's page in the app. */
   onSelect: (place: Place) => void
 }

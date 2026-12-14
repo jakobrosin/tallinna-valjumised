@@ -73,10 +73,12 @@ test('a cold open shows the place, the honest identity line and seven stop headi
   await expect(stopHeadings(page).first()).toHaveText(FIRST_HEADING)
   // Each heading is a link to its stop's page.
   await expect(stopHeadings(page).nth(2).getByRole('link', { name: TRAM_HEADING })).toHaveAttribute('href', '/stop/1264')
-  // Each list is named by its heading, so "Väljumised" is never said seven times.
-  await expect(page.getByRole('list', { name: FIRST_HEADING })).toBeVisible()
+  // Each list follows its heading and has no name of its own: the heading says which stop it is,
+  // so neither "Väljumised" seven times nor the long heading twice is spoken.
+  await expect(page.locator('.departure-list').first()).toBeVisible()
+  await expect(page.locator('.departure-list[aria-label], .departure-list[aria-labelledby]')).toHaveCount(0)
   await expect(page.getByRole('list', { name: 'Väljumised' })).toHaveCount(0)
-  await expect(page.getByRole('list', { name: FIRST_HEADING }).locator('.row-sentence').first()).toHaveText(
+  await expect(page.locator('.place-stop').first().locator('.row-sentence').first()).toHaveText(
     'Buss 54 suunas Priisle, 3 minuti pärast, seejärel 17 minuti pärast.',
   )
   await expect.poll(() => announcements(page)).toEqual(['Väljumised laaditud, 7 peatust.'])
@@ -111,7 +113,7 @@ test('while the departures load, the stop headings are already there', async ({ 
   await expect(page.locator('.departure-list')).toHaveCount(7)
 })
 
-test('a stop with nothing due says so; a stop the answer left out is not called empty', async ({ page }) => {
+test('a stop the answer left out has nothing due, like a stop with an empty section', async ({ page }) => {
   await recordAnnouncements(page)
   await page.route(SIRI_URL, (route) =>
     route.fulfill({
@@ -131,7 +133,7 @@ test('a stop with nothing due says so; a stop the answer left out is not called 
     'Buss 66 suunas Pelguranna, 5 minuti pärast, hilisemat väljumist pole teada.',
   )
   await expect(sections.nth(1).locator('.empty-state')).toHaveText('Lähiajal väljumisi ei ole.')
-  await expect(sections.nth(2).locator('.empty-state')).toHaveText('Selle peatuse väljumisi ei õnnestunud saada.')
+  await expect(sections.nth(2).locator('.empty-state')).toHaveText('Lähiajal väljumisi ei ole.')
   await expect.poll(() => announcements(page)).toEqual(['Väljumised laaditud, 3 peatust.'])
   await expectNoSeriousA11yViolations(page)
 })
@@ -148,13 +150,29 @@ test('when no stop has anything due, the open announcement says so', async ({ pa
   await expect.poll(() => announcements(page)).toEqual(['Lähiajal väljumisi ei ole.'])
 })
 
-test('an answer with the header alone is a failure, never "no departures"', async ({ page }) => {
+test('an answer with the header alone means no stop has anything due: said once, then polled every 60 seconds', async ({
+  page,
+}) => {
+  await noSpread(page)
+  const requests = recordRequests(page)
+  await recordAnnouncements(page)
   await page.route(SIRI_URL, (route) => route.fulfill({ status: 200, body: siriPlaceBody([]) }))
+  await page.clock.install()
   await page.goto(BUSSIJAAM)
   await expect(page.locator('.update-status')).toHaveText(
-    '7 peatust, kaugused bussijaamast, mitte sinu asukohast. Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.',
+    '7 peatust, kaugused bussijaamast, mitte sinu asukohast. Reaalajas. Uuendatud just praegu.',
   )
-  await expect(page.getByText('Lähiajal väljumisi ei ole.')).toHaveCount(0)
+  await expect(page.locator('.place-stop .empty-state')).toHaveText(Array(7).fill('Lähiajal väljumisi ei ole.'))
+  await expect(page.locator('.departure-list')).toHaveCount(0)
+  await advance(page, 500, 100)
+  await expect.poll(() => announcements(page)).toEqual(['Lähiajal väljumisi ei ole.'])
+  // Nothing due anywhere: the place page's slow rate.
+  await advance(page, 58_000)
+  expect(requests).toHaveLength(1)
+  await advance(page, 3000)
+  await expect.poll(() => requests.length).toBe(2)
+  expect(await announcements(page)).toEqual(['Lähiajal väljumisi ei ole.'])
+  await expectNoSeriousA11yViolations(page)
 })
 
 test('Uuenda sends one request, announces "Väljumised uuendatud, 7 peatust." once and keeps focus', async ({ page }) => {
@@ -210,7 +228,7 @@ test('after 90 seconds without data the rows take the stale form; announced once
   )
   await advance(page, 500, 100)
   await expect.poll(() => announcements(page)).toEqual(['Väljumised laaditud, 7 peatust.', 'Reaalajas andmed pole enam saadaval.'])
-  await expect(page.getByRole('list', { name: FIRST_HEADING }).locator('.row-sentence').first()).toHaveText(
+  await expect(page.locator('.place-stop').first().locator('.row-sentence').first()).toHaveText(
     /^Aegunud\. Buss 54 suunas Priisle, plaani järgi kell \d{1,2}:\d\d, seejärel kell \d{1,2}:\d\d\.$/,
   )
   await expectNoSeriousA11yViolations(page)
@@ -293,7 +311,10 @@ test('an unknown place address lists the places; a place link opens that place w
   await page.goto('/place/tartu-bussijaam')
   await expect(page).toHaveTitle('Kohta ei leitud – Tallinna väljumised')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sellist kohta ei leitud. Vali koht loendist.')
-  const list = page.getByRole('list', { name: 'Sellist kohta ei leitud. Vali koht loendist.' })
+  // The list has no name of its own: the heading directly before it says the same.
+  const list = page.getByRole('main').getByRole('list')
+  await expect(list).not.toHaveAttribute('aria-labelledby')
+  await expect(list).not.toHaveAttribute('aria-label')
   await expect(list.getByRole('link')).toHaveText([
     'Tallinna bussijaam',
     'Balti jaam',

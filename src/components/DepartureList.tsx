@@ -21,16 +21,17 @@ import type { DepartureRow } from '../lib/departures'
  *
  * Never a live region: refreshes change the rows silently.
  */
-export function DepartureList({ rows, labelledBy }: { rows: DepartureRow[]; labelledBy?: string }) {
+export function DepartureList({ rows, named = true }: { rows: DepartureRow[]; named?: boolean }) {
   return (
     // role="list" because WebKit drops list semantics from lists without bullets.
-    // On a place page each list is named by its stop's heading (`labelledBy`),
-    // so the lists are told apart and "Väljumised" is not said for every stop.
+    // On the stop page the list is named "Väljumised". On a place page each
+    // list follows its stop's heading directly and has no name (`named`
+    // false): the heading already says which stop it is, and a name taken
+    // from it would make a screen reader say the long heading twice.
     <ul
       className="departure-list"
       role="list"
-      aria-label={labelledBy ? undefined : t.stop.departuresListName}
-      aria-labelledby={labelledBy}
+      aria-label={named ? t.stop.departuresListName : undefined}
     >
       {rows.map((row) => {
         const times = t.stop.rowVisibleTimes(row)

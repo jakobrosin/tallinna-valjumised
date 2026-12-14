@@ -10,6 +10,7 @@ import {
   parseSiriSections,
   SiriHttpError,
   SiriParseError,
+  stopResponse,
   withTimeout,
 } from './siri'
 
@@ -260,6 +261,10 @@ describe('fetchDepartures', () => {
 
 /** The eight stops around the bus station, in the order the real answer of multi-bussijaam-8.txt lists them. */
 const BUSSIJAAM_8 = ['1262', '1261', '1264', '11607', '11610', '11609', '5797', '1343']
+/** The eight Balti jaam ids of multi-quiet-8.txt in the order asked (14 December 2026 at 7:23); the answer has sections for three. */
+const BALTI_JAAM_8 = ['1983', '1234', '9115', '9111', '9112', '9113', '9114', '1625']
+/** The five of them that had nothing due and were left out of the answer. */
+const BALTI_JAAM_QUIET = ['9115', '9111', '9112', '9113', '9114']
 /** The fifteen stops of multi-15.txt (a real answer, 14 December 2026), in answer order. */
 const FIFTEEN = ['1313', '6579', '6575', '1314', '1308', '1319', '6369', '1316', '1317', '1318', '1306', '5501', '3103', '5888', '40']
 
@@ -303,7 +308,6 @@ describe('parseSiriSections', () => {
     expect(r.feedTimeSeconds).toBe(20801)
     expect(r.version).toBe('version20201024')
     expect([...r.stops.keys()]).toEqual(BUSSIJAAM_8)
-    expect(r.missing).toEqual([])
     expect(r.sectionIds).toEqual(BUSSIJAAM_8)
     expect(BUSSIJAAM_8.map((id) => r.stops.get(id)?.departures.length)).toEqual([4, 3, 6, 7, 6, 6, 2, 5])
     const tram = r.stops.get('1264')
@@ -316,7 +320,6 @@ describe('parseSiriSections', () => {
   it('reads a real answer about fifteen stops', () => {
     const r = parseSiriSections(fixture('multi-15.txt'), FIFTEEN)
     expect(r.stops.size).toBe(15)
-    expect(r.missing).toEqual([])
     const rows = [...r.stops.values()].reduce((n, stop) => n + stop.departures.length, 0)
     expect(rows).toBe(164 - 1 - 15)
   })
@@ -324,15 +327,24 @@ describe('parseSiriSections', () => {
   it('matches sections to stops by id whatever order they were asked in', () => {
     const asked = [...BUSSIJAAM_8].reverse()
     const r = parseSiriSections(fixture('multi-bussijaam-8.txt'), asked)
-    expect(r.missing).toEqual([])
+    expect(r.stops.size).toBe(8)
     expect(r.stops.get('1343')?.departures[0].destination).toBe('Sütiste')
     expect(r.stops.get('1262')?.departures[0].destination).toBe('Seli')
   })
 
-  it('lists a requested stop the answer has no section for as missing, not as a stop with nothing due', () => {
-    const r = parseSiriSections(fixture('multi-bussijaam-8.txt'), [...BUSSIJAAM_8, '138215'])
-    expect(r.stops.has('138215')).toBe(false)
-    expect(r.missing).toEqual(['138215'])
+  it('reads a real answer that leaves out the five quiet stops of eight as those stops having nothing due', () => {
+    const r = parseSiriSections(fixture('multi-quiet-8.txt'), BALTI_JAAM_8)
+    expect(r.feedTimeSeconds).toBe(26624)
+    expect(r.sectionIds).toEqual(['1983', '1234', '1625'])
+    expect([...r.stops.keys()]).toEqual(['1983', '1234', '1625'])
+    expect(['1983', '1234', '1625'].map((id) => r.stops.get(id)?.departures.length)).toEqual([30, 16, 3])
+    for (const id of BALTI_JAAM_QUIET) {
+      expect(r.stops.has(id)).toBe(false)
+      expect(stopResponse(r, id)).toEqual({ liveId: id, feedTimeSeconds: 26624, version: 'version20201024', departures: [], skippedRows: 0 })
+    }
+    // A stop with a section comes back as it is.
+    expect(stopResponse(r, '1625')).toBe(r.stops.get('1625'))
+    expect(stopResponse(r, '1625').departures[0]).toMatchObject({ mode: 'bus', line: '41', destination: 'Kakumäe' })
   })
 
   it('ignores sections for stops that were not asked for', () => {
@@ -344,7 +356,6 @@ describe('parseSiriSections', () => {
 
   it('reads a section with no rows as a stop with nothing due, ignores a repeated and an unknown section, and skips a malformed row', () => {
     const r = parseSiriSections(fixture('multi-edge-cases.txt'), ['100', '200', '300'])
-    expect(r.missing).toEqual([])
     expect(r.stops.get('100')?.departures).toEqual([])
     // The second "stop,200" section is ignored; the first keeps its two good rows.
     expect(r.stops.get('200')?.departures.map((d) => d.secondsUntil)).toEqual([300, 900])
@@ -353,12 +364,14 @@ describe('parseSiriSections', () => {
     expect(r.sectionIds).toEqual(['200', '999', '100', '300', '200'])
   })
 
-  it('reads the real answer to 16 ids, the header line alone, as every stop missing', () => {
+  it('reads the header line alone as every stop with nothing due, which is why 16 ids are never asked for', () => {
+    // The real answer to 16 ids: the same header line alone that quiet stops get.
     const asked = [...FIFTEEN, '41']
     const r = parseSiriSections(fixture('multi-16-header-only.txt'), asked)
     expect(r.feedTimeSeconds).toBe(23587)
     expect(r.stops.size).toBe(0)
-    expect(r.missing).toEqual(asked)
+    expect(asked.every((id) => stopResponse(r, id).departures.length === 0)).toBe(true)
+    expect(() => departuresRequestUrl(asked)).toThrow(RangeError)
   })
 
   it('fails the whole answer for HTML, an empty or oversized body, a bad header or rows before the first stop line', () => {
@@ -384,26 +397,34 @@ describe('fetchDeparturesForStops', () => {
     expect(r.stops.size).toBe(8)
   })
 
-  it('returns a partial answer with the left-out stops in missing', async () => {
-    const fetchImpl = respond(fixture('multi-bussijaam-8.txt'))
-    const r = await fetchDeparturesForStops([...BUSSIJAAM_8, '138215'], { fetchImpl: fetchImpl as unknown as typeof fetch })
-    expect(r.stops.size).toBe(8)
-    expect(r.missing).toEqual(['138215'])
+  it('returns the real answer that left five quiet stops out, without failing', async () => {
+    const fetchImpl = respond(fixture('multi-quiet-8.txt'))
+    const r = await fetchDeparturesForStops(BALTI_JAAM_8, { fetchImpl: fetchImpl as unknown as typeof fetch })
+    expect([...r.stops.keys()]).toEqual(['1983', '1234', '1625'])
+    expect(BALTI_JAAM_QUIET.map((id) => stopResponse(r, id).departures.length)).toEqual([0, 0, 0, 0, 0])
   })
 
-  it('fails when the answer has a section for none of the stops, as the header alone', async () => {
-    const fetchImpl = respond(fixture('multi-16-header-only.txt'))
-    await expect(fetchDeparturesForStops(FIFTEEN, { fetchImpl: fetchImpl as unknown as typeof fetch })).rejects.toMatchObject({
-      name: 'SiriParseError',
-      code: 'no-sections',
-    })
+  it('reads the header line alone as every stop quiet, not as a failure', async () => {
+    const fetchImpl = respond(fixture('header-only.txt'))
+    const r = await fetchDeparturesForStops(BALTI_JAAM_QUIET, { fetchImpl: fetchImpl as unknown as typeof fetch })
+    expect(r.stops.size).toBe(0)
+    expect(BALTI_JAAM_QUIET.every((id) => stopResponse(r, id).departures.length === 0)).toBe(true)
   })
 
-  it('fails when the answer has sections only for stops that were not asked for', async () => {
+  it('reads an answer whose only sections are for stops not asked for as every asked stop quiet', async () => {
     const fetchImpl = respond(fixture('multi-bussijaam-8.txt'))
-    await expect(fetchDeparturesForStops(['708'], { fetchImpl: fetchImpl as unknown as typeof fetch })).rejects.toThrow(
-      /No section/,
-    )
+    const r = await fetchDeparturesForStops(['708'], { fetchImpl: fetchImpl as unknown as typeof fetch })
+    expect(r.stops.size).toBe(0)
+    expect(stopResponse(r, '708').departures).toEqual([])
+  })
+
+  it('still fails for HTML, a wrong header and an oversized body', async () => {
+    const asked = { fetchImpl: respond(fixture('html.txt')) as unknown as typeof fetch }
+    await expect(fetchDeparturesForStops(BALTI_JAAM_8, asked)).rejects.toMatchObject({ name: 'SiriParseError', code: 'html' })
+    const wrongHeader = { fetchImpl: respond('foo,bar\nstop,1983\n') as unknown as typeof fetch }
+    await expect(fetchDeparturesForStops(BALTI_JAAM_8, wrongHeader)).rejects.toMatchObject({ code: 'bad-header' })
+    const big = { fetchImpl: respond('x'.repeat(300_000)) as unknown as typeof fetch }
+    await expect(fetchDeparturesForStops(BALTI_JAAM_8, big)).rejects.toMatchObject({ code: 'too-large' })
   })
 
   it('refuses more than 15 stops before sending anything', async () => {

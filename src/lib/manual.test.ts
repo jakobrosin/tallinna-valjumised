@@ -294,6 +294,20 @@ describe('the manual in README.md', () => {
       expect(manual).toContain('ütleb ekraanilugeja, et väljumised on laaditud ja mitu peatust lehel on.')
     })
 
+    it('describes what "Uuenda" announces on each page the way the app says it', () => {
+      // On a stop page: the next departure again, then „Uuendatud.“
+      expect(et.stop.refreshedFirst(row)).toBe(`${et.stop.openedFirst(row)} Uuendatud.`)
+      // On a place page: „väljumised on uuendatud ja mitu peatust lehel on“
+      expect(et.place.refreshed(7)).toBe('Väljumised uuendatud, 7 peatust.')
+      expect(manual).toContain(
+        `- Kui valid nupu „${et.stop.refresh}“, ütleb ekraanilugeja peatuse lehel järgmise väljumise uuesti. Koha lehel ütleb ta, et väljumised on uuendatud ja mitu peatust lehel on.`,
+      )
+    })
+
+    it('says where „Tagasi“ goes', () => {
+      expect(manual).toContain(`Tagasi saad lingiga „${et.back}“. See viib sinna, kust sa peatuse avasid.`)
+    })
+
     it('the stop link example is built the way the app builds a stop link', () => {
       const example = [
         'Hobujaama',

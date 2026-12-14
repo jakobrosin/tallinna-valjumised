@@ -37,7 +37,7 @@
     - listitem: Rakendus ütleb kohe, mis sõiduk väljub järgmisena. Näiteks „Buss 21 suunas Landi, väljub 3 minuti pärast.“
     - listitem: "Vaata väljumiste loendit. Iga liini ja suuna kohta on üks rida. Reas on kaks aega: järgmine väljumine ja sellele järgnev väljumine. Näiteks „Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.“"
   - paragraph: Ajad uuenevad ise. Kui tahad värsket teavet kohe, vali nupp „Uuenda“.
-  - paragraph: Avalehele tagasi saad lingiga „Tagasi“.
+  - paragraph: Tagasi saad lingiga „Tagasi“. See viib sinna, kust sa peatuse avasid.
   - heading "Kuidas vaadata peatusi olulise koha juures" [level=2]
   - paragraph: Kui rakendus ei leia sinu asukohta või sa ei ole veel kohal, saad vaadata peatusi mõne olulise koha juures. Näiteks bussijaama või lennujaama juures.
   - list:
@@ -137,7 +137,7 @@
     - listitem: Iga väljumiste rida loetakse ühe lausena.
     - listitem: Kui avad peatuse lehe, ütleb ekraanilugeja järgmise väljumise.
     - listitem: Kui avad koha lehe, ütleb ekraanilugeja, et väljumised on laaditud ja mitu peatust lehel on.
-    - listitem: Kui valid nupu „Uuenda“, ütleb ekraanilugeja järgmise väljumise uuesti.
+    - listitem: Kui valid nupu „Uuenda“, ütleb ekraanilugeja peatuse lehel järgmise väljumise uuesti. Koha lehel ütleb ta, et väljumised on uuendatud ja mitu peatust lehel on.
     - listitem: Ajad uuenevad vaikselt ja sinu koht lehel ei muutu. Ekraanilugeja ütleb midagi ise ainult siis, kui muutub midagi olulist, näiteks kui ühendus kaob.
     - listitem: Kui rakendus leiab sinu asukoha esimest korda, liigub fookus kõige lähemale peatusele.
   - heading "Sinu andmed" [level=2]

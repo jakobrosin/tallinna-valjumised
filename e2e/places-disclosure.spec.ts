@@ -131,6 +131,36 @@ test('the browser\'s Forward and Back between the first screen and a place: the 
   await expect(placesToggle(page)).toHaveAttribute('aria-expanded', 'true')
 })
 
+test('Forward after coming back from a place and its stop lands on each page\'s heading; Back still returns focus to the link that opened the page', async ({
+  page,
+}) => {
+  await mockSiri(page)
+  await page.goto('/')
+  await placesToggle(page).click()
+  await placeLink(page, 'Reisisadama D-terminal').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Reisisadama D-terminal' })).toBeFocused()
+  await page.getByRole('link', { name: UUS_SADAMA }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Uus-Sadama' })).toBeFocused()
+  await page.getByRole('link', { name: 'Tagasi' }).click()
+  await expect(page.getByRole('link', { name: UUS_SADAMA })).toBeFocused()
+  await page.getByRole('link', { name: 'Tagasi' }).click()
+  await expect(placeLink(page, 'Reisisadama D-terminal')).toBeFocused()
+
+  // Forward from the first screen opens the place anew: focus on its heading, not on the stop opened earlier.
+  await page.goForward()
+  await expect(page).toHaveURL(/\/place\/d-terminal$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Reisisadama D-terminal' })).toBeFocused()
+  await page.goForward()
+  await expect(page).toHaveURL(/\/stop\/147045$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Uus-Sadama' })).toBeFocused()
+
+  // Coming back from each page still returns to the link that opened it.
+  await page.goBack()
+  await expect(page.getByRole('link', { name: UUS_SADAMA })).toBeFocused()
+  await page.goBack()
+  await expect(placeLink(page, 'Reisisadama D-terminal')).toBeFocused()
+})
+
 test('keyboard only: Tab to the button, Enter opens with focus kept, Tab through the places, Enter opens one, Tagasi returns, Escape closes', async ({
   page,
 }) => {
@@ -288,7 +318,7 @@ test('at 320 pixels with 200 percent text, the list open: no sideways scrolling,
 
 test('the unknown-place page offers the same places, in the same order, from the same list', async ({ page }) => {
   await page.goto('/place/ei-ole')
-  const list = page.getByRole('list', { name: 'Sellist kohta ei leitud. Vali koht loendist.' })
+  const list = page.getByRole('main').getByRole('list')
   await expect(list.getByRole('link')).toHaveText(PLACE_NAMES)
   await page.getByRole('link', { name: 'Tagasi' }).click()
   await placesToggle(page).click()

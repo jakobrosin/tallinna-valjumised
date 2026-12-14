@@ -7,8 +7,8 @@
  * thoreb_id column of stops.txt (`Stop.liveId`), not by the GTFS stop_id. For
  * most stops the two are equal; for about 200 they differ (Lennujaam is
  * stop_id 138215, live id 708). Asked with an id it does not know, the feed
- * answers with the header line alone, which is how this bug went unnoticed
- * until December 2026.
+ * answers with the header line alone, which looks the same as a known stop
+ * with nothing due, so a wrong id shows as an empty stop rather than an error.
  *
  * Observed response (CSV-like, UTF-8, may carry a BOM):
  *
@@ -21,21 +21,23 @@
  * status code. Everything provider-specific stays in this file.
  *
  * Header line alone, no "stop" line: what the feed sends for an unknown or
- * malformed id (observed 29 October and 12 December 2026). Whether a known
- * stop with nothing due gets the same answer or a "stop" line with no rows
- * has not been settled; the fixture no-departures.txt has the latter shape.
- * Either way the parser reads it as zero departures. Trams are sent as
+ * malformed id (observed 29 October and 12 December 2026), and for a known
+ * stop with nothing due (Balti jaam 1, live id 9115, asked alone on 14
+ * December 2026 at 7:23). The parser reads it as zero departures; it also
+ * reads a "stop" line with no rows that way (fixture no-departures.txt). Trams are sent as
  * "T1"…"T6" with mode "tram", and the app keeps that name (src/lib/lines.ts).
  *
  * Several stops in one request: `stopid=1262,1261,1264`. The answer is the
  * header line once, then for each id the feed knows a "stop,<id>" line
- * followed by that stop's rows (none when nothing is due). Sections may come
- * in any order; an id the feed does not know gets no section at all
- * (observed 14 December 2026). With 15 ids every stop comes back; with 16
- * or more the feed answers with the header line alone, HTTP 200 and no
- * error, so a request is never built for more than 15
- * (`MAX_STOPS_PER_REQUEST`) and an answer about several stops without any
- * section is a failure, not "no departures".
+ * followed by that stop's rows. Sections may come in any order. A stop with
+ * nothing due gets no section at all, exactly like an id the feed does not
+ * know (fixture multi-quiet-8.txt: eight Balti jaam ids asked, sections for
+ * three; the five left out had nothing due), so a stop left out of the
+ * answer is a stop with nothing due, and the header line alone means every
+ * stop asked for is quiet. With 15 ids every stop comes back; with 16 or more
+ * the feed answers with the header line alone too, HTTP 200 and no error.
+ * That answer would read as "every stop quiet", which is why a request is
+ * never built for more than 15 ids (`MAX_STOPS_PER_REQUEST`).
  */
 
 import { publicLineName } from '../lib/lines'
@@ -85,8 +87,6 @@ export type SiriParseErrorCode =
   | 'bad-header'
   | 'bad-stop-line'
   | 'stop-mismatch'
-  /** An answer about several stops that has a section for none of them. */
-  | 'no-sections'
 
 export class SiriParseError extends Error {
   readonly code: SiriParseErrorCode
@@ -158,14 +158,13 @@ export function distinctLiveIds(liveIds: readonly string[]): string[] {
 /**
  * An answer about several stops. Each requested stop that has a section in
  * the answer is in `stops`, keyed by live id, as the same shape a one-stop
- * answer has; a section with no rows is a stop with nothing due.
+ * answer has. A requested stop without a section, like a section with no
+ * rows, is a stop with nothing due: `stopResponse` gives it as an empty answer.
  */
 export interface SiriMultiResponse {
   feedTimeSeconds: number
   version: string
   stops: ReadonlyMap<string, SiriResponse>
-  /** Requested ids the answer has no section for, in the order asked. The feed leaves out ids it does not know. */
-  missing: string[]
   /** Every "stop" line's id in the order of the answer, requested or not, repeats included. */
   sectionIds: string[]
 }
@@ -236,9 +235,25 @@ export function parseSiriSections(text: string, requestedLiveIds: readonly strin
     feedTimeSeconds,
     version,
     stops,
-    missing: requested.filter((id) => !stops.has(id)),
     sectionIds,
   }
+}
+
+/**
+ * One requested stop's part of an answer about several stops, in the shape
+ * of a one-stop answer. A stop the answer left out has nothing due, so it
+ * comes back with no departures.
+ */
+export function stopResponse(multi: SiriMultiResponse, liveId: string): SiriResponse {
+  return (
+    multi.stops.get(liveId) ?? {
+      liveId,
+      feedTimeSeconds: multi.feedTimeSeconds,
+      version: multi.version,
+      departures: [],
+      skippedRows: 0,
+    }
+  )
 }
 
 /** One departure row, or null when the row cannot be read. */
@@ -281,18 +296,10 @@ function parseRow(f: readonly string[], feedTimeSeconds: number): SiriDeparture 
  */
 export function parseSiriResponse(text: string, expectedLiveId: string): SiriResponse {
   const multi = parseSiriSections(text, [expectedLiveId])
-  const own = multi.stops.get(expectedLiveId.trim())
-  if (own) return own
-  if (multi.sectionIds.length > 0) {
+  if (!multi.stops.has(expectedLiveId.trim()) && multi.sectionIds.length > 0) {
     throw new SiriParseError(`Response is for stop ${multi.sectionIds[0]}, expected ${expectedLiveId}`, 'stop-mismatch')
   }
-  return {
-    liveId: expectedLiveId,
-    feedTimeSeconds: multi.feedTimeSeconds,
-    version: multi.version,
-    departures: [],
-    skippedRows: 0,
-  }
+  return stopResponse(multi, expectedLiveId.trim())
 }
 
 export interface FetchDeparturesOptions {
@@ -318,12 +325,11 @@ export async function fetchDepartures(
 /**
  * Fetches departures for several stops in one request (at most
  * `MAX_STOPS_PER_REQUEST`, else a RangeError before anything is sent).
- * An answer with no section for any requested stop is a failure
- * (`SiriParseError` "no-sections"), never "no departures": it is what the
- * feed sends when it refuses a request, as it does for too many ids. An
- * answer that leaves out some of the stops is returned with those ids in
- * `missing`; it says nothing about them, so they must not be shown as
- * having nothing due.
+ * A stop the answer leaves out has nothing due, and the header line alone
+ * means none of them has. The feed sends the same header line alone when
+ * asked for more than 15 ids; the RangeError guard is what keeps that
+ * refusal from ever being read as "every stop quiet". HTML, a wrong header,
+ * an oversized body and the other parse failures still throw.
  */
 export async function fetchDeparturesForStops(
   liveIds: readonly string[],
@@ -331,11 +337,7 @@ export async function fetchDeparturesForStops(
 ): Promise<SiriMultiResponse> {
   const url = departuresRequestUrl(liveIds, endpoint)
   const text = await fetchText(url, signal, timeoutMs, fetchImpl)
-  const multi = parseSiriSections(text, liveIds)
-  if (multi.stops.size === 0) {
-    throw new SiriParseError(`No section for any of ${multi.missing.length} requested stops`, 'no-sections')
-  }
-  return multi
+  return parseSiriSections(text, liveIds)
 }
 
 async function fetchText(url: string, signal: AbortSignal | undefined, timeoutMs: number, fetchImpl: typeof fetch): Promise<string> {

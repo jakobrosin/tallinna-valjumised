@@ -129,7 +129,13 @@ describe('PlaceView', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1)
     expect(fetchSpy.mock.calls[0][0]).toEqual(['11', '12', '13'])
     expect(statusLine()).toBe('3 peatust, kaugused lennujaamast, mitte sinu asukohast. Reaalajas. Uuendatud just praegu.')
-    const list = screen.getByRole('list', { name: 'Lennujaam, suunas Suund a, 50 meetrit, buss 2' })
+    // Each stop's list follows its heading and has no name of its own: the heading says which stop it is.
+    const heading = screen.getByRole('heading', { level: 2, name: 'Lennujaam, suunas Suund a, 50 meetrit, buss 2' })
+    const list = heading.nextElementSibling as HTMLElement
+    expect(list.getAttribute('role')).toBe('list')
+    expect(list.hasAttribute('aria-label')).toBe(false)
+    expect(list.hasAttribute('aria-labelledby')).toBe(false)
+    expect(document.querySelectorAll('.departure-list[aria-label], .departure-list[aria-labelledby]')).toHaveLength(0)
     expect(list.querySelector('.row-sentence')?.textContent).toBe(
       'Buss 2 suunas Balti jaam, 5 minuti pärast, seejärel 20 minuti pärast.',
     )
@@ -156,7 +162,7 @@ describe('PlaceView', () => {
     renderPlace()
     await advance(0)
     await advance(200)
-    fetchSpy.mockRejectedValue(new siri.SiriParseError('No section', 'no-sections'))
+    fetchSpy.mockRejectedValue(new siri.SiriParseError('Received HTML instead of departures', 'html'))
     await advance(89_000)
     expect(statusLine()).toMatch(/Reaalajas\. Uuendatud 1 minut tagasi\. Viimane katse ebaõnnestus\.$/)
     await advance(6000)
@@ -183,12 +189,35 @@ describe('PlaceView', () => {
     expect(announced.at(-1)).toBe('Lähiajal väljumisi ei ole. Uuendatud.')
   })
 
-  it('says a stop the answer left out could not be got, and does not call it empty', async () => {
+  it('says nothing is due for a stop the answer left out, as for any quiet stop', async () => {
     fetchSpy.mockImplementation(async (ids: readonly string[]) => answer([['11', [300]]], ids))
     renderPlace()
+    await advance(0)
     await advance(200)
-    expect(screen.getAllByText('Selle peatuse väljumisi ei õnnestunud saada.')).toHaveLength(2)
-    expect(screen.queryByText('Lähiajal väljumisi ei ole.')).toBeNull()
+    const empty = () => [...document.querySelectorAll('.place-stop .empty-state')].map((p) => p.textContent)
+    expect(empty()).toEqual(['Lähiajal väljumisi ei ole.', 'Lähiajal väljumisi ei ole.'])
+    expect(announced).toEqual(['Väljumised laaditud, 3 peatust.'])
+  })
+
+  it('reads the header line alone as nothing due anywhere: says so once and polls at the slow rate', async () => {
+    fetchSpy.mockImplementation(async (ids: readonly string[]) => answer([], ids))
+    renderPlace()
+    await advance(0)
+    await advance(200)
+    expect([...document.querySelectorAll('.place-stop .empty-state')].map((p) => p.textContent)).toEqual([
+      'Lähiajal väljumisi ei ole.',
+      'Lähiajal väljumisi ei ole.',
+      'Lähiajal väljumisi ei ole.',
+    ])
+    expect(document.querySelectorAll('.departure-list')).toHaveLength(0)
+    expect(statusLine()).toBe('3 peatust, kaugused lennujaamast, mitte sinu asukohast. Reaalajas. Uuendatud just praegu.')
+    expect(announced).toEqual(['Lähiajal väljumisi ei ole.'])
+    // Nothing due anywhere: the next request comes after 60 seconds, not 30.
+    await advance(58_000)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    await advance(2000)
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(announced).toEqual(['Lähiajal väljumisi ei ole.'])
   })
 
   it('opens a stop through onSelectStop on a plain click, and leaves modified clicks to the browser', async () => {
@@ -242,11 +271,13 @@ describe('PlaceView', () => {
 describe('UnknownPlaceView', () => {
   afterEach(() => cleanup())
 
-  it('names the problem in the heading and lists every place as a link in a list named by it', () => {
+  it('names the problem in the heading and lists every place as a link, in a list without a name of its own', () => {
     const onSelectPlace = vi.fn()
     render(<UnknownPlaceView onBack={() => {}} onSelectPlace={onSelectPlace} headingRef={createRef()} />)
     expect(document.title).toBe('Kohta ei leitud – Tallinna väljumised')
-    const list = screen.getByRole('list', { name: 'Sellist kohta ei leitud. Vali koht loendist.' })
+    const list = screen.getByRole('list')
+    expect(list.hasAttribute('aria-labelledby')).toBe(false)
+    expect(list.hasAttribute('aria-label')).toBe(false)
     const links = [...list.querySelectorAll('a')]
     expect(links).toHaveLength(8)
     expect(links[0].getAttribute('href')).toBe('/place/bussijaam')

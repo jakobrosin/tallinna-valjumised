@@ -75,6 +75,15 @@ export default function App() {
   const returnToManualLink = useRef(false)
   /** The navigation whose focus move has been made; focus moves once per navigation. */
   const focusedNavigation = useRef(0)
+  /**
+   * The route of the page that was shown before the current navigation.
+   * A remembered link gets focus only when the person comes back from the
+   * page that link opened: Back from a stop opened on a place page focuses
+   * that stop's heading link, but Forward from the first screen to the same
+   * place page lands on its h1, because the first screen is not the page
+   * that link opened.
+   */
+  const shownRoute = useRef(route)
 
   const stopById = useMemo(() => new Map((stops ?? []).map((s) => [s.id, s])), [stops])
 
@@ -86,6 +95,8 @@ export default function App() {
   useEffect(() => {
     if (!navigated || focusedNavigation.current === navigationSeq) return
     focusedNavigation.current = navigationSeq
+    const left = shownRoute.current
+    shownRoute.current = route
     // Arriving at the manual by the footer link, or by Forward after coming back from it:
     // leaving it again returns focus to the footer link.
     if (route.view === 'manual') returnToManualLink.current = true
@@ -101,17 +112,19 @@ export default function App() {
     }
     // Back from a stop opened on a place page: focus on that stop's heading
     // link, or on the place's heading when the stop is no longer there.
-    if (route.view === 'place' && lastActivatedPlaceStop.current) {
+    const placeStop = lastActivatedPlaceStop.current
+    if (route.view === 'place' && placeStop && left.view === 'stop' && left.stopId === placeStop) {
       const link = document.querySelector<HTMLAnchorElement>(
-        `a[data-stop-id="${CSS.escape(lastActivatedPlaceStop.current)}"][data-list="place"]`,
+        `a[data-stop-id="${CSS.escape(placeStop)}"][data-list="place"]`,
       )
       if (link) {
         link.focus()
         return
       }
     }
+    // Back to the first screen from the stop or place a link there opened.
     const home = lastActivatedHome.current
-    if (route.view === 'home' && home?.kind === 'place') {
+    if (route.view === 'home' && home?.kind === 'place' && left.view === 'place' && left.slug === home.slug) {
       // The places disclosure is still open (its state lives here), so the link is there.
       const link = document.querySelector<HTMLAnchorElement>(`a[data-place="${CSS.escape(home.slug)}"]`)
       if (link) {
@@ -119,7 +132,7 @@ export default function App() {
         return
       }
     }
-    if (route.view === 'home' && home?.kind === 'stop') {
+    if (route.view === 'home' && home?.kind === 'stop' && left.view === 'stop' && left.stopId === home.id) {
       // The same stop can be in both the nearby list and the search results;
       // prefer the copy that was activated, then any copy.
       const selector = `a[data-stop-id="${CSS.escape(home.id)}"]`
@@ -132,7 +145,7 @@ export default function App() {
       }
     }
     headingRef.current?.focus()
-  }, [navigationSeq, navigated, route.view])
+  }, [navigationSeq, navigated, route])
 
   // A cold deep link shows a placeholder until the stop list arrives, then
   // the real page replaces it. If focus was on the placeholder's Back link

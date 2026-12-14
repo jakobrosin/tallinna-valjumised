@@ -36,14 +36,17 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
 
 - `src/adapters/siri.ts` is the only file that knows the live feed format; fixtures live beside it.
   One request can ask about several stops (`stopid=1261,1262,1264`): the answer is the header once
-  and a `stop,<id>` section per id the feed knows, in any order; an unknown id gets no section.
-  `parseSiriSections` reads that shape (unasked and repeated sections ignored, a section with no
-  rows is a stop with nothing due, left-out ids listed in `missing`), and `parseSiriResponse` is its
-  one-id case with the old behaviour. **The feed answers at most 15 ids**: with 16 it sends the
-  header alone, HTTP 200, no error. `departuresRequestUrl` (pure) refuses more than
-  `MAX_STOPS_PER_REQUEST` (15) distinct ids, and `fetchDeparturesForStops` treats an answer with no
-  section for any requested id as a failure (`SiriParseError` "no-sections"), never as "no
-  departures". Real answers for 8, 15 and 16 ids are fixtures (`multi-*.txt`).
+  and a `stop,<id>` section per stop that has something due, in any order. A stop with nothing due
+  gets no section, exactly like an id the feed does not know (measured on 14 December 2026: eight
+  Balti jaam ids, sections for three; fixture `multi-quiet-8.txt`), and asked alone it gets the
+  header line alone. So a stop left out of the answer has nothing due, and the header alone means
+  every stop asked for is quiet. `parseSiriSections` reads that shape (unasked and repeated sections
+  ignored), `stopResponse` gives one stop's part with a left-out stop as an empty answer, and
+  `parseSiriResponse` is the one-id case. **The feed answers at most 15 ids**: with 16 it sends the
+  header alone too, HTTP 200, no error, which would read as "every stop quiet"; `departuresRequestUrl`
+  (pure) refuses more than `MAX_STOPS_PER_REQUEST` (15) distinct ids, and that guard is what keeps the
+  refusal from being read that way. HTML, a wrong header and an oversized body still fail. Real
+  answers for 8, 8 with five quiet stops, 15 and 16 ids are fixtures (`multi-*.txt`).
 - `src/lib/` holds pure logic (time, geo, distance rounding, departures grouping, search, stops asset
   parsing). `departureRows` in `src/lib/departures.ts` decides the live or stale form of each row
   (stale rows carry clock times, never minutes); `src/i18n/et.ts` turns rows, distances and line
@@ -128,7 +131,11 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   last activated link (`lastActivatedHome`: a stop in the nearby or search list, or a place) and,
   separately, the place page's activated stop (`lastActivatedPlaceStop`, cleared when a place is
   opened anew). Returning home focuses that stop or place link; returning to a place page focuses the
-  activated stop heading link (`a[data-list="place"]`), or its h1 when that stop is gone. The manual entry pushed by
+  activated stop heading link (`a[data-list="place"]`), or its h1 when that stop is gone. A remembered
+  link is used only when the page shown before the navigation is the one that link opened
+  (`shownRoute`: that stop, or that place), so Forward from the first screen to a place lands on the
+  place's h1, not on a stop heading activated on an earlier visit, while Back after Forward still
+  returns to the link each time. The manual entry pushed by
   the footer link carries `history.state.fromApp`, with the same rule for its Back. Focus moves once per
   navigation (`navigationSeq`), never again when the stop list arrives; leaving the manual (Back, or
   Back after Forward) returns focus to the footer link `a[data-manual-link]`.
@@ -231,7 +238,9 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   page states, on the D-terminal, were recorded on 14 December 2026 when the page was added; the
   five home states and the manual were re-recorded and the home state with the places list open
   added on 14 December 2026 for "Olulised kohad"; the located home state and the manual were re-recorded the
-  same day when the nearby list began listing every stop within 300 m, twelve instead of eight).
+  same day when the nearby list began listing every stop within 300 m, twelve instead of eight; the
+  place page's live, stale and paused states, the unknown place and the manual were re-recorded the
+  same day when the place page's lists lost their accessible names).
   `snapshotPathTemplate` in `playwright.config.ts` drops the platform suffix so Mac-recorded
   baselines are compared as they are on Linux CI. The stop list is frozen
   (`e2e/fixtures/stops-tree.json`), clock times and the build date are normalised, and the
@@ -305,17 +314,20 @@ page at `/place/<slug>`, and the user manual at `/juhend`, linked from the foote
    asukohast. Reaalajas. Uuendatud just praegu.", "1 peatus, kaugus …" with one stop), "Uuenda",
    the `StatusEcho`, then per stop, nearest first, an h2 whose whole text is a link to the stop page
    (the first screen's stop link text, built by `stopLinkText`, always with the lines) followed by
-   that stop's rows in a list named by the heading (`aria-labelledby`), or "Lähiajal väljumisi ei
-   ole.", "Viimati teada olnud väljumised on juba möödas." or, for a stop the answer left out,
-   "Selle peatuse väljumisi ei õnnestunud saada."; the status region last in main. The stop
+   that stop's rows in a list with no accessible name (the heading directly before it says which
+   stop it is, and a name taken from it would be spoken twice), or "Lähiajal väljumisi ei ole."
+   (also for a stop the answer left out) or "Viimati teada olnud väljumised on juba möödas."; the
+   status region last in main. The stop
    headings appear as soon as the stop list is loaded, before any departures. Announced once when
    the first data arrives, "Väljumised laaditud, 7 peatust." (or "Lähiajal väljumisi ei ole." when
-   every stop answered with nothing due), and after "Uuenda" "Väljumised uuendatud, 7 peatust.";
+   no stop has anything due, including an answer with the header alone; the polling interval is then
+   the place page's slow rate), and after "Uuenda" "Väljumised uuendatud, 7 peatust.";
    every other status text and rule is the stop page's. Stop list loading: the heading and "Laen
    väljumisi."; stop list failed: "Peatuste nimekirja ei õnnestunud laadida." and "Proovi uuesti";
    no boarding stop near: "Selle koha lähedal peatusi ei leitud." and no request. An unknown slug
    gets the h1 "Sellist kohta ei leitud. Vali koht loendist." and the places as links in a list
-   named by it, nothing announced, nothing requested. That list and the first screen's places
+   with no name of its own (the h1 directly before it says the same), nothing announced, nothing
+   requested. On the first screen the same list is named by its button "Olulised kohad". That list and the first screen's places
    disclosure are one component, `PlaceLinks` (`src/components/PlaceLinks.tsx`): every place in
    `PLACES` order, each link the place's name alone, `a[data-place]`. The places are `PLACES` in
    `src/lib/places.ts` (slug, point, radius: 300 m by default, the A-terminal 350, Eesti Pimedate
