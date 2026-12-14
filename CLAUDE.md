@@ -245,6 +245,12 @@ PRD, DESIGN.md or plans, which are not in the repository. Use Estonian conventio
 sentence-case headings without a full stop, dates like "12. detsember 2026", no em dashes. Keep it
 current when data sources, the SIRI ambiguity, deployment, limitations or the UI's behaviour change.
 
+Pull request titles and descriptions are written in Estonian (Jakob, 14 December 2026), for the same
+reason as the README: contributors are mostly Estonians. Same conventions as the README („ “ quotes,
+dates like "13. detsember 2026", no em dashes), and the word is "PR", never „tõmbetaotlus“. A squash
+merge takes the pull request's title as the commit title on main. Pull requests 1 to 4 were opened in
+English; 4 was rewritten, 1 to 3 are left as they were.
+
 ## Architecture the PRD mandates
 
 Two task views, navigated with browser history and a Back button (no bottom nav bar), plus the user

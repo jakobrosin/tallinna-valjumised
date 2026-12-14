@@ -372,6 +372,7 @@ Rakendus avaldatakse GitHub Pagesis aadressil https://jakobrosin.github.io/talli
 - Avaldamise käivitab ainult tõuge harusse `main`, see tähendab tavaliselt PR-i ühendamist. Enne avaldamist käivad samad kontrollid mis PR-il: tüübikontroll, lint, ühiktestid, brauseritestid ja alamkausta suitsutestid. Kui mõni neist kukub, ei avaldata midagi ja sait jääb eelmise versiooni juurde.
 - PR-e (ka hoidla koopiatest ehk forkidest) kontrollitakse, aga ei avaldata kunagi. Hoidla koopia ei avalda midagi ka oma `main`-harust.
 - Et iga ühendamine `main`-harusse avaldab, jõuavad muudatused `main`'i ainult PR-i kaudu.
+- PR-i pealkiri ja kirjeldus on eesti keeles.
 - Avaldamistöö kasutab ainult GitHubi enda toiminguid (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`), ei vaja saladusi ning tal on ainult õigused `pages: write`, `id-token: write` ja `contents: read`. Pooleli olevat avaldamist ei katkestata kunagi; uuem tõuge ootab selle lõpuni.
 - GitHubi hoidla seadetes peab Pagesi allikaks olema valitud „GitHub Actions“ (Settings, Pages, Build and deployment, Source).
 
