@@ -166,6 +166,11 @@ function versionText(date: CalendarDate): string {
   return `Versioon ${date.day}. ${MONTHS[date.month - 1]} ${date.year}`
 }
 
+/** "1 peatus", "7 peatust": the partitive after a number, which a synthesiser reads correctly from digits. */
+function stopCount(n: number): string {
+  return n === 1 ? '1 peatus' : `${n} peatust`
+}
+
 const NO_LATER = 'hilisemat väljumist pole teada'
 const STALE_WORD = 'Aegunud.'
 
@@ -336,6 +341,40 @@ export const et = {
       homeScreenName: 'Pimedate Ühing',
     },
   } satisfies Record<PlaceSlug, PlaceWords>,
+
+  /**
+   * The place page. Its stop headings are the first screen's stop link text
+   * (`stopLink`), its rows and status texts the stop page's (`stop`).
+   */
+  place: {
+    /** "Tallinna bussijaam – Tallinna väljumised" */
+    documentTitle: (name: string) => `${name} – ${APP_NAME}`,
+    /**
+     * The identity part of the line after the heading: how many stops, where
+     * the distances are measured from, and that it is not the person's
+     * position. "7 peatust, kaugused bussijaamast, mitte sinu asukohast."
+     * and with one stop "1 peatus, kaugus lennujaamast, mitte sinu asukohast."
+     */
+    identity: (count: number, elative: string) =>
+      count === 1
+        ? `1 peatus, kaugus ${elative}, mitte sinu asukohast.`
+        : `${count} peatust, kaugused ${elative}, mitte sinu asukohast.`,
+    /** Announced once when the first departures arrive: "Väljumised laaditud, 7 peatust." */
+    opened: (count: number) => `Väljumised laaditud, ${stopCount(count)}.`,
+    /** The Refresh outcome: "Väljumised uuendatud, 7 peatust." */
+    refreshed: (count: number) => `Väljumised uuendatud, ${stopCount(count)}.`,
+    unknownTitle: `Kohta ei leitud – ${APP_NAME}`,
+    /** The heading of an unknown place address; the places follow it as links. */
+    unknownHeading: 'Sellist kohta ei leitud. Vali koht loendist.',
+    /** Instead of the status line when no stop where one can board is near the place. */
+    noStops: 'Selle koha lähedal peatusi ei leitud.',
+    /**
+     * Under a stop's heading when the feed's answer left that stop out. It
+     * says nothing about the stop, so "Lähiajal väljumisi ei ole." would be
+     * a false claim.
+     */
+    stopMissing: 'Selle peatuse väljumisi ei õnnestunud saada.',
+  },
 
   /** The stop link: one text that is both visible and spoken, parts joined by commas. */
   stopLink: {

@@ -577,6 +577,24 @@ a {
 }
 
 /*
+ * The place page: each stop is a level-two heading that is the link to the
+ * stop's page, followed by that stop's departures. The heading is a long
+ * sentence (name, directions, distance, lines), so it has the body size in
+ * bold under the place's display-sized name, and the link is at least a
+ * touch target tall. Underlined, as links are everywhere in the app.
+ */
+.place-stop-heading {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+}
+.place-stop-heading a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+/*
  * A departure row. The spoken sentence lies over the whole row with
  * zero opacity, so touch exploration finds it anywhere on
  * the row; the visible block under it is hidden from assistive technology.

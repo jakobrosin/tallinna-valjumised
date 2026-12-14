@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test'
  * worker active the page's requests are not routable, and offline the live
  * request simply fails, which is the state under test.
  */
-test('the shell and a stop deep link open offline once the worker is installed', async ({ page, context }) => {
+test('the shell, a stop and a place deep link open offline once the worker is installed', async ({ page, context }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   // Wait until the worker controls the page and its precache is complete.
@@ -31,6 +31,12 @@ test('the shell and a stop deep link open offline once the worker is installed',
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/Laen|ei leitud/)
   await expect(page.getByRole('link', { name: 'Tagasi' })).toBeVisible()
   // After the identity part ("Suunas …") the status line says the device is offline.
+  await expect(page.locator('.update-status')).toHaveText(/Oled võrguühenduseta\./)
+
+  // Cold deep link to a place while offline: the stop headings come from the precached stop list.
+  await page.goto('/place/bussijaam')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tallinna bussijaam' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7)
   await expect(page.locator('.update-status')).toHaveText(/Oled võrguühenduseta\./)
 
   // Cold deep link to the manual while offline: its text is part of the bundle.

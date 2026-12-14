@@ -8,8 +8,10 @@ import {
   mockSiri,
   openSearch,
   primaryPointer,
+  requestedLiveIds,
   scriptGeolocation,
   siriBody,
+  siriPlaceBody,
 } from './helpers.ts'
 
 /**
@@ -31,6 +33,9 @@ import {
  *   request adds a line there; e2e/manual.spec.ts checks them against the
  *   file instead.
  *
+ * The place page baselines were recorded when the page was added (14
+ * December 2026).
+ *
  * A deliberate change to labels, structure or the manual's text is
  * recorded with `npx playwright test e2e/a11y-tree.spec.ts --update-snapshots`
  * and the diff of the -aria.yml files is reviewed like code (Playwright
@@ -41,6 +46,8 @@ const STOPS_FIXTURE = readFileSync(new URL('./fixtures/stops-tree.json', import.
 const HERE = { ...CENTRAL_TALLINN, accuracy: 20 }
 /** Hobujaama: a central stop with directions, so the identity line is in every stop state. */
 const STOP = '/stop/3605'
+/** The D-terminal: three stops, all in the frozen stop list. */
+const PLACE = '/place/d-terminal'
 
 async function frozenStops(page: Page) {
   await page.route('**/stops.json', (route) =>
@@ -176,6 +183,85 @@ test.describe('stop page', () => {
     await page.goto(STOP)
     await expect(page.getByRole('status')).toHaveText('Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.')
     expect(await tree(page)).toMatchSnapshot('stop-failed.aria.yml')
+  })
+})
+
+test.describe('place page', () => {
+  test('loading the departures', async ({ page }) => {
+    await page.route(SIRI_URL, () => {
+      // Never answered: the page stays in its loading state.
+    })
+    await page.goto(PLACE)
+    await expect(page.locator('.update-status')).toHaveText(/Laen väljumisi\.$/)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3)
+    expect(await tree(page)).toMatchSnapshot('place-loading.aria.yml')
+  })
+
+  test('live, with a stop that has nothing due', async ({ page }) => {
+    await page.route(SIRI_URL, (route) => {
+      const [first, second, third] = requestedLiveIds(route.request().url())
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/plain; charset=UTF-8',
+        body: siriPlaceBody([
+          [first, MIXED_DEPARTURES.slice(0, 4)],
+          [second, []],
+          [third, MIXED_DEPARTURES.slice(4, 7)],
+        ]),
+      })
+    })
+    await page.goto(PLACE)
+    await expect(page.locator('.departure-list')).toHaveCount(2)
+    await expect(page.getByRole('status')).toHaveText('Väljumised laaditud, 3 peatust.')
+    expect(await tree(page)).toMatchSnapshot('place-live.aria.yml')
+  })
+
+  test('stale', async ({ page }) => {
+    let fail = false
+    await page.route(SIRI_URL, (route) => {
+      if (fail) return route.fulfill({ status: 503, body: 'down' })
+      const ids = requestedLiveIds(route.request().url())
+      return route.fulfill({ status: 200, body: siriPlaceBody(ids.map((id) => [id, MIXED_DEPARTURES.slice(0, 4)])) })
+    })
+    await page.clock.install()
+    await page.goto(PLACE)
+    await expect(page.locator('.departure-list')).toHaveCount(3)
+    fail = true
+    await advance(page, 92_000)
+    await expect(page.locator('.update-status')).toHaveText(/Andmed on aegunud\./)
+    await advance(page, 500, 100)
+    await expect(page.getByRole('status')).toHaveText('Reaalajas andmed pole enam saadaval.')
+    expect(await tree(page)).toMatchSnapshot('place-stale.aria.yml')
+  })
+
+  test('paused after 15 idle minutes', async ({ page }) => {
+    test.setTimeout(120_000)
+    await primaryPointer(page, 'fine')
+    await mockSiri(page, [
+      { line: '21', destination: 'Landi', inSeconds: 300 },
+      { line: '21', destination: 'Landi', inSeconds: 2400 },
+    ])
+    await page.clock.install()
+    await page.goto(PLACE)
+    await expect(page.locator('.departure-list')).toHaveCount(3)
+    await advance(page, 15 * 60_000 + 5000, 5000)
+    await expect(page.locator('.update-status')).toHaveText(/Uuendamine on peatatud\./)
+    await advance(page, 500, 100)
+    await expect(page.getByRole('status')).toHaveText('Uuendamine on peatatud. Jätkamiseks vajuta Uuenda.')
+    expect(await tree(page)).toMatchSnapshot('place-paused.aria.yml')
+  })
+
+  test('failed without data', async ({ page }) => {
+    await page.route(SIRI_URL, (route) => route.fulfill({ status: 503, body: 'down' }))
+    await page.goto(PLACE)
+    await expect(page.getByRole('status')).toHaveText('Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.')
+    expect(await tree(page)).toMatchSnapshot('place-failed.aria.yml')
+  })
+
+  test('unknown place', async ({ page }) => {
+    await page.goto('/place/tundmatu')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sellist kohta ei leitud. Vali koht loendist.')
+    expect(await tree(page)).toMatchSnapshot('place-unknown.aria.yml')
   })
 })
 

@@ -1,0 +1,29 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Reisisadama D-terminal" [level=1]
+  - paragraph: 3 peatust, kaugused D-terminalist, mitte sinu asukohast. Andmed on aegunud. Uuendatud kell H:MM.
+  - button "Uuenda"
+  - heading "Reisisadama D-terminal, suunas Pelguranna, 130 meetrit, buss 66" [level=2]:
+    - link "Reisisadama D-terminal, suunas Pelguranna, 130 meetrit, buss 66":
+      - /url: /stop/1229
+  - list "Reisisadama D-terminal, suunas Pelguranna, 130 meetrit, buss 66":
+    - listitem: Aegunud. Buss 21 suunas Landi, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Tramm T4 suunas Lennujaam, plaani järgi kell H:MM, hilisemat väljumist pole teada.
+  - heading "Reisisadama D-terminal, suunas Priisle, Tiskre, Laagri alevik, 130 meetrit, bussid 19, 25, 66" [level=2]:
+    - link "Reisisadama D-terminal, suunas Priisle, Tiskre, Laagri alevik, 130 meetrit, bussid 19, 25, 66":
+      - /url: /stop/143814
+  - list "Reisisadama D-terminal, suunas Priisle, Tiskre, Laagri alevik, 130 meetrit, bussid 19, 25, 66":
+    - listitem: Aegunud. Buss 21 suunas Landi, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Tramm T4 suunas Lennujaam, plaani järgi kell H:MM, hilisemat väljumist pole teada.
+  - heading "Uus-Sadama, suunas Väike-Õismäe, Tiskre, Laagri alevik, 290 meetrit, bussid 8, 19, 25" [level=2]:
+    - link "Uus-Sadama, suunas Väike-Õismäe, Tiskre, Laagri alevik, 290 meetrit, bussid 8, 19, 25":
+      - /url: /stop/147045
+  - list "Uus-Sadama, suunas Väike-Õismäe, Tiskre, Laagri alevik, 290 meetrit, bussid 8, 19, 25":
+    - listitem: Aegunud. Buss 21 suunas Landi, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Tramm T4 suunas Lennujaam, plaani järgi kell H:MM, hilisemat väljumist pole teada.
+  - status: Reaalajas andmed pole enam saadaval.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

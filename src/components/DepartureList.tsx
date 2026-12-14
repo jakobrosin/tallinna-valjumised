@@ -21,10 +21,17 @@ import type { DepartureRow } from '../lib/departures'
  *
  * Never a live region: refreshes change the rows silently.
  */
-export function DepartureList({ rows }: { rows: DepartureRow[] }) {
+export function DepartureList({ rows, labelledBy }: { rows: DepartureRow[]; labelledBy?: string }) {
   return (
     // role="list" because WebKit drops list semantics from lists without bullets.
-    <ul className="departure-list" role="list" aria-label={t.stop.departuresListName}>
+    // On a place page each list is named by its stop's heading (`labelledBy`),
+    // so the lists are told apart and "Väljumised" is not said for every stop.
+    <ul
+      className="departure-list"
+      role="list"
+      aria-label={labelledBy ? undefined : t.stop.departuresListName}
+      aria-labelledby={labelledBy}
+    >
       {rows.map((row) => {
         const times = t.stop.rowVisibleTimes(row)
         return (

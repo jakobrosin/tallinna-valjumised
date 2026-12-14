@@ -136,12 +136,43 @@ export const MIXED_DEPARTURES: MockDeparture[] = [
   { mode: 'regionalbus', line: '120A', destination: 'Tallinna Lennujaama reisiterminal ja Ülemiste kaubanduskeskus', inSeconds: 900 },
 ]
 
-/** Mocks the live endpoint for any stop with the given departures, echoing the requested id. */
+/**
+ * A body for a request about several stops, in the shape the feed sends:
+ * the header once, then for each entry a "stop,<id>" line and its rows (an
+ * empty list gives the stop line alone, a stop with nothing due). Ids left
+ * out of `sections` get no section, as the feed does for an id it does not
+ * know; with no sections at all it is the header alone.
+ */
+export function siriPlaceBody(sections: [liveId: string, departures: MockDeparture[]][], now = new Date()): string {
+  const feed = tallinnServiceSeconds(now)
+  const lines = [`Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,${feed},version20201024`]
+  for (const [liveId, departures] of sections) {
+    lines.push(`stop,${liveId}`)
+    for (const d of departures) {
+      lines.push(
+        `${d.mode ?? 'bus'},${d.line},${d.predicted === false ? -1 : feed + d.inSeconds},${feed + d.inSeconds},${d.destination},${d.inSeconds},Z`,
+      )
+    }
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/** The live ids one request asked for: the comma-separated `stopid`. */
+export function requestedLiveIds(url: string): string[] {
+  return (new URL(url).searchParams.get('stopid') ?? '').split(',').filter((id) => id !== '')
+}
+
+/**
+ * Mocks the live endpoint for any stop with the given departures, echoing
+ * the requested id. A request about several stops (a place page) gets a
+ * section per id, each with the same departures.
+ */
 export async function mockSiri(page: Page, departures: MockDeparture[] = DEFAULT_DEPARTURES) {
   await page.route(SIRI_URL, async (route) => {
-    const url = new URL(route.request().url())
-    const liveId = url.searchParams.get('stopid') ?? ''
-    await route.fulfill({ status: 200, contentType: 'text/plain; charset=UTF-8', body: siriBody(liveId, departures) })
+    const ids = requestedLiveIds(route.request().url())
+    const body =
+      ids.length > 1 ? siriPlaceBody(ids.map((id) => [id, departures])) : siriBody(ids[0] ?? '', departures)
+    await route.fulfill({ status: 200, contentType: 'text/plain; charset=UTF-8', body })
   })
 }
 

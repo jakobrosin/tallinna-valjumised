@@ -1,12 +1,14 @@
-import type { SiriResponse } from '../adapters/siri'
+import type { SiriMultiResponse, SiriResponse } from '../adapters/siri'
 import { PAST_TOLERANCE_SECONDS } from './departures'
 
 /**
  * Every timing decision of the live polling, as pure functions. The hook
  * (src/hooks/useDepartures.ts) only wires timers to them.
  *
- * Live times are fetched for one stop at a time, the open one, and never for
- * a list of stops at once.
+ * Live times are fetched only for the page that is open: a stop page asks
+ * for its stop, a place page for its stops in one request. Either way it is
+ * one request per refresh under the same rules; a place page's interval is
+ * never shorter than `PLACE_MIN_INTERVAL_MS`.
  */
 
 /** The fastest automatic rate, used while the next departure is near and before the first response. */
@@ -82,6 +84,34 @@ export function intervalForResponse(response: SiriResponse | null | undefined): 
   return pollIntervalMs(response ? nextDepartureMs(response) : undefined)
 }
 
+/**
+ * A place page's shortest interval. One request there asks about up to 15
+ * stops, and one of them almost always has a departure within 10 minutes,
+ * so the stop page's 15 seconds would apply nearly all the time; the rows
+ * show whole minutes, so 30 seconds still changes every figure on time.
+ */
+export const PLACE_MIN_INTERVAL_MS = MEDIUM_INTERVAL_MS
+
+/** The soonest departure across several stops' answers, as `nextDepartureMs`; null when none has one. */
+export function nextDepartureMsAcross(responses: Iterable<SiriResponse>): number | null {
+  let soonest: number | null = null
+  for (const response of responses) {
+    const next = nextDepartureMs(response)
+    if (next !== null && (soonest === null || next < soonest)) soonest = next
+  }
+  return soonest
+}
+
+/** A place page's interval: the stop page's rule for the soonest departure of all its stops, never under 30 seconds. */
+export function placePollIntervalMs(nextDeparture: number | null | undefined): number {
+  return Math.max(PLACE_MIN_INTERVAL_MS, pollIntervalMs(nextDeparture))
+}
+
+/** The interval that follows a place answer (30 or 60 seconds), or the first one when there is none yet (30). */
+export function intervalForPlaceResponse(response: SiriMultiResponse | null | undefined): number {
+  return placePollIntervalMs(response ? nextDepartureMsAcross(response.stops.values()) : undefined)
+}
+
 /** Data older than this without a good response is stale: 45, 90 or 180 seconds. */
 export function staleAfterMs(intervalMs: number): number {
   return STALE_AFTER_INTERVALS * intervalMs
@@ -122,7 +152,8 @@ export function throttleMs(retryAfterMs: number | null): number {
 }
 
 export type PollOutcome =
-  | { kind: 'ok'; response: SiriResponse }
+  /** A good answer; `intervalMs` is the rate it sets, from `intervalForResponse` or `intervalForPlaceResponse`. */
+  | { kind: 'ok'; intervalMs: number }
   | { kind: 'failed' }
   /** HTTP 429 or 403; `retryAfterMs` as read by `parseRetryAfter`. */
   | { kind: 'throttled'; retryAfterMs: number | null }
@@ -136,17 +167,18 @@ export interface PollState {
   holdUntilMs: number | null
 }
 
-export const INITIAL_POLL_STATE: PollState = {
-  intervalMs: FAST_INTERVAL_MS,
-  failures: 0,
-  holdUntilMs: null,
+/** The state before the first answer; `intervalMs` is the page's rate without data (15 seconds on a stop page). */
+export function initialPollState(intervalMs: number): PollState {
+  return { intervalMs, failures: 0, holdUntilMs: null }
 }
+
+export const INITIAL_POLL_STATE: PollState = initialPollState(FAST_INTERVAL_MS)
 
 /** The state after an attempt finished at `nowMs`, manual or automatic alike. */
 export function afterOutcome(state: PollState, outcome: PollOutcome, nowMs: number): PollState {
   switch (outcome.kind) {
     case 'ok':
-      return { intervalMs: intervalForResponse(outcome.response), failures: 0, holdUntilMs: null }
+      return { intervalMs: outcome.intervalMs, failures: 0, holdUntilMs: null }
     case 'failed':
       return { ...state, failures: state.failures + 1, holdUntilMs: null }
     case 'throttled': {

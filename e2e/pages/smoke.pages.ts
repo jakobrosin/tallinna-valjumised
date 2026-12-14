@@ -95,6 +95,34 @@ test('a cold deep link to a stop is answered by 404.html with status 404 and sho
   await expect(page.getByRole('heading', HOME_H1)).toBeFocused()
 })
 
+test('a cold deep link to a place is answered by 404.html and shows its stops; a stop heading and Back stay under the prefix', async ({
+  page,
+}) => {
+  await mockSiri(page)
+  const response = await page.goto(at('place/bussijaam'))
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1, name: 'Tallinna bussijaam' })).toBeVisible()
+  await expect(page).toHaveTitle('Tallinna bussijaam – Tallinna väljumised')
+  // The stop list came from the prefix, or there would be no stop headings.
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7)
+  await expect(page.locator('.departure-list')).toHaveCount(7)
+  await expectNoSeriousA11yViolations(page)
+
+  const heading = page.getByRole('heading', { level: 2 }).first().getByRole('link')
+  await expect(heading).toHaveAttribute('href', `${PAGES_PREFIX}stop/1261`)
+  await heading.click()
+  await expect(page).toHaveURL(`${PAGES_ORIGIN}${PAGES_PREFIX}stop/1261`)
+  await expect(page.getByRole('heading', { level: 1, name: 'Bussijaam' })).toBeFocused()
+  await page.getByRole('link', { name: 'Tagasi' }).click()
+  await expect(page).toHaveURL(`${PAGES_ORIGIN}${PAGES_PREFIX}place/bussijaam`)
+  await expect(page.getByRole('heading', { level: 2 }).first().getByRole('link')).toBeFocused()
+
+  // Opened cold, the place page's Back replaces it with home.
+  await page.getByRole('link', { name: 'Tagasi' }).click()
+  await expect(page).toHaveURL(`${PAGES_ORIGIN}${PAGES_PREFIX}`)
+  await expect(page.getByRole('heading', HOME_H1)).toBeFocused()
+})
+
 test('a cold deep link to the manual is answered by 404.html and shows the manual', async ({ page }) => {
   const response = await page.goto(at('juhend'))
   expect(response?.status()).toBe(404)

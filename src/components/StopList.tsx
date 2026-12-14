@@ -1,17 +1,16 @@
 import type { MouseEvent } from 'react'
 import { stopPath } from '../app/router'
 import { t } from '../i18n'
-import { roundDistance } from '../lib/distance'
-import { groupLinesByMode } from '../lib/lineGroups'
 import type { Stop } from '../lib/stops'
+import { stopLinkText } from './stopLinkText'
 
 export interface StopListItem {
   stop: Stop
   distanceMetres?: number
 }
 
-/** Which list a link sits in, so Back can return focus to the very copy that was activated. */
-export type StopListName = 'nearby' | 'search'
+/** Which list a link sits in, so Back can return focus to the very copy that was activated; 'place' is a place page's stop heading. */
+export type StopListName = 'nearby' | 'search' | 'place'
 
 interface Props {
   items: StopListItem[]
@@ -33,25 +32,18 @@ interface Props {
  * commas. The link's own box covers the whole row, so touch exploration
  * finds it anywhere on the row.
  */
-function linkLabel(name: string, directions: string, distance: string, lines: string): string {
-  return [name, directions, distance, lines].filter((part) => part !== '').join(t.stopLink.separator)
-}
-
 export function StopList({ items, onSelect, labelledBy, list, approximate = false }: Props) {
   return (
     // role="list" because WebKit drops list semantics from lists without bullets.
     <ul className="stop-list" role="list" aria-labelledby={labelledBy}>
       {items.map(({ stop, distanceMetres }) => {
-        const directions = t.stopLink.directions(stop.directions, stop.moreDirections)
-        const distance =
-          distanceMetres === undefined ? '' : t.stopLink.distance(roundDistance(distanceMetres, approximate))
-        const lines = t.stopLink.lines(groupLinesByMode(stop.lines), stop.moreLines)
+        const { directions, distance, lines, label } = stopLinkText(stop, distanceMetres, approximate)
         return (
           <li key={stop.id}>
             <a
               className="stop-link"
               href={stopPath(stop.id)}
-              aria-label={linkLabel(stop.name, directions, distance, lines)}
+              aria-label={label}
               data-stop-id={stop.id}
               data-list={list}
               onClick={(e: MouseEvent<HTMLAnchorElement>) => {

@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchDepartures, SiriHttpError } from '../adapters/siri'
-import type { Snapshot } from '../lib/departures'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { fetchDepartures, fetchDeparturesForStops, SiriHttpError, type SiriMultiResponse, type SiriResponse } from '../adapters/siri'
 import {
   afterOutcome,
-  FAST_INTERVAL_MS,
   idlePauseMs,
-  INITIAL_POLL_STATE,
+  initialPollState,
+  intervalForPlaceResponse,
   intervalForResponse,
   isHeld,
   nextDelayMs,
@@ -43,8 +42,14 @@ const INTERACTION_EVENTS = [
   'click',
 ] as const
 
-export interface DeparturesState {
-  snapshot: Snapshot | null
+/** An answer and the client clock when it arrived; every arrival is anchored to that moment. */
+export interface TimedResponse<R> {
+  response: R
+  fetchedAtMs: number
+}
+
+export interface LivePollingState<R> {
+  snapshot: TimedResponse<R> | null
   lastSuccessAt: number | null
   /** True after the most recent attempt failed. */
   failed: boolean
@@ -69,16 +74,23 @@ export interface DeparturesState {
   attempt: { seq: number; manual: boolean }
 }
 
-const initial: DeparturesState = {
-  snapshot: null,
-  lastSuccessAt: null,
-  failed: false,
-  initialLoading: true,
-  refreshing: false,
-  resuming: false,
-  paused: false,
-  staleAfterMs: staleAfterMs(FAST_INTERVAL_MS),
-  attempt: { seq: 0, manual: false },
+/** A stop page's state: one stop's answer. */
+export type DeparturesState = LivePollingState<SiriResponse>
+/** A place page's state: one answer about all of its stops. */
+export type PlaceDeparturesState = LivePollingState<SiriMultiResponse>
+
+function initialState<R>(firstIntervalMs: number): LivePollingState<R> {
+  return {
+    snapshot: null,
+    lastSuccessAt: null,
+    failed: false,
+    initialLoading: true,
+    refreshing: false,
+    resuming: false,
+    paused: false,
+    staleAfterMs: staleAfterMs(firstIntervalMs),
+    attempt: { seq: 0, manual: false },
+  }
 }
 
 export interface UseDeparturesOptions {
@@ -87,22 +99,73 @@ export interface UseDeparturesOptions {
 }
 
 /**
- * Polls departures for one stop while the page is visible, at a rate set by
- * how far away the next departure is (src/lib/polling.ts), backs off after
- * failures and honours Retry-After, pauses when hidden or after 15 minutes
- * without interaction (60 on a phone or tablet), refreshes immediately on becoming visible, never
- * overlaps requests and aborts in-flight work on unmount. Mount it keyed by
- * stop id (see App.tsx) so a stop change starts from a clean state.
- *
- * `liveId` is the stop's live feed id (`Stop.liveId`, GTFS thoreb_id), not
- * its stop_id; the two differ for about one stop in six.
+ * What a page polls: `fetch` sends the one request and parses the answer,
+ * `intervalFor` gives the rate an answer sets (and, given undefined, the
+ * rate before the first one).
+ */
+export interface LiveSource<R> {
+  fetch: (signal: AbortSignal) => Promise<R>
+  intervalFor: (response: R | undefined) => number
+}
+
+/**
+ * One stop page: polls the stop's live id. `liveId` is the stop's live feed
+ * id (`Stop.liveId`, GTFS thoreb_id), not its stop_id; the two differ for
+ * about one stop in six. Mount it keyed by stop id (see App.tsx) so a stop
+ * change starts from a clean state.
+ */
+export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void, options: UseDeparturesOptions = {}) {
+  const source = useMemo<LiveSource<SiriResponse>>(
+    () => ({
+      fetch: (signal) => fetchDepartures(liveId, { signal }),
+      intervalFor: (response) => intervalForResponse(response),
+    }),
+    [liveId],
+  )
+  return useLivePolling(liveId, source, onSuccess, options)
+}
+
+/**
+ * One place page: polls all of its stops in one request (at most 15 live
+ * ids), never more often than every 30 seconds (src/lib/polling.ts). Mount
+ * it keyed by the place, so a change of place or of its stops starts clean.
+ */
+export function usePlaceDepartures(
+  liveIds: readonly string[],
+  onSuccess?: (atMs: number) => void,
+  options: UseDeparturesOptions = {},
+) {
+  const key = liveIds.join(',')
+  const source = useMemo<LiveSource<SiriMultiResponse>>(
+    () => ({
+      fetch: (signal) => fetchDeparturesForStops(key.split(','), { signal }),
+      intervalFor: (response) => intervalForPlaceResponse(response),
+    }),
+    [key],
+  )
+  return useLivePolling(key, source, onSuccess, options)
+}
+
+/**
+ * Polls one source while the page is visible, at the rate its latest answer
+ * sets (src/lib/polling.ts), backs off after failures and honours
+ * Retry-After, pauses when hidden or after 15 minutes without interaction
+ * (60 on a phone or tablet), refreshes immediately on becoming visible,
+ * never overlaps requests and aborts in-flight work on unmount. `key` names
+ * what is polled; a new key (a new `source`) starts a new polling loop, but
+ * the state is reset only by remounting, so callers mount it keyed.
  *
  * `onSuccess` is called with the receipt time of every successful response,
  * in the same tick as this hook's own state update, so the view can treat
  * it as proof of being online without a render in between.
  */
-export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void, options: UseDeparturesOptions = {}) {
-  const [state, setState] = useState<DeparturesState>(initial)
+export function useLivePolling<R>(
+  key: string,
+  source: LiveSource<R>,
+  onSuccess?: (atMs: number) => void,
+  options: UseDeparturesOptions = {},
+) {
+  const [state, setState] = useState<LivePollingState<R>>(() => initialState<R>(source.intervalFor(undefined)))
   const onSuccessRef = useRef(onSuccess)
   const randomRef = useRef(options.random ?? Math.random)
   useEffect(() => {
@@ -115,7 +178,7 @@ export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void
    * The newest snapshot, set before the state update so a caller awaiting
    * refresh() can read what that refresh brought before React re-renders.
    */
-  const latest = useRef<Snapshot | null>(null)
+  const latest = useRef<TimedResponse<R> | null>(null)
   /**
    * Set when a manual press joined an automatic poll already in flight. The
    * poll's result is then recorded as a manual attempt, so the view announces
@@ -123,7 +186,7 @@ export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void
    */
   const joinedByManual = useRef(false)
   /** Interval, failures in a row and any Retry-After wait; updated after every attempt, manual or automatic. */
-  const poll = useRef<PollState>(INITIAL_POLL_STATE)
+  const poll = useRef<PollState>(initialPollState(source.intervalFor(undefined)))
   /** Kept in refs so interaction events cost no render. */
   const lastInteraction = useRef(0)
   const paused = useRef(false)
@@ -147,16 +210,17 @@ export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void
       const promise = (async (): Promise<RunResult> => {
         let outcome: PollOutcome | null = null
         try {
-          const response = await fetchDepartures(liveId, { signal: ctrl.signal })
+          const response = await source.fetch(ctrl.signal)
           if (ctrl.signal.aborted) return 'skipped'
-          outcome = { kind: 'ok', response }
+          const intervalMs = source.intervalFor(response)
+          outcome = { kind: 'ok', intervalMs }
           // Read the flag now: React evaluates the updater later, after finally has reset it.
           const recordedManual = manual || joinedByManual.current
           const now = Date.now()
-          const snapshot: Snapshot = { response, fetchedAtMs: now }
+          const snapshot: TimedResponse<R> = { response, fetchedAtMs: now }
           latest.current = snapshot
           onSuccessRef.current?.(now)
-          const staleAfter = staleAfterMs(intervalForResponse(response))
+          const staleAfter = staleAfterMs(intervalMs)
           setState((s) => ({
             snapshot,
             lastSuccessAt: now,
@@ -171,7 +235,7 @@ export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void
           return 'ok'
         } catch (err) {
           if (ctrl.signal.aborted) return 'skipped'
-          if (import.meta.env.DEV) console.warn('[departures] fetch failed', liveId, err)
+          if (import.meta.env.DEV) console.warn('[departures] fetch failed', key, err)
           outcome =
             err instanceof SiriHttpError && err.throttled
               ? { kind: 'throttled', retryAfterMs: parseRetryAfter(err.retryAfter, Date.now()) }
@@ -203,7 +267,7 @@ export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void
       inFlight.current = promise
       return promise
     },
-    [liveId],
+    [key, source],
   )
 
   useEffect(() => {

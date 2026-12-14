@@ -45,7 +45,7 @@ test('the worker registers with the prefix as its scope and precaches only prefi
   expect(cached.filter((u) => u.includes('transport.tallinn.ee'))).toEqual([])
 })
 
-test('offline, the first screen reloads and a stop and the manual open cold from the worker', async ({
+test('offline, the first screen reloads and a stop, a place and the manual open cold from the worker', async ({
   page,
   context,
 }) => {
@@ -64,6 +64,13 @@ test('offline, the first screen reloads and a stop and the manual open cold from
   await expect(page.getByRole('link', { name: 'Tagasi' })).toHaveAttribute('href', PAGES_PREFIX)
   // The live feed is network-only: offline there is no cached answer, and the page says so.
   await expect(page.locator('.update-status')).toHaveText(/Oled võrguühenduseta\./)
+
+  // A place opens cold too; its stop headings come from the precached stop list.
+  const place = await page.goto(at('place/lennujaam'))
+  expect(place?.status()).toBe(200)
+  await expect(page.getByRole('heading', { level: 1, name: 'Lennujaam' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3)
+  await expect(page.locator('.update-status')).toHaveText(/^3 peatust, kaugused lennujaamast, mitte sinu asukohast\. Oled võrguühenduseta\./)
 
   const manual = await page.goto(at('juhend'))
   expect(manual?.status()).toBe(200)
