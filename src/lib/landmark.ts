@@ -1,8 +1,8 @@
 import { roundDistance, type RoundedDistance } from './distance'
 
 /**
- * The landmark sentence above the location button once a position is known
- * (Jakob, 12 December 2026): the nearest stop's name and its rounded
+ * The landmark sentence above the location button once a position is known:
+ * the nearest stop's name and its rounded
  * distance. The nearest stop is the first item of the nearby list, so the
  * sentence and the first stop link always agree. Worked out on the device
  * from the list already in memory; no address service is asked.

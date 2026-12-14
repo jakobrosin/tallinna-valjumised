@@ -23,7 +23,7 @@ const RELEASES: readonly ChangelogRelease[] = parseChangelog(changelog.markdown)
 const CHANGELOG_ID = 'muudatuste-logi'
 
 /**
- * The user manual (Jakob, 12 December 2026): the Back link, the level-one
+ * The user manual: the Back link, the level-one
  * heading "Kasutusjuhend", the link "Liigu muudatuste logi juurde", then the
  * manual's sections, each a level-two heading with its paragraphs and
  * lists, then the changelog: the level-two heading "Muudatuste logi", each

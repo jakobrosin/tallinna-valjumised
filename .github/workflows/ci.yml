@@ -13,7 +13,7 @@ name: Checks and publishing
 # are never published. Pushes to other branches run nothing. A copy of this
 # repository (a fork) never publishes either, even from its own main branch.
 #
-# The published address is decided by the repository variable PAGES_BASE_PATH
+# The published address is set by the repository variable PAGES_BASE_PATH
 # (Settings, Secrets and variables, Actions, Variables). When it is not set,
 # the app is built for /<repository name>/, the address GitHub gives a project
 # site. With a custom domain the app lives at the root: set the variable to /.

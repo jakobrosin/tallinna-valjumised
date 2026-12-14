@@ -1,4 +1,4 @@
-/** The service worker is asked for an update at most this often (plan item 2.4). */
+/** The service worker is asked for an update at most this often. */
 export const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
 /**

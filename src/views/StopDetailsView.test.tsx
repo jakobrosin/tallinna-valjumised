@@ -54,7 +54,7 @@ async function advance(ms: number) {
   })
 }
 
-/** The open announcement for the default body (decision D2). */
+/** The open announcement for the default body. */
 const OPEN = 'Buss 21 suunas Landi, väljub 5 minuti pärast.'
 const REFRESHED = 'Buss 21 suunas Landi, väljub 5 minuti pärast. Uuendatud.'
 const LOST = 'Reaalajas andmed pole enam saadaval.'
@@ -162,7 +162,7 @@ describe('StopDetailsView', () => {
     expect(announced).toEqual([OPEN, LOST])
   })
 
-  it('shows the stale form at once and silently while resuming, then the live form (decision B5)', async () => {
+  it('shows the stale form at once and silently while resuming, then the live form', async () => {
     await openView()
     setVisibility('hidden')
     await advance(2 * 60_000)
@@ -216,7 +216,7 @@ describe('StopDetailsView', () => {
     expect(status()).toHaveTextContent('Oled võrguühenduseta. Väljumisi ei saa praegu uuendada.')
   })
 
-  it('Refresh fetches even when the offline flag is wrong, and a success brings back the live form (plan item 2.1)', async () => {
+  it('Refresh fetches even when the offline flag is wrong, and a success brings back the live form', async () => {
     renderView()
     await advance(0)
     await goOffline()
@@ -229,7 +229,7 @@ describe('StopDetailsView', () => {
     expect(sentences()[0]).toBe('Buss 21 suunas Landi, 5 minuti pärast, hilisemat väljumist pole teada.')
   })
 
-  it('a successful automatic poll ends the stale form while the flag still says offline (plan item 2.1)', async () => {
+  it('a successful automatic poll ends the stale form while the flag still says offline', async () => {
     await openView()
     await goOffline()
     await advance(OFFLINE_ANNOUNCE_AFTER_MS + 500)
@@ -249,7 +249,7 @@ describe('StopDetailsView', () => {
     expect(announced).toHaveLength(3)
   })
 
-  it('reads the offline flag again when the page becomes visible, without waiting for an event (plan item 2.1)', async () => {
+  it('reads the offline flag again when the page becomes visible, without waiting for an event', async () => {
     renderView()
     await advance(0)
     // The radio dropped while the phone was locked and no event reached the page.
@@ -262,7 +262,7 @@ describe('StopDetailsView', () => {
     expect(statusLine()).toContain('Oled võrguühenduseta.')
   })
 
-  it('a brief offline moment changes the screen at once but announces nothing (plan item 2.2)', async () => {
+  it('a brief offline moment changes the screen at once but announces nothing', async () => {
     renderView()
     await advance(0)
     await goOffline()
@@ -274,7 +274,7 @@ describe('StopDetailsView', () => {
     expect(announced).toEqual([OPEN])
   })
 
-  it('going offline is announced once it has lasted about 5 seconds, not before (plan item 2.2)', async () => {
+  it('going offline is announced once it has lasted about 5 seconds, not before', async () => {
     renderView()
     await advance(0)
     fetchSpy.mockRejectedValue(new TypeError('Failed to fetch'))
@@ -286,7 +286,7 @@ describe('StopDetailsView', () => {
     expect(announced).toEqual([OPEN, LOST])
   })
 
-  it('unlocking after the loss was announced says nothing until new data arrives (plan item 2.2)', async () => {
+  it('unlocking after the loss was announced says nothing until new data arrives', async () => {
     await openView()
     fetchSpy.mockRejectedValue(new Error('down'))
     await advance(51_000)
@@ -387,7 +387,7 @@ describe('StopDetailsView', () => {
     expect(announced.at(-1)).toBe('Reaalajas andmed on taas saadaval.')
     expect(statusLine()).toMatch(/Reaalajas\./)
   })
-  describe('the open announcement (decision D2)', () => {
+  describe('the open announcement', () => {
     /** A body with one bus 21 to Landi in `inSeconds`; `predicted` false leaves the expected time out (schedule only). */
     const bodyWith = (inSeconds: number, predicted = true) => (stopId: string) =>
       siri.parseSiriResponse(
@@ -556,7 +556,7 @@ describe('StopDetailsView', () => {
     rect.mockRestore()
   })
 
-  it('adds the lines to the identity line when told another platform shares name and directions (decision D8)', async () => {
+  it('adds the lines to the identity line when told another platform shares name and directions', async () => {
     const twin: Stop = {
       ...stop,
       lines: [
@@ -570,7 +570,7 @@ describe('StopDetailsView', () => {
     expect(statusLine()).toBe('Suunas Viru keskus, Balti jaam. Bussid 21, 41. Reaalajas. Uuendatud just praegu.')
   })
 
-  it('ends cut directions with "ja teised" in the identity line (decision D8)', async () => {
+  it('ends cut directions with "ja teised" in the identity line', async () => {
     const cut: Stop = { ...stop, directions: ['Väike-Õismäe', 'Pelguranna', 'Landi'], moreDirections: true }
     render(<StopDetailsView stop={cut} onBack={vi.fn()} headingRef={createRef()} />)
     await advance(0)

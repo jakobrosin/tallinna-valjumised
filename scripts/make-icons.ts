@@ -1,5 +1,5 @@
 /**
- * Draws the app icon (DESIGN.md 17.11) without any image dependency: a stop
+ * Draws the app icon without any image dependency: a stop
  * sign with a timetable on it. A navy square, fully opaque; on it a white
  * sign plate with a post, and on the plate three navy bars of decreasing
  * length, the lines of a timetable. Only rectangles and rounded rectangles,

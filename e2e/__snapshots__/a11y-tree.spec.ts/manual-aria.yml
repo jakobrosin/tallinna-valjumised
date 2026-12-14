@@ -10,7 +10,7 @@
   - list:
     - listitem: Ava rakendus. Avalehe pealkiri on „Lähimad peatused“.
     - listitem: Vali nupp „Näita minule lähimaid peatuseid“.
-    - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kuni kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
+    - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kõiki peatusi, mis on sinust kuni 300 meetri kaugusel. Kui neid on vähem kui kaheksa, näitab rakendus kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
   - paragraph: "Iga peatuse kohta näed nelja asja:"
   - list:
     - listitem: peatuse nimi;
@@ -22,6 +22,7 @@
   - paragraph: Peale oma asukoha lubamist on lehel pealkirja järel lause, mis nimetab sulle kõige lähema peatuse. Näiteks „Lähim peatus Hobujaama, 60 meetrit.“ Selle järgi saad kontrollida, kas rakendus teab õigesti, kus sa oled.
   - paragraph: Kui oled oma asukohta vahetanud, vali nupp „Uuenda asukohta“. Rakendus leiab lähimad peatused uuesti.
   - paragraph: Rakendus näitab peatusi, mis on sinust kuni 1500 meetri kaugusel.
+  - paragraph: Kui sinu lähedal peatusi ei leita, saad valida olulise koha. Vaata „Kuidas vaadata peatusi olulise koha juures“.
   - heading "Kuidas otsida peatust nime järgi" [level=2]
   - list:
     - listitem: Vali avalehel nupp „Otsi peatust“. Avaneb väli „Peatuse nimi“.
@@ -36,7 +37,17 @@
     - listitem: Rakendus ütleb kohe, mis sõiduk väljub järgmisena. Näiteks „Buss 21 suunas Landi, väljub 3 minuti pärast.“
     - listitem: "Vaata väljumiste loendit. Iga liini ja suuna kohta on üks rida. Reas on kaks aega: järgmine väljumine ja sellele järgnev väljumine. Näiteks „Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.“"
   - paragraph: Ajad uuenevad ise. Kui tahad värsket teavet kohe, vali nupp „Uuenda“.
-  - paragraph: Avalehele tagasi saad lingiga „Tagasi“.
+  - paragraph: Tagasi saad lingiga „Tagasi“. See viib sinna, kust sa peatuse avasid.
+  - heading "Kuidas vaadata peatusi olulise koha juures" [level=2]
+  - paragraph: Kui rakendus ei leia sinu asukohta või sa ei ole veel kohal, saad vaadata peatusi mõne olulise koha juures. Näiteks bussijaama või lennujaama juures.
+  - list:
+    - listitem: Vali avalehel nupp „Olulised kohad“. Avaneb kohtade loend.
+    - listitem: Vali koht, näiteks „Tallinna bussijaam“. Avaneb koha leht. Lehe pealkiri on koha nimi.
+    - listitem: Pealkirja järel on lause, mis ütleb, mitu peatust on koha juures. Näiteks „7 peatust, kaugused bussijaamast, mitte sinu asukohast.“ Kaugused on mõõdetud sellest kohast, mitte sinust.
+    - listitem: Iga peatus on omaette pealkiri. Pealkirjas on peatuse nimi, suunad, kaugus kohast ja liinid. Pealkirja all on selle peatuse väljumised.
+  - paragraph: Loendis on Tallinna bussijaam, Balti jaam, Ülemiste jaam, Lennujaam, Reisisadama A-terminal, Reisisadama D-terminal, Eesti Pimedate Liit ja Põhja-Eesti Pimedate Ühing.
+  - paragraph: Kõigi peatuste ajad uuenevad koos. Kui tahad värsket teavet kohe, vali nupp „Uuenda“. Ühe peatuse lehe avamiseks vali selle peatuse pealkiri.
+  - paragraph: Kohtade loendi sulgemiseks vali uuesti nupp „Olulised kohad“. Klaviatuuril sulgeb loendi ka klahv Esc.
   - heading "Mida sõnad väljumiste juures tähendavad" [level=2]
   - list:
     - listitem: "„kohe“: sõiduk väljub kuni ühe minuti pärast või on just väljumas."
@@ -81,11 +92,11 @@
   - paragraph: "Kui näed teadet „Asukoha kasutamine on keelatud“:"
   - list:
     - listitem: "Põhjus: sa ei ole lubanud brauseril asukohta kasutada."
-    - listitem: "Mida teha: otsi peatust nime järgi. Või luba asukoha kasutamine telefoni või brauseri seadetes ja proovi uuesti."
+    - listitem: "Mida teha: otsi peatust nime järgi. Või luba asukoha kasutamine telefoni või brauseri seadetes ja proovi uuesti. Või vali avalehel nupp „Olulised kohad“."
   - paragraph: "Kui näed teadet „Asukohta ei õnnestunud määrata“ või „Asukoha määramine võttis liiga kaua aega“:"
   - list:
     - listitem: "Põhjus: telefon ei saanud oma asukohta kätte. Siseruumis juhtub seda sagedamini."
-    - listitem: "Mida teha: proovi uuesti õues või akna juures. Või otsi peatust nime järgi."
+    - listitem: "Mida teha: proovi uuesti õues või akna juures. Või otsi peatust nime järgi. Või vali avalehel nupp „Olulised kohad“."
   - paragraph: "Kui kauguste ees on sõna „umbes“:"
   - list:
     - listitem: "Põhjus: telefon teab sinu asukohta ebatäpselt."
@@ -122,16 +133,18 @@
   - list:
     - listitem: Iga lehe esimene asi on pealkiri või link „Tagasi“.
     - listitem: Iga peatus on üks link. Ekraanilugeja loeb peatuse nime, suunad, kauguse ja liinid ühe korraga.
+    - listitem: Koha lehel on iga peatus pealkiri. Liigu peatuste vahel pealkirjade kaupa.
     - listitem: Iga väljumiste rida loetakse ühe lausena.
     - listitem: Kui avad peatuse lehe, ütleb ekraanilugeja järgmise väljumise.
-    - listitem: Kui valid nupu „Uuenda“, ütleb ekraanilugeja järgmise väljumise uuesti.
+    - listitem: Kui avad koha lehe, ütleb ekraanilugeja, et väljumised on laaditud ja mitu peatust lehel on.
+    - listitem: Kui valid nupu „Uuenda“, ütleb ekraanilugeja peatuse lehel järgmise väljumise uuesti. Koha lehel ütleb ta, et väljumised on uuendatud ja mitu peatust lehel on.
     - listitem: Ajad uuenevad vaikselt ja sinu koht lehel ei muutu. Ekraanilugeja ütleb midagi ise ainult siis, kui muutub midagi olulist, näiteks kui ühendus kaob.
     - listitem: Kui rakendus leiab sinu asukoha esimest korda, liigub fookus kõige lähemale peatusele.
   - heading "Sinu andmed" [level=2]
   - list:
     - listitem: Rakendus kasutab sinu asukohta ainult sinu seadmes. Asukohta ei saadeta kuhugi ja seda ei salvestata.
     - listitem: Rakendus ei kogu sinu kohta andmeid. Kontot, reklaami ega jälgimist ei ole.
-    - listitem: Väljumisajad tulevad Tallinna ühistranspordi avalikust andmeteenusest. Rakendus küsib sealt ainult selle peatuse väljumisi, mille sa avasid.
+    - listitem: Väljumisajad tulevad Tallinna ühistranspordi avalikust andmeteenusest. Rakendus küsib sealt ainult selle peatuse või koha väljumisi, mille sa avasid.
     - listitem: See ei ole Tallinna linna ametlik rakendus.
   - heading "Muudatuste logi" [level=2]
 - contentinfo:

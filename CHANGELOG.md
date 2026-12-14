@@ -6,11 +6,17 @@ Logi järgib tava [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Rake
 
 ## 14. detsember 2026
 
+### Lisatud
+
+- Avalehel on uus nupp „Olulised kohad“. Sealt saab avada näiteks bussijaama, Balti jaama või lennujaama lehe. Lehel on kõik selle koha lähedal olevad peatused, iga peatus omaette pealkirjana, ja nende väljumised reaalajas. ([PR 7](https://github.com/jakobrosin/tallinna-valjumised/pull/7))
+
 ### Muudetud
 
 - Avalehe pealkiri on nüüd „Lähimad peatused“. Peatuste loendi kohal eraldi pealkirja enam ei ole. ([PR 4](https://github.com/jakobrosin/tallinna-valjumised/pull/4))
 - Rakendusel on uus välimus. Leht on kergelt sinaka tooniga ning peatused ja väljumised on valgetel paneelidel, tumedas režiimis veidi heledamatel. Väljumise reas on liini number sinises kastis ja järgmine aeg suurelt rea paremas servas. Kui andmed on aegunud, on suure aja asemel eraldi rida, mis algab sõnaga „Aegunud“. Rakendusel on uus ikoon, peatusetahvel sõiduplaaniga, ja sama märk on avalehe pealkirja kohal. Ekraanilugeja loeb kõike nagu enne. ([PR 4](https://github.com/jakobrosin/tallinna-valjumised/pull/4))
 - Trammiliinidel on nüüd samad nimed nagu linnas: T1 kuni T6, näiteks „tramm T4“. Enne näitas rakendus neid ilma T-täheta. ([PR 5](https://github.com/jakobrosin/tallinna-valjumised/pull/5))
+- Kui asukohta ei õnnestu määrata või sinu lähedal peatusi ei ole, soovitab rakendus nüüd ka olulist kohta. ([PR 7](https://github.com/jakobrosin/tallinna-valjumised/pull/7))
+- Lähimate peatuste loendis on nüüd kõik peatused, mis on sinust kuni 300 meetri kaugusel. Kui neid on vähem kui kaheksa, näitab rakendus endiselt kaheksat lähimat. ([PR 7](https://github.com/jakobrosin/tallinna-valjumised/pull/7))
 
 ### Parandatud
 

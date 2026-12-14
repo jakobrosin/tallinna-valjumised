@@ -31,7 +31,7 @@ describe('isHomeScreenApp', () => {
   })
 })
 
-describe('isOnScreenKeyboardOpen (plan item 2.8)', () => {
+describe('isOnScreenKeyboardOpen', () => {
   const doc = (clientHeight: number) => ({ documentElement: { clientHeight } })
   it('is true when the visual viewport lost more than a quarter of the layout viewport', () => {
     expect(isOnScreenKeyboardOpen({ visualViewport: { height: 400, scale: 1 }, document: doc(800) })).toBe(true)
@@ -67,7 +67,7 @@ describe('locationSettingsPlace', () => {
     expect(locationSettingsPlace({ navigator: { userAgent: ipad, maxTouchPoints: 5 }, matchMedia: media([]) })).toBe('ios-safari')
     expect(locationSettingsPlace({ navigator: { userAgent: ipad, maxTouchPoints: 0 }, matchMedia: media([]) })).toBe('browser')
   })
-  it('is neutral for Chrome, Firefox and Edge on an iPhone or iPad, whose permission is not in Safari (plan item 2.13)', () => {
+  it('is neutral for Chrome, Firefox and Edge on an iPhone or iPad, whose permission is not in Safari', () => {
     const chrome = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/123.0.6312.52 Mobile/15E148 Safari/604.1'
     const firefox = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/124.0 Mobile/15E148 Safari/605.1.15'
     const edge = 'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 EdgiOS/122.2365.86 Mobile/15E148 Safari/605.1.15'

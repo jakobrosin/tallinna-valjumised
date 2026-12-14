@@ -3,6 +3,7 @@
   - paragraph: Lähim peatus Vabaduse väljak, 80 meetrit.
   - button "Uuenda asukohta"
   - button "Otsi peatust"
+  - button "Olulised kohad"
   - list "Lähimad peatused":
     - listitem:
       - link "Vabaduse väljak, suunas Pelguranna, Sütiste, Kadaka ja teised, 80 meetrit, bussid 23, 35, 40, 67, 93, 94 ja veel":
@@ -28,7 +29,19 @@
     - listitem:
       - link "Vabaduse väljak, suunas Tallinn-Väike, Vana-Lõuna, Mõigu ja teised, 180 meetrit, bussid 2, 3, 9, 11, 16, 46":
         - /url: /stop/1283
-  - status: 8 lähedal asuvat peatust leitud.
+    - listitem:
+      - link "Vabaduse väljak, suunas Balti jaam, Kadaka, 200 meetrit, bussid 2, 11":
+        - /url: /stop/1281
+    - listitem:
+      - link "Vabaduse väljak, suunas Priisle, Kaubamaja, Seli ja teised, 210 meetrit, trollid 81, 83, bussid 35, 40, 42, 67 ja veel":
+        - /url: /stop/1280
+    - listitem:
+      - link "Vabaduse väljak, suunas Viru keskus, Balti jaam, 230 meetrit, bussid 18, 20, 96":
+        - /url: /stop/1287
+    - listitem:
+      - link "Vabaduse väljak, suunas Viru keskus, Balti jaam, 250 meetrit, bussid 21, 41":
+        - /url: /stop/1285
+  - status: 12 lähedal asuvat peatust leitud.
 - contentinfo:
   - link "Kasutusjuhend":
     - /url: /juhend

@@ -17,7 +17,7 @@ export type GeoResult = { status: 'ready'; position: GeoPosition } | { status: G
 export const GEO_FIRST_MAX_AGE_MS = 60_000
 
 /**
- * One request per button press (decision D9, 12 December 2026): high
+ * One request per button press: high
  * accuracy, at most 15 s. The first press accepts a position up to a minute
  * old, so it answers quickly; "Uuenda asukohta" asks for a fresh one, since
  * the person pressed it because they moved or doubt the list.
@@ -27,7 +27,7 @@ export function geoOptions(update: boolean): PositionOptions {
 }
 
 /**
- * The app's own limit (plan item 2.3). The browser's timeout does not count
+ * The app's own limit. The browser's timeout does not count
  * while a permission prompt is open, and a prompt left unanswered, or
  * dismissed in Firefox, never calls either callback. After this long the
  * request ends as a timeout, so the button is released and search counts

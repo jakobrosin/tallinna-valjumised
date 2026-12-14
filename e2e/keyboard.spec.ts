@@ -27,8 +27,8 @@ test('nearby flow by keyboard only: focus never drops, Back returns to the same 
   await expect(page.getByText('Laen lähimaid peatuseid.')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Lähimad peatused' })).toHaveCount(0)
   await expect(page.getByText('Sinu lähedal peatusi ei leitud')).toHaveCount(0)
-  // Focus stays on the button while the stop list is on its way, then moves to the nearest stop
-  // (decision D1), past the closed search disclosure; the count is announced as well.
+  // Focus stays on the button while the stop list is on its way, then moves to the nearest stop,
+  // past the closed search disclosure; the count is announced as well.
   await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeFocused()
   const first = page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()
   await expect(first).toBeFocused()
@@ -36,8 +36,10 @@ test('nearby flow by keyboard only: focus never drops, Back returns to the same 
 
   await expect(page.getByRole('button', SEARCH_TOGGLE)).toHaveAttribute('aria-expanded', 'false')
 
-  // A second press, from the button two Shift+Tabs back (past the search disclosure), is confirmed
+  // A second press, from the button three Shift+Tabs back (past the two disclosures), is confirmed
   // again with the same count and keeps focus there.
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.getByRole('button', { name: 'Olulised kohad' })).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('button', SEARCH_TOGGLE)).toBeFocused()
   await page.keyboard.press('Shift+Tab')
@@ -48,6 +50,7 @@ test('nearby flow by keyboard only: focus never drops, Back returns to the same 
   await expect(page.getByRole('status').last()).toContainText(/leitud\.$/)
   await expect(update).toBeFocused()
 
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(first).toBeFocused()

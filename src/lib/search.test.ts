@@ -77,7 +77,7 @@ describe('searchStops', () => {
   })
 })
 
-describe('searchStops against the committed stop list (plan item 2.5)', () => {
+describe('searchStops against the committed stop list', () => {
   it('finds "Tallinn-Väike" when typed with a space', () => {
     expect(realNames('Tallinn Väike')[0]).toBe('Tallinn-Väike')
   })
@@ -102,7 +102,7 @@ describe('searchStops against the committed stop list (plan item 2.5)', () => {
   })
 })
 
-describe('announcesCountWhileTyping (decision D5)', () => {
+describe('announcesCountWhileTyping', () => {
   it('announces automatically only from three characters of trimmed query', () => {
     expect(SEARCH_ANNOUNCE_MIN_CHARS).toBe(3)
     expect(announcesCountWhileTyping('')).toBe(false)
@@ -116,7 +116,7 @@ describe('announcesCountWhileTyping (decision D5)', () => {
   })
 })
 
-describe('same-named search results (decision D8)', () => {
+describe('same-named search results', () => {
   const vabaduse = realStops.filter((x) => x.name === 'Vabaduse väljak')
   const dirs = (list: Stop[]) => list.map((x) => x.directions.join(', '))
 

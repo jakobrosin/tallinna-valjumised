@@ -1,0 +1,12 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,30000,version20201024
+stop,200
+bus,5,30300,30300,Kadriorg,300,Z
+not,a,row
+bus,5,30900,30900,Kadriorg,900,Z
+stop,999
+bus,8,30120,30120,Kopli,120,Z
+stop,100
+stop,300
+tram,T4,30060,30060,Tondi,60,Z
+stop,200
+bus,5,30600,30600,Kadriorg,600,Z

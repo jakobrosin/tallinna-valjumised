@@ -53,7 +53,7 @@ describe('arrivalDisplay', () => {
     expect(arrivalDisplay(120, at)).toEqual({ kind: 'minutes', minutes: 2 })
     expect(arrivalDisplay(3540, at)).toEqual({ kind: 'minutes', minutes: 59 })
   })
-  it('switches to clock time once the rounded-up minutes reach 60 (plan item 2.11)', () => {
+  it('switches to clock time once the rounded-up minutes reach 60', () => {
     // 3541 to 3599 seconds round up to 60 minutes: never "60 minuti pärast".
     expect(arrivalDisplay(3541, at)).toEqual({ kind: 'clock', hhmm: '22:15' })
     expect(arrivalDisplay(3599, at)).toEqual({ kind: 'clock', hhmm: '22:15' })

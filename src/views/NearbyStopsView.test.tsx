@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GeoState } from '../hooks/useGeolocation'
+import { PLACES, type Place } from '../lib/places'
 import { SEARCH_ANNOUNCE_DELAY_MS } from '../lib/search'
 import type { Stop } from '../lib/stops'
 import { NearbyStopsView, type SearchMemory } from './NearbyStopsView'
@@ -27,13 +28,28 @@ const geo = {
 } as unknown as GeoState & { request: () => Promise<never> }
 
 /** The view with the query and the open state held by a parent, as App.tsx does. */
-function Harness({ initialQuery = '', initialOpen = false }: { initialQuery?: string; initialOpen?: boolean }) {
+function Harness({
+  initialQuery = '',
+  initialOpen = false,
+  initialPlacesOpen = false,
+  onSelectPlace = vi.fn(),
+  shown = true,
+}: {
+  initialQuery?: string
+  initialOpen?: boolean
+  initialPlacesOpen?: boolean
+  onSelectPlace?: (place: Place) => void
+  /** False unmounts the view while this parent keeps its state, as a visit to another page does. */
+  shown?: boolean
+}) {
   const [query, setQuery] = useState(initialQuery)
   const [open, setOpen] = useState(initialOpen)
+  const [placesOpen, setPlacesOpen] = useState(initialPlacesOpen)
   const [memory] = useState<SearchMemory>(() => {
     let last: string | null = null
     return { get: () => last, set: (s) => void (last = s) }
   })
+  if (!shown) return null
   return (
     <NearbyStopsView
       stops={STOPS}
@@ -44,7 +60,10 @@ function Harness({ initialQuery = '', initialOpen = false }: { initialQuery?: st
       onQueryChange={setQuery}
       searchOpen={open}
       onSearchOpenChange={setOpen}
+      placesOpen={placesOpen}
+      onPlacesOpenChange={setPlacesOpen}
       onSelect={vi.fn()}
+      onSelectPlace={onSelectPlace}
       headingRef={{ current: null }}
       lastSearchAnnouncement={memory}
     />
@@ -63,7 +82,7 @@ function searchTimers() {
   return () => spy.mock.calls.filter(([, ms]) => ms === SEARCH_ANNOUNCE_DELAY_MS).length
 }
 
-describe('the search disclosure (12 December 2026)', () => {
+describe('the search disclosure', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -120,7 +139,7 @@ describe('the search disclosure (12 December 2026)', () => {
   })
 })
 
-describe('Escape closes the open search disclosure (Jakob, 12 December 2026)', () => {
+describe('Escape closes the open search disclosure', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -204,5 +223,139 @@ describe('Escape closes the open search disclosure (Jakob, 12 December 2026)', (
       field.dispatchEvent(enter)
     })
     expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describe('the places disclosure', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  const placesToggle = () => screen.getByRole('button', { name: 'Olulised kohad' })
+  const placesRegion = () => document.getElementById(placesToggle().getAttribute('aria-controls') ?? '')
+  const pressEscape = (target: Element, init: KeyboardEventInit = {}): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init })
+    act(() => {
+      target.dispatchEvent(event)
+    })
+    return event
+  }
+
+  it('is a button directly after "Otsi peatust", closed, controlling a hidden empty region', () => {
+    render(<Harness />)
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent)
+    expect(buttons.indexOf('Olulised kohad')).toBe(buttons.indexOf('Otsi peatust') + 1)
+    expect(placesToggle()).toHaveAttribute('type', 'button')
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(placesRegion()).not.toBeNull()
+    expect(placesRegion()).toHaveAttribute('hidden')
+    expect(placesRegion()).toBeEmptyDOMElement()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('opens with focus left on the button and the eight places as links in a list the button names', () => {
+    render(<Harness />)
+    fireEvent.click(placesToggle())
+    expect(placesToggle()).toHaveFocus()
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'true')
+    expect(placesRegion()).not.toHaveAttribute('hidden')
+    const list = screen.getByRole('list', { name: 'Olulised kohad' })
+    const links = [...list.querySelectorAll('a')]
+    expect(links.map((a) => a.textContent)).toEqual([
+      'Tallinna bussijaam',
+      'Balti jaam',
+      'Ülemiste jaam',
+      'Lennujaam',
+      'Reisisadama A-terminal',
+      'Reisisadama D-terminal',
+      'Eesti Pimedate Liit',
+      'Põhja-Eesti Pimedate Ühing',
+    ])
+    expect(links.map((a) => a.getAttribute('data-place'))).toEqual(PLACES.map((p) => p.slug))
+    expect(links[0]).toHaveAttribute('href', '/place/bussijaam')
+    // Nothing is announced: the expanded state says it.
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+
+  it('closes on a second press with focus on the button', () => {
+    render(<Harness />)
+    fireEvent.click(placesToggle())
+    fireEvent.click(placesToggle())
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(placesToggle()).toHaveFocus()
+    expect(placesRegion()).toBeEmptyDOMElement()
+  })
+
+  it('closes on Escape from a place link or the expanded button, with focus on the button and the default prevented', () => {
+    render(<Harness initialPlacesOpen />)
+    const link = screen.getByRole('link', { name: 'Balti jaam' })
+    link.focus()
+    expect(pressEscape(link).defaultPrevented).toBe(true)
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(placesToggle()).toHaveFocus()
+    fireEvent.click(placesToggle())
+    expect(pressEscape(placesToggle()).defaultPrevented).toBe(true)
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(placesToggle()).toHaveFocus()
+  })
+
+  it('leaves Escape alone while closed, with a modifier key and during composition', () => {
+    render(<Harness />)
+    placesToggle().focus()
+    expect(pressEscape(placesToggle()).defaultPrevented).toBe(false)
+    fireEvent.click(placesToggle())
+    const link = screen.getByRole('link', { name: 'Lennujaam' })
+    for (const init of [{ shiftKey: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }]) {
+      expect(pressEscape(link, init).defaultPrevented).toBe(false)
+      expect(placesToggle()).toHaveAttribute('aria-expanded', 'true')
+    }
+  })
+
+  it('can be open together with the search, the search region first, and each Escape closes only its own', () => {
+    render(<Harness initialOpen initialPlacesOpen />)
+    const searchRegion = document.getElementById(toggle().getAttribute('aria-controls') ?? '')!
+    expect(searchRegion.compareDocumentPosition(placesRegion()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    pressEscape(screen.getByRole('link', { name: 'Lennujaam' }))
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(placesToggle())
+    pressEscape(screen.getByRole('searchbox', { name: 'Peatuse nimi' }))
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('keeps its open state in the parent, so it is still open when the view comes back', () => {
+    function Parent() {
+      const [shown, setShown] = useState(true)
+      return (
+        <>
+          <button type="button" onClick={() => setShown((v) => !v)}>
+            vaheta
+          </button>
+          <Harness shown={shown} />
+        </>
+      )
+    }
+    // The parent here only unmounts the view; the state lives in Harness, which stays mounted.
+    render(<Parent />)
+    fireEvent.click(placesToggle())
+    const swap = screen.getByRole('button', { name: 'vaheta' })
+    fireEvent.click(swap)
+    expect(screen.queryByRole('button', { name: 'Olulised kohad' })).toBeNull()
+    fireEvent.click(swap)
+    expect(placesToggle()).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('list', { name: 'Olulised kohad' })).toBeInTheDocument()
+  })
+
+  it('opens a place on a plain click, and leaves a modified click to the browser', () => {
+    const onSelectPlace = vi.fn()
+    render(<Harness initialPlacesOpen onSelectPlace={onSelectPlace} />)
+    const link = screen.getByRole('link', { name: 'Reisisadama D-terminal' })
+    expect(fireEvent.click(link)).toBe(false)
+    expect(onSelectPlace).toHaveBeenCalledWith(PLACES.find((p) => p.slug === 'd-terminal'))
+    onSelectPlace.mockClear()
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(onSelectPlace).not.toHaveBeenCalled()
   })
 })

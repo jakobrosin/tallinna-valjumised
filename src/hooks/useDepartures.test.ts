@@ -147,7 +147,7 @@ describe('useDepartures', () => {
     unmount()
   })
 
-  it('the retry after a failed refresh on return waits for a request that started in the gap (plan item 2.2)', async () => {
+  it('the retry after a failed refresh on return waits for a request that started in the gap', async () => {
     const { result, unmount } = renderHook(() => useDepartures('1013', undefined, NO_SPREAD))
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000)
@@ -183,7 +183,7 @@ describe('useDepartures', () => {
     unmount()
   })
 
-  it('a retry still pending from an earlier return is cleared when the page returns again (plan item 2.2)', async () => {
+  it('a retry still pending from an earlier return is cleared when the page returns again', async () => {
     const { unmount } = renderHook(() => useDepartures('1013', undefined, NO_SPREAD))
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000)
@@ -238,7 +238,7 @@ describe('useDepartures', () => {
     expect(signal?.aborted).toBe(true)
   })
 
-  describe('gentler polling (DESIGN.md section 8)', () => {
+  describe('gentler polling', () => {
     /** A body whose only departure is `inSeconds` away; none at all for null. */
     const bodyIn = (inSeconds: number | null) => (stopId: string) => {
       const feed = 50_000
@@ -533,7 +533,7 @@ describe('useDepartures', () => {
       unmount()
     })
 
-    describe('idle limit by device (item 3, 12 December 2026)', () => {
+    describe('idle limit by device', () => {
       afterEach(() => {
         delete (window as { matchMedia?: unknown }).matchMedia
       })

@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { currentHistoryState, homePath, manualPath, stopPath, useRoute } from './app/router'
+import { currentHistoryState, homePath, manualPath, placePath, stopPath, useRoute } from './app/router'
 import { AppFooter } from './components/AppFooter'
 import { BackLink } from './components/BackLink'
-import { StatusMessage } from './components/StatusMessage'
+import { RetryStopsButton } from './components/RetryStopsButton'
 import type { StopListName } from './components/StopList'
-import { useAnnouncer } from './hooks/useAnnouncer'
 import { useGeolocation } from './hooks/useGeolocation'
 import { usePressRecord, type PressRecord } from './hooks/usePressRecord'
 import { useStops } from './hooks/useStops'
 import { t } from './i18n'
+import { placeBySlug, type Place } from './lib/places'
 import type { Stop } from './lib/stops'
 import { ManualView } from './views/ManualView'
 import { NearbyStopsView, type SearchMemory } from './views/NearbyStopsView'
+import { PlaceView, UnknownPlaceView } from './views/PlaceView'
 import { StopDetailsView } from './views/StopDetailsView'
 
 export default function App() {
@@ -25,7 +26,13 @@ export default function App() {
    * has not closed it, so coming Back to a search result finds it open.
    */
   const [searchOpen, setSearchOpen] = useState(false)
-  /** The last search count announced for `query`; kept here so returning home does not repeat it (plan item 2.6). */
+  /**
+   * Whether the places disclosure ("Olulised kohad") is open, kept for the
+   * visit like the search's, so coming Back from a place finds the list open
+   * with focus on that place's link.
+   */
+  const [placesOpen, setPlacesOpen] = useState(false)
+  /** The last search count announced for `query`; kept here so returning home does not repeat it. */
   const lastSearchSentence = useRef<string | null>(null)
   const lastSearchAnnouncement = useMemo<SearchMemory>(
     () => ({
@@ -37,8 +44,16 @@ export default function App() {
     [],
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
-  /** The stop link that opened the stop page, and which list it was in, for focus on return. */
-  const lastActivatedStop = useRef<{ id: string; list: StopListName } | null>(null)
+  /**
+   * The link on the first screen that was activated last, a stop in the
+   * nearby list or the search results, or a place in the places
+   * disclosure; focus returns to it when Back comes home.
+   */
+  const lastActivatedHome = useRef<{ kind: 'stop'; id: string; list: StopListName } | { kind: 'place'; slug: string } | null>(
+    null,
+  )
+  /** The stop heading link on a place page that opened a stop page, for focus on return to the place page. */
+  const lastActivatedPlaceStop = useRef<string | null>(null)
   /**
    * Whether focus was inside main. Removing a focused element fires no blur,
    * so after the loading placeholder is replaced this still says where focus
@@ -60,17 +75,28 @@ export default function App() {
   const returnToManualLink = useRef(false)
   /** The navigation whose focus move has been made; focus moves once per navigation. */
   const focusedNavigation = useRef(0)
+  /**
+   * The route of the page that was shown before the current navigation.
+   * A remembered link gets focus only when the person comes back from the
+   * page that link opened: Back from a stop opened on a place page focuses
+   * that stop's heading link, but Forward from the first screen to the same
+   * place page lands on its h1, because the first screen is not the page
+   * that link opened.
+   */
+  const shownRoute = useRef(route)
 
   const stopById = useMemo(() => new Map((stops ?? []).map((s) => [s.id, s])), [stops])
 
   // Focus management for client-side navigation: new h1; on returning from
   // the manual, the footer link that opened it; on returning home from a
   // stop, the stop link that was activated. Once per navigation: the stop
-  // list arriving later must not pull focus back to the heading (plan item
-  // 2.9); the placeholder case is handled by the effect below.
+  // list arriving later must not pull focus back to the heading; the
+  // placeholder case is handled by the effect below.
   useEffect(() => {
     if (!navigated || focusedNavigation.current === navigationSeq) return
     focusedNavigation.current = navigationSeq
+    const left = shownRoute.current
+    shownRoute.current = route
     // Arriving at the manual by the footer link, or by Forward after coming back from it:
     // leaving it again returns focus to the footer link.
     if (route.view === 'manual') returnToManualLink.current = true
@@ -84,13 +110,34 @@ export default function App() {
         return
       }
     }
-    if (route.view === 'home' && lastActivatedStop.current) {
+    // Back from a stop opened on a place page: focus on that stop's heading
+    // link, or on the place's heading when the stop is no longer there.
+    const placeStop = lastActivatedPlaceStop.current
+    if (route.view === 'place' && placeStop && left.view === 'stop' && left.stopId === placeStop) {
+      const link = document.querySelector<HTMLAnchorElement>(
+        `a[data-stop-id="${CSS.escape(placeStop)}"][data-list="place"]`,
+      )
+      if (link) {
+        link.focus()
+        return
+      }
+    }
+    // Back to the first screen from the stop or place a link there opened.
+    const home = lastActivatedHome.current
+    if (route.view === 'home' && home?.kind === 'place' && left.view === 'place' && left.slug === home.slug) {
+      // The places disclosure is still open (its state lives here), so the link is there.
+      const link = document.querySelector<HTMLAnchorElement>(`a[data-place="${CSS.escape(home.slug)}"]`)
+      if (link) {
+        link.focus()
+        return
+      }
+    }
+    if (route.view === 'home' && home?.kind === 'stop' && left.view === 'stop' && left.stopId === home.id) {
       // The same stop can be in both the nearby list and the search results;
       // prefer the copy that was activated, then any copy.
-      const { id, list } = lastActivatedStop.current
-      const selector = `a[data-stop-id="${CSS.escape(id)}"]`
+      const selector = `a[data-stop-id="${CSS.escape(home.id)}"]`
       const link =
-        document.querySelector<HTMLAnchorElement>(`${selector}[data-list="${list}"]`) ??
+        document.querySelector<HTMLAnchorElement>(`${selector}[data-list="${home.list}"]`) ??
         document.querySelector<HTMLAnchorElement>(selector)
       if (link) {
         link.focus()
@@ -98,7 +145,7 @@ export default function App() {
       }
     }
     headingRef.current?.focus()
-  }, [navigationSeq, navigated, route.view])
+  }, [navigationSeq, navigated, route])
 
   // A cold deep link shows a placeholder until the stop list arrives, then
   // the real page replaces it. If focus was on the placeholder's Back link
@@ -106,15 +153,34 @@ export default function App() {
   // The same after "Proovi uuesti" succeeds, when the person has not moved
   // on since pressing it (focus on the body, and no focus event elsewhere).
   useEffect(() => {
-    if (!stops || route.view !== 'stop') return
+    if (!stops || (route.view !== 'stop' && route.view !== 'place')) return
     const pressedRetry = retryPress.stillHere()
     retryPress.clear()
     if (pressedRetry || (focusInMain.current && document.activeElement === document.body)) headingRef.current?.focus()
   }, [stops, route.view, retryPress])
 
   const onSelect = (stop: Stop, list: StopListName) => {
-    lastActivatedStop.current = { id: stop.id, list }
+    lastActivatedHome.current = { kind: 'stop', id: stop.id, list }
     navigate(stopPath(stop.id), { state: { fromHome: true } })
+  }
+  // A place link in the first screen's places disclosure: marked like a stop
+  // opened from home, so the place page's Back goes back to the first screen.
+  const onSelectPlaceFromHome = (place: Place) => {
+    lastActivatedHome.current = { kind: 'place', slug: place.slug }
+    lastActivatedPlaceStop.current = null
+    navigate(placePath(place.slug), { state: { fromHome: true } })
+  }
+
+  // A stop heading on a place page: the stop entry remembers the place, so
+  // its Back returns to the place page instead of replacing it with home.
+  const onSelectFromPlace = (stop: Stop, place: Place) => {
+    lastActivatedPlaceStop.current = stop.id
+    navigate(stopPath(stop.id), { state: { fromPlace: place.slug } })
+  }
+  // A place link on the unknown-place page: an ordinary new entry.
+  const onSelectPlace = (place: Place) => {
+    lastActivatedPlaceStop.current = null
+    navigate(placePath(place.slug))
   }
 
   // The footer link: the manual entry is marked as pushed from inside the
@@ -131,12 +197,13 @@ export default function App() {
     }
   }
 
-  // The history entry itself says whether it was pushed from home, so after
-  // a reload, or Back then Forward, Back still goes back to that home entry
-  // instead of adding a second one (plan item 2.7). A cold deep link has no
-  // mark: the home page replaces it.
+  // The history entry itself says whether it was pushed from home or from a
+  // place page, so after a reload, or Back then Forward, Back still goes
+  // back to that entry instead of adding a second one. A cold deep link has
+  // no mark: the home page replaces it.
   const onBack = () => {
-    if (currentHistoryState().fromHome) window.history.back()
+    const state = currentHistoryState()
+    if (state.fromHome || state.fromPlace) window.history.back()
     else navigate(homePath(), { replace: true })
   }
 
@@ -166,6 +233,23 @@ export default function App() {
     } else {
       content = <StopPlaceholder title={t.appName} heading={t.loading} headingRef={headingRef} onBack={onBack} />
     }
+  } else if (route.view === 'place') {
+    const place = placeBySlug(route.slug)
+    content = place ? (
+      <PlaceView
+        key={place.slug}
+        place={place}
+        stops={stops}
+        stopsError={stopsError}
+        onRetryStops={retryStops}
+        retryPress={retryPress}
+        onBack={onBack}
+        onSelectStop={(stop) => onSelectFromPlace(stop, place)}
+        headingRef={headingRef}
+      />
+    ) : (
+      <UnknownPlaceView onBack={onBack} onSelectPlace={onSelectPlace} headingRef={headingRef} />
+    )
   } else {
     content = (
       <NearbyStopsView
@@ -177,7 +261,10 @@ export default function App() {
         onQueryChange={setQuery}
         searchOpen={searchOpen}
         onSearchOpenChange={setSearchOpen}
+        placesOpen={placesOpen}
+        onPlacesOpenChange={setPlacesOpen}
         onSelect={onSelect}
+        onSelectPlace={onSelectPlaceFromHome}
         headingRef={headingRef}
         lastSearchAnnouncement={lastSearchAnnouncement}
       />
@@ -186,7 +273,7 @@ export default function App() {
 
   return (
     <>
-      {/* No skip link and no banner before main (Jakob, 12 December 2026): the level-one heading, or the Back link and then the heading, comes first. */}
+      {/* No skip link and no banner before main: the level-one heading, or the Back link and then the heading, comes first, so a screen reader starts on the page's subject. */}
       <main
         className="main"
         onFocus={() => {
@@ -238,9 +325,9 @@ function StopPlaceholder({
 
 /**
  * The stop route when the stop list failed to load: the failure as the
- * heading and a real "Proovi uuesti" button (decision D6), because the
- * Home Screen app has no reload. A failed retry is announced through this
- * placeholder's own status region. A successful one replaces the
+ * heading and a real "Proovi uuesti" button, because the
+ * Home Screen app has no reload. A failed retry is announced through the
+ * button's own status region. A successful one replaces the
  * placeholder with the stop page (or the unknown-stop placeholder); the
  * button that had focus is gone, so App moves focus to the new heading.
  */
@@ -255,27 +342,9 @@ function StopsFailedPlaceholder({
   onRetry: () => Promise<boolean>
   retryPress: PressRecord
 }) {
-  const [message, announce] = useAnnouncer()
-  const pending = useRef(false)
-  const retry = async (button: HTMLButtonElement) => {
-    if (pending.current) return
-    pending.current = true
-    retryPress.record(button)
-    try {
-      if (!(await onRetry())) {
-        retryPress.clear()
-        announce(t.nearby.stopsLoadFailed)
-      }
-    } finally {
-      pending.current = false
-    }
-  }
   return (
     <StopPlaceholder title={t.stop.stopsFailedTitle} heading={t.nearby.stopsLoadFailed} headingRef={headingRef} onBack={onBack}>
-      <button type="button" className="button-secondary" onClick={(e) => void retry(e.currentTarget)}>
-        {t.nearby.retryStops}
-      </button>
-      <StatusMessage message={message} />
+      <RetryStopsButton onRetry={onRetry} retryPress={retryPress} />
     </StopPlaceholder>
   )
 }

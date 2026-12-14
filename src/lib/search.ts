@@ -30,15 +30,15 @@ function baseLetters(s: string): string[] {
 export const SEARCH_LIMIT = 20
 
 /**
- * How long typing must pause before the result count is announced. Jakob
- * agreed to about 800 ms on 29 October 2026; to be tuned after the device
- * session.
+ * How long typing must pause before the result count is announced: about
+ * 800 ms, long enough not to talk over the letter echo while typing. To be
+ * tuned on a real device.
  */
 export const SEARCH_ANNOUNCE_DELAY_MS = 800
 
 /**
  * The count is announced automatically only from this many characters of
- * trimmed query (decision D5, 12 December 2026): one or two letters always
+ * trimmed query: one or two letters always
  * match more than twenty stops and the count would talk over the letter
  * echo. Enter or the Search key announces it at any length.
  */
@@ -97,7 +97,7 @@ function rankOf(name: Prepared, query: Prepared): number | null {
 }
 
 /**
- * Order of stops with the very same name (decision D8): nearest first when a
+ * Order of stops with the very same name: nearest first when a
  * position is known, otherwise by their directions in Estonian alphabetical
  * order, so twelve "Vabaduse väljak" platforms come in a predictable order.
  */

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { announcements, expectNoSeriousA11yViolations, mockSiri, recordAnnouncements } from './helpers.ts'
 
 /**
- * The stop page's status message (12 December 2026): the one spoken status
+ * The stop page's status message: the one spoken status
  * region is the last element of main and visually hidden; a visible copy
  * hidden from assistive technology sits after "Uuenda", reserves two lines
  * and never shrinks, so the list does not jump down and back up.

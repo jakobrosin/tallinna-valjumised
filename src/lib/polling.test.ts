@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSiriResponse } from '../adapters/siri'
+import { parseSiriResponse, parseSiriSections } from '../adapters/siri'
 import {
   afterOutcome,
   backoffMs,
@@ -7,10 +7,15 @@ import {
   IDLE_PAUSE_FINE_POINTER_MS,
   idlePauseMs,
   INITIAL_POLL_STATE,
+  initialPollState,
+  intervalForPlaceResponse,
   intervalForResponse,
   isHeld,
   nextDelayMs,
   nextDepartureMs,
+  nextDepartureMsAcross,
+  PLACE_MIN_INTERVAL_MS,
+  placePollIntervalMs,
   parseRetryAfter,
   pollIntervalMs,
   resumeRetryAllowed,
@@ -159,13 +164,13 @@ describe('afterOutcome and nextDelayMs', () => {
     let s = afterOutcome(INITIAL_POLL_STATE, { kind: 'failed' }, now)
     s = afterOutcome(s, { kind: 'failed' }, now)
     expect(nextDelayMs(s, now)).toBe(30_000)
-    s = afterOutcome(s, { kind: 'ok', response: response(2400) }, now)
+    s = afterOutcome(s, { kind: 'ok', intervalMs: intervalForResponse(response(2400)) }, now)
     expect(s.failures).toBe(0)
     expect(nextDelayMs(s, now)).toBe(60_000)
   })
 
   it('backs off 15, 30, 60, 120 seconds whatever the rate was', () => {
-    let s = afterOutcome(INITIAL_POLL_STATE, { kind: 'ok', response: response(2400) }, now)
+    let s = afterOutcome(INITIAL_POLL_STATE, { kind: 'ok', intervalMs: intervalForResponse(response(2400)) }, now)
     const waits: number[] = []
     for (let i = 0; i < 5; i++) {
       s = afterOutcome(s, { kind: 'failed' }, now)
@@ -209,7 +214,7 @@ describe('afterOutcome and nextDelayMs', () => {
     s = afterOutcome(s, { kind: 'failed' }, now + 120_000)
     expect(isHeld(s, now + 120_000)).toBe(false)
     expect(nextDelayMs(s, now + 120_000)).toBe(30_000)
-    s = afterOutcome(s, { kind: 'ok', response: response(60) }, now + 150_000)
+    s = afterOutcome(s, { kind: 'ok', intervalMs: intervalForResponse(response(60)) }, now + 150_000)
     expect(s).toEqual({ intervalMs: 15_000, failures: 0, holdUntilMs: null })
   })
 })
@@ -292,5 +297,55 @@ describe('idle pause', () => {
 
   it('waits on when woken early by an interaction that moved the deadline', () => {
     expect(wakeAction(t0 + IDLE_PAUSE_MS, t0 + IDLE_PAUSE_MS + 30_000, t0 + 60_000, IDLE_PAUSE_MS)).toBe('wait')
+  })
+})
+
+/** A place answer: one section per array, each departure `secondsUntil` away at receipt. */
+function placeAnswer(...stops: number[][]) {
+  const feed = 50_000
+  const lines = [`Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,${feed},version20201024`]
+  stops.forEach((secondsUntil, i) => {
+    lines.push(`stop,${i + 1}`)
+    for (const s of secondsUntil) lines.push(`bus,21,${feed + s},${feed + s},Landi,${s},Z`)
+  })
+  return parseSiriSections(lines.join('\n'), stops.map((_, i) => String(i + 1)))
+}
+
+describe('the place page interval', () => {
+  it('is never under 30 seconds and otherwise follows the stop page rule', () => {
+    expect(PLACE_MIN_INTERVAL_MS).toBe(30_000)
+    expect(placePollIntervalMs(undefined)).toBe(30_000)
+    expect(placePollIntervalMs(60_000)).toBe(30_000)
+    expect(placePollIntervalMs(30 * MIN)).toBe(30_000)
+    expect(placePollIntervalMs(30 * MIN + 1)).toBe(60_000)
+    expect(placePollIntervalMs(null)).toBe(60_000)
+  })
+
+  it('takes the soonest departure across all stops of the answer', () => {
+    expect(nextDepartureMsAcross(placeAnswer([2400], [], [700, 1500]).stops.values())).toBe(700_000)
+    expect(nextDepartureMsAcross(placeAnswer([], []).stops.values())).toBeNull()
+    expect(nextDepartureMsAcross([])).toBeNull()
+  })
+
+  it('is 30 seconds before the first answer and while any departure is within 30 minutes, 60 beyond or with none', () => {
+    expect(intervalForPlaceResponse(undefined)).toBe(30_000)
+    expect(intervalForPlaceResponse(placeAnswer([3000], [120]))).toBe(30_000)
+    expect(intervalForPlaceResponse(placeAnswer([3000], [1801]))).toBe(60_000)
+    expect(intervalForPlaceResponse(placeAnswer([], []))).toBe(60_000)
+  })
+
+  it('makes the data stale after 90 or 180 seconds', () => {
+    expect(staleAfterMs(intervalForPlaceResponse(placeAnswer([120])))).toBe(90_000)
+    expect(staleAfterMs(intervalForPlaceResponse(placeAnswer([])))).toBe(180_000)
+  })
+
+  it('starts the place state at 30 seconds and keeps the stop page back-off after failures', () => {
+    const now = 1_000_000
+    let s = initialPollState(PLACE_MIN_INTERVAL_MS)
+    expect(nextDelayMs(s, now)).toBe(30_000)
+    s = afterOutcome(s, { kind: 'failed' }, now)
+    expect(nextDelayMs(s, now)).toBe(15_000)
+    s = afterOutcome(s, { kind: 'ok', intervalMs: intervalForPlaceResponse(placeAnswer([60])) }, now)
+    expect(nextDelayMs(s, now)).toBe(30_000)
   })
 })

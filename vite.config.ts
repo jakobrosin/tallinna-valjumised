@@ -144,8 +144,9 @@ function changelogPlugin(): Plugin {
 
 /**
  * The build date in Europe/Tallinn, shown as "Versioon 12. detsember 2026"
- * at the end of every screen (decision D10). Written into the bundle as a
- * constant, so no inline script is needed and the CSP stays as it is.
+ * at the end of every screen, so a tester can tell which version is
+ * running. Written into the bundle as a constant, so no inline script is
+ * needed and the CSP stays as it is.
  */
 const BUILD_DATE = tallinnIsoDate(new Date())
 
@@ -170,7 +171,7 @@ export default defineConfig({
       // already; listing files in includeAssets as well put them in twice.
       manifest: {
         name: 'Tallinna väljumised',
-        // iOS may truncate this under the icon; Jakob chose the full name (DESIGN.md section 15).
+        // iOS may truncate this under the icon; the full name is kept so it says what the app is.
         short_name: 'Tallinna väljumised',
         description: 'Lähedal asuvad peatused ja järgmised väljumised reaalajas.',
         lang: 'et',
@@ -178,17 +179,17 @@ export default defineConfig({
         scope: BASE,
         display: 'standalone',
         // The light page background (--bg in src/index.css), so the Home Screen launch screen
-        // matches the page (DESIGN.md 17.3); src/theme.test.ts checks both.
+        // matches the page; src/theme.test.ts checks both.
         background_color: '#f4f6fa',
-        // The light page background, the top surface of every screen since the header went
-        // (12 December 2026); index.html sets per-scheme theme colours.
+        // The light page background, the top surface of every screen, as there is no
+        // header; index.html sets per-scheme theme colours.
         theme_color: '#f4f6fa',
         // Relative to the manifest, which sits at the base path, so they work under any prefix.
         // They must be relative: the plugin finds them in public/ by these paths to precache
         // them, and an absolute "/repo/icons/…" matched nothing, so a sub-path build left
         // both icons out of the precache.
         icons: [
-          // Drawn by scripts/make-icons.ts (DESIGN.md 17.11). The maskable icon is a file of its
+          // Drawn by scripts/make-icons.ts. The maskable icon is a file of its
           // own with the art inside the safe zone; one file for both purposes is advised against.
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -227,7 +228,7 @@ export default defineConfig({
   ],
   build: {
     // Vite's "baseline-widely-available" set, written out so the supported
-    // browsers are a decision in this file: iOS and Safari 16.4, Chrome and
+    // browsers are set in this file: iOS and Safari 16.4, Chrome and
     // Edge 111, Firefox 114. The README states the same minimum.
     target: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
   },

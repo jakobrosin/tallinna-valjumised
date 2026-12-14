@@ -1,0 +1,53 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,26624,version20201024
+stop,1983
+bus,8,26764,26754,Äigrumäe,140,Z
+bus,59,26824,26748,Balti jaam,200,Z
+bus,41,26958,26972,Balti jaam,334,Z
+bus,3,26980,26970,Pelguranna,356,Z
+trol,85,27056,27036,Balti jaam,432,
+trol,84,27166,27018,Balti jaam,542,Z
+bus,66,27220,27210,Priisle,596,Z
+bus,8,27304,27294,Äigrumäe,680,Z
+bus,3,27580,27570,Pelguranna,956,Z
+bus,2,27602,27612,Balti jaam,978,Z
+trol,85,27676,27636,Balti jaam,1052,
+trol,84,27796,27786,Balti jaam,1172,
+bus,8,27898,27888,Äigrumäe,1274,Z
+bus,41,28050,28040,Balti jaam,1426,
+bus,59,28068,28068,Balti jaam,1444,Z
+bus,3,28170,28170,Pelguranna,1546,Z
+trol,85,28236,28236,Balti jaam,1612,
+bus,66,28350,28350,Priisle,1726,Z
+trol,84,28578,28578,Balti jaam,1954,
+trol,85,28836,28836,Balti jaam,2212,
+bus,3,28860,28860,Pelguranna,2236,Z
+bus,2,29004,29004,Balti jaam,2380,Z
+bus,8,29064,29064,Äigrumäe,2440,
+bus,41,29130,29130,Balti jaam,2506,Z
+bus,59,29274,29274,Balti jaam,2650,Z
+bus,66,29370,29370,Priisle,2746,Z
+trol,84,29424,29424,Balti jaam,2800,
+bus,3,29562,29562,Pelguranna,2938,Z
+bus,8,30204,30204,Äigrumäe,3580,Z
+bus,3,30222,30222,Pelguranna,3598,Z
+stop,1234
+tram,T2,26656,26646,Kopli,32,
+tram,T6,26876,26886,Kopli,252,Z
+tram,T2,27348,27372,Kopli,724,Z
+tram,T5,27404,27120,Kopli,780,
+tram,T1,27618,27618,Kopli,994,
+tram,T6,27856,27846,Kopli,1232,Z
+tram,T2,28282,28272,Kopli,1658,
+tram,T5,28380,28380,Kopli,1756,Z
+tram,T6,28566,28566,Kopli,1942,Z
+tram,T1,28920,28920,Kopli,2296,
+tram,T2,29040,29040,Kopli,2416,
+tram,T6,29286,29286,Kopli,2662,Z
+tram,T5,29460,29460,Kopli,2836,Z
+tram,T1,29640,29640,Kopli,3016,Z
+tram,T2,29760,29760,Kopli,3136,
+tram,T6,29946,29946,Kopli,3322,Z
+stop,1625
+bus,41,27298,27298,Kakumäe,674,Z
+bus,41,28198,28198,Kakumäe,1574,Z
+bus,41,29278,29278,Kakumäe,2654,

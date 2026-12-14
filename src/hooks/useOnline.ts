@@ -31,7 +31,7 @@ function initialState(): OnlineState {
 
 /**
  * The connection as the app should judge it. The browser's online and
- * offline events alone are not trusted (plan item 2.1): iOS can report
+ * offline events alone are not trusted: iOS can report
  * offline late, or not report coming back. So the flag is read again each
  * time the page becomes visible, and `confirmOnline` lets a successful
  * request prove the device is online whatever the flag says.

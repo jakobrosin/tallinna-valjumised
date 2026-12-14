@@ -11,7 +11,7 @@ import {
 } from './helpers.ts'
 
 const HINT = 'Sisesta osa peatuse nimest, näiteks „Vabaduse“ või „tee“.'
-/** The announced count for a number of results that was not cut (decision D5). */
+/** The announced count for a number of results that was not cut. */
 const countSentence = (n: number) => (n === 1 ? '1 peatus leitud.' : `${n} peatust leitud.`)
 
 test('location denied: error is announced, focus stays on the button, search works', async ({ page, context }) => {
@@ -24,9 +24,9 @@ test('location denied: error is announced, focus stays on the button, search wor
   const locate = page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })
   await locate.click()
   // The test profile is an Android phone, so the neutral wording applies; the iPhone texts are in location.spec.ts.
-  const denied = 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.'
+  const denied = 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht brauseri seadetes.'
   await expect(page.getByRole('status')).toHaveText(denied)
-  // Shown after the button as its description, and focus does not move (DESIGN.md section 15).
+  // Shown after the button as its description, and focus does not move.
   await expect(page.locator('.inline-error')).toHaveText(denied)
   await expect(locate).toHaveAccessibleDescription(denied)
   await expect(locate).toBeFocused()
@@ -48,7 +48,7 @@ test('location denied: error is announced, focus stays on the button, search wor
 test('the search field sits in a search landmark with the attributes a phone keyboard needs', async ({ page }) => {
   await page.goto('/')
   await openSearch(page)
-  // The field's label says what to type; the disclosure button carries "Otsi peatust" (12 December 2026).
+  // The field's label says what to type; the disclosure button carries "Otsi peatust".
   const search = page.getByRole('search').getByRole('searchbox', SEARCH_FIELD)
   await expect(page.getByRole('searchbox', { name: 'Otsi peatust' })).toHaveCount(0)
   await expect(search).toHaveAttribute('enterkeyhint', 'search')
@@ -56,10 +56,10 @@ test('the search field sits in a search landmark with the attributes a phone key
   await expect(search).toHaveAttribute('autocapitalize', 'none')
   await expect(search).toHaveAttribute('autocomplete', 'off')
   await expect(search).toHaveAttribute('spellcheck', 'false')
-  // No heading over the search (DESIGN.md section 15); the results heading is level two.
+  // No heading over the search; the results heading is level two.
   await expect(page.getByRole('heading', { name: 'Otsi peatust' })).toHaveCount(0)
   await search.fill('Kalev')
-  // The results heading is the count and names the list; "Otsingutulemused" is gone (decision D5).
+  // The results heading is the count and names the list; "Otsingutulemused" is gone.
   const heading = page.getByRole('heading', { level: 2, name: / leitud$/ })
   await expect(heading).toHaveText(/^\d+ peatust? leitud$/)
   const list = page.getByRole('list', { name: (await heading.textContent()) ?? '' })
@@ -162,7 +162,7 @@ test('with the on-screen keyboard open, the Search key closes it and moves focus
   await search.fill('Kalev')
   await expect(page.getByRole('status')).toHaveText(/^\d+ peatust? leitud\.$/)
   await search.press('Enter')
-  // Focus is on the heading, which is the count (decision D5); the count is not announced again.
+  // Focus is on the heading, which is the count; the count is not announced again.
   const heading = page.getByRole('heading', { level: 2, name: / leitud$/ })
   await expect(heading).toBeFocused()
   await expect(heading).toHaveAttribute('tabindex', '-1')
@@ -200,7 +200,7 @@ test('the Search key with the on-screen keyboard open focuses the heading even b
   expect(await announcements(page)).toEqual([])
 })
 
-test('no automatic count under three characters; Enter announces at any length (decision D5)', async ({ page }) => {
+test('no automatic count under three characters; Enter announces at any length', async ({ page }) => {
   await recordAnnouncements(page)
   await page.goto('/')
   const search = await openSearch(page)
@@ -220,7 +220,7 @@ test('no automatic count under three characters; Enter announces at any length (
   await expect.poll(() => announcements(page)).toEqual(['Üle 20 peatuse leitud, näitan esimesed 20 peatust.', countSentence(count)])
 })
 
-test('the hint is gone while the field has text, and is no longer its description (decision D5)', async ({ page }) => {
+test('the hint is gone while the field has text, and is no longer its description', async ({ page }) => {
   await page.goto('/')
   const search = await openSearch(page)
   await expect(page.getByText(HINT)).toBeVisible()

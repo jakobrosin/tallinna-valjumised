@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, type FormEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { PlaceLinks } from '../components/PlaceLinks'
 import { StatusMessage } from '../components/StatusMessage'
 import { StopList, type StopListItem, type StopListName } from '../components/StopList'
 import { useAnnouncer } from '../hooks/useAnnouncer'
@@ -7,8 +8,9 @@ import { usePressRecord } from '../hooks/usePressRecord'
 import type { GeoFailure, GeoResult, GeoState } from '../hooks/useGeolocation'
 import { t } from '../i18n'
 import { isApproximate } from '../lib/distance'
-import { nearest } from '../lib/geo'
+import { nearbyStops } from '../lib/geo'
 import { nearestLandmark } from '../lib/landmark'
+import type { Place } from '../lib/places'
 import { isOnScreenKeyboardOpen, locationSettingsPlace, whenLocationPromptAnswered } from '../lib/platform'
 import { SEARCH_ANNOUNCE_DELAY_MS, SEARCH_LIMIT, announcesCountWhileTyping, searchStops } from '../lib/search'
 import type { Stop } from '../lib/stops'
@@ -27,7 +29,12 @@ interface Props {
   /** Whether the search disclosure is open; owned by App.tsx beside the query. */
   searchOpen: boolean
   onSearchOpenChange: (open: boolean) => void
+  /** Whether the places disclosure ("Olulised kohad") is open; owned by App.tsx beside the search state. */
+  placesOpen: boolean
+  onPlacesOpenChange: (open: boolean) => void
   onSelect: (stop: Stop, list: StopListName) => void
+  /** A place link in the places disclosure was activated. */
+  onSelectPlace: (place: Place) => void
   headingRef: RefObject<HTMLHeadingElement | null>
   /**
    * The last search sentence announced for the current query, owned by
@@ -63,12 +70,17 @@ export function NearbyStopsView({
   onQueryChange,
   searchOpen,
   onSearchOpenChange,
+  placesOpen,
+  onPlacesOpenChange,
   onSelect,
+  onSelectPlace,
   headingRef,
   lastSearchAnnouncement,
 }: Props) {
   const searchId = useId()
   const searchRegionId = useId()
+  const placesButtonId = useId()
+  const placesRegionId = useId()
   const hintId = useId()
   const headingId = useId()
   const resultsHeadingId = useId()
@@ -80,7 +92,7 @@ export function NearbyStopsView({
   const [message, announce] = useAnnouncer()
   const locating = useRef(false)
   /**
-   * Set when the first successful location is under way (decision D1): once
+   * Set when the first successful location is under way: once
    * both the position and the stop list are here, focus moves to the
    * nearest stop link, but only if the person has not moved on since
    * pressing the button (`locatePress`).
@@ -97,7 +109,7 @@ export function NearbyStopsView({
   /** Set when the location arrived before the stop list did; announced once the list is here. */
   const announceWhenStopsArrive = useRef(false)
   /**
-   * A location outcome has priority over a search count (DESIGN.md 3.3):
+   * A location outcome has priority over a search count:
    * the count waits while a location request is running and for a few
    * seconds after the outcome was announced, so neither cuts the other off.
    */
@@ -115,10 +127,10 @@ export function NearbyStopsView({
 
   const nearby: StopListItem[] = useMemo(() => {
     if (!stops || !geo.position) return []
-    return nearest(geo.position, stops).map((r) => ({ stop: r.item, distanceMetres: r.distanceMetres }))
+    return nearbyStops(geo.position, stops).map((r) => ({ stop: r.item, distanceMetres: r.distanceMetres }))
   }, [stops, geo.position])
 
-  // Same-named results are ordered by distance when a position is known (decision D8).
+  // Same-named results are ordered by distance when a position is known.
   // Not worked out while the search is closed: nothing of it is shown or announced then.
   const search = useMemo(
     () =>
@@ -126,7 +138,7 @@ export function NearbyStopsView({
     [stops, searchOpen, query, geo.position],
   )
   // Where the app thinks the person is, with the nearest stop as the landmark
-  // (Jakob, 12 December 2026). The same stop as the first nearby link; absent
+  // The same stop as the first nearby link; absent
   // before a position, while the stop list loads, and when nothing is near.
   // After a failed update it keeps describing the earlier position, like the list.
   const landmark = stopsError ? null : nearestLandmark(nearby, approximate)
@@ -136,13 +148,12 @@ export function NearbyStopsView({
 
   // Location outcomes are announced through the status region. After the
   // first successful location focus moves to the nearest stop link if it is
-  // still on the button (decision D1, 12 December 2026); the count is still
-  // announced. "Uuenda asukohta" and every failure keep focus on the button
-  // (DESIGN.md section 15, answer to question 2). The error is also shown
+  // still on the button; the count is still announced. "Uuenda asukohta"
+  // and every failure keep focus on the button. The error is also shown
   // after the button as its description. Moving focus to the search field
   // and making the error the field's description was rejected: VoiceOver
   // speaks a description only as a hint, which many expert users switch
-  // off. This deviates from PRD 4.3's focus move on purpose.
+  // off.
   //
   // The button is never disabled: a repeat press while a request is running
   // is ignored, and a position that arrives before the stop list is
@@ -160,7 +171,7 @@ export function NearbyStopsView({
       whenLocationPromptAnswered(locatePress.extend)
     }
     try {
-      // An update asks for a fresh position; the first press accepts one up to a minute old (decision D9).
+      // An update asks for a fresh position; the first press accepts one up to a minute old.
       const result = await geo.request(hadPosition)
       if (result.status !== 'ready') {
         focusNearestPending.current = false
@@ -168,7 +179,7 @@ export function NearbyStopsView({
       }
       if (result.status === 'ready') {
         const approx = isApproximate(result.position.accuracyMetres)
-        if (stops) announceLocation(t.nearby.locationReady(nearest(result.position, stops).length, approx))
+        if (stops) announceLocation(t.nearby.locationReady(nearbyStops(result.position, stops).length, approx))
         else if (stopsError) announceLocation(t.nearby.stopsLoadFailed)
         else announceWhenStopsArrive.current = true
       } else {
@@ -184,7 +195,7 @@ export function NearbyStopsView({
     if (stops && geo.position) {
       announceWhenStopsArrive.current = false
       announceLocation(
-        t.nearby.locationReady(nearest(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
+        t.nearby.locationReady(nearbyStops(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
       )
     } else if (stopsError) {
       announceWhenStopsArrive.current = false
@@ -192,7 +203,7 @@ export function NearbyStopsView({
     }
   })
 
-  // Decision D1: the first successful location moves focus to the nearest
+  // The first successful location moves focus to the nearest
   // stop link once the position and the stop list are both here, whichever
   // came last, but only when the person has not moved on (focus is on the
   // location button or on the body, and has landed nowhere else since the
@@ -238,7 +249,7 @@ export function NearbyStopsView({
     retryPress.clear()
     if (geo.position) {
       announceLocation(
-        t.nearby.locationReady(nearest(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
+        t.nearby.locationReady(nearbyStops(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
       )
     } else if (!(searchOpen && searching && announcesCountWhileTyping(query))) {
       // With the search open and a query in the field the search count, which follows by itself, is the outcome.
@@ -258,7 +269,7 @@ export function NearbyStopsView({
   // the wait (query is a dependency for that reason). Focus never moves.
   // When the stop list is still loading, this runs again once it arrives.
   // Nothing is announced automatically while the trimmed query is shorter
-  // than three characters (decision D5), and nothing at all, with no timer
+  // than three characters, and nothing at all, with no timer
   // running, while the search is closed. Closing keeps the memory of the
   // last count, so reopening the same search does not repeat it.
   const typedEnough = announcesCountWhileTyping(query)
@@ -285,7 +296,7 @@ export function NearbyStopsView({
     return () => window.clearTimeout(timer)
   }, [searchOpen, searching, typedEnough, query, searchSentence, announce, lastSearchAnnouncement])
 
-  // The search disclosure (Jakob, 12 December 2026). Opening is the
+  // The search disclosure. Opening is the
   // person's own action, so focus moves into the field, synchronously inside
   // the click: the region is rendered first with flushSync, so on an iPhone
   // the keyboard can open from the same gesture. Closing keeps focus on the
@@ -307,7 +318,7 @@ export function NearbyStopsView({
   }
 
   // Escape closes the open disclosure from anywhere inside it, the field, a
-  // result link or the expanded button itself (Jakob, 12 December 2026),
+  // result link or the expanded button itself,
   // exactly as pressing the button does: focus on the button, the text kept,
   // nothing announced. preventDefault keeps the browser from clearing the
   // search field, which Chromium does on Escape. While it is closed, during
@@ -321,10 +332,33 @@ export function NearbyStopsView({
     closeSearch(searchToggleRef.current)
   }
 
+  // The places disclosure. Unlike the search, opening it leaves focus on the
+  // button: the list follows it in reading order, and its first link is the
+  // next swipe or Tab. Both opening and closing focus the button explicitly,
+  // because WebKit does not focus a button on click or tap. Nothing is
+  // announced: the button's expanded state says it.
+  const placesToggleRef = useRef<HTMLButtonElement>(null)
+  const onPlacesToggle = (e: MouseEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget
+    onPlacesOpenChange(!placesOpen)
+    button.focus()
+  }
+  // Escape inside the open places disclosure (a place link or the expanded
+  // button) closes it with focus on the button, under the same conditions as
+  // the search's Escape.
+  const onPlacesKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Escape' || !placesOpen || e.nativeEvent.isComposing) return
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    e.stopPropagation()
+    onPlacesOpenChange(false)
+    placesToggleRef.current?.focus()
+  }
+
   // Enter or the iPhone Search key: never a page load, at any query length.
   // When an on-screen keyboard is open the field is blurred so it closes,
-  // and focus moves to the results heading, which is the count (decision
-  // D5); the count is then not announced as well, since the heading says
+  // and focus moves to the results heading, which is the count;
+  // the count is then not announced as well, since the heading says
   // it. A hardware keyboard, on a phone or a desktop, keeps focus here and
   // the count is spoken again even if unchanged.
   const onSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -413,7 +447,7 @@ export function NearbyStopsView({
                 onChange={(e) => onQueryChange(e.target.value)}
                 aria-describedby={query === '' ? hintId : undefined}
               />
-              {/* The hint goes while the field has text (decision D5): it is no longer needed and no longer the description. */}
+              {/* The hint goes while the field has text: it is no longer needed and no longer the description. */}
               {query === '' && (
                 <p id={hintId} className="hint">
                   {t.nearby.searchHint}
@@ -421,7 +455,7 @@ export function NearbyStopsView({
               )}
               {searching && stops && (
                 <>
-                  {/* The heading is the count and names the list (decision D5); the Search key with an on-screen keyboard focuses it. */}
+                  {/* The heading is the count and names the list; the Search key with an on-screen keyboard focuses it. */}
                   <h2 id={resultsHeadingId} ref={resultsHeadingRef} tabIndex={-1}>
                     {t.nearby.searchHeading(search.truncated ? SEARCH_LIMIT : results.length, search.truncated)}
                   </h2>
@@ -436,10 +470,28 @@ export function NearbyStopsView({
         </div>
       </div>
 
+      <div className="places-disclosure" onKeyDown={onPlacesKeyDown}>
+        <button
+          ref={placesToggleRef}
+          id={placesButtonId}
+          type="button"
+          className="button-secondary disclosure-button"
+          aria-expanded={placesOpen}
+          aria-controls={placesRegionId}
+          onClick={onPlacesToggle}
+        >
+          {t.nearby.placesToggle}
+        </button>
+        {/* Always in the page, so aria-controls names an element; hidden and empty while closed. The button names the list. */}
+        <div id={placesRegionId} className="places-region" hidden={!placesOpen}>
+          {placesOpen && <PlaceLinks labelledBy={placesButtonId} onSelect={onSelectPlace} />}
+        </div>
+      </div>
+
       {geo.position && !stopsError && (
         <section ref={nearbyRef} className="nearby-section">
           {/*
-            No heading of its own (Jakob, 13 December 2026): the page heading is "Lähimad peatused" and
+            No heading of its own: the page heading is "Lähimad peatused" and
             names the list. An approximate position shows as "umbes" in every link.
           */}
           {!stops ? (

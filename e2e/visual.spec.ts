@@ -14,11 +14,10 @@ import {
 } from './helpers.ts'
 
 /**
- * The measurable rules of the visual design pass (DESIGN.md 17.14, checks 4
- * to 13). They are regression guards for the look, in Chromium only: they
+ * The measurable rules of the visual design. They are regression guards for the look, in Chromium only: they
  * say nothing about how a page sounds (e2e/a11y-tree.spec.ts guards that)
- * and they do not replace the sighted review of 17.15 or the device checks
- * of 17.17. Chromium has no iOS text size, so "200 percent text" is the
+ * and they do not replace a sighted review or the checks on devices.
+ * Chromium has no iOS text size, so "200 percent text" is the
  * root font set to 200 percent in the page, which is what iOS does to rem.
  */
 
@@ -174,7 +173,7 @@ async function installVisibleText(page: Page) {
   })
 }
 
-test.describe('17.14 check 4: four text sizes and two weights', () => {
+test.describe('four text sizes and two weights', () => {
   for (const state of ALL_STATES) {
     test(state, async ({ page }) => {
       if (state === 'stop paused') test.setTimeout(90_000)
@@ -201,7 +200,7 @@ test.describe('17.14 check 4: four text sizes and two weights', () => {
   }
 })
 
-test.describe('17.14 checks 5, 6 and 7: the departure rows at default text', () => {
+test.describe('the departure rows at default text', () => {
   for (const width of [375, 1280]) {
     test(`equal right edges and equal line boxes at ${width} pixels`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -266,7 +265,7 @@ test.describe('17.14 checks 5, 6 and 7: the departure rows at default text', () 
   })
 })
 
-test.describe('17.14 check 11: stacking, and the spoken sentence still covering the row', () => {
+test.describe('stacking, and the spoken sentence still covering the row', () => {
   test('at 320 pixels with 200 percent text every row stacks; the sentence covers each row', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await open(page, 'stop live')
@@ -323,7 +322,7 @@ async function useFont(page: Page, font: Font, rootPx?: number) {
 }
 
 /**
- * The rule of 17.7 for the destination, measured per word: a word of the
+ * The rule for the destination, measured per word: a word of the
  * destination lies on one line unless the word alone is wider than the line
  * the row gives its text (the row less the box and its gap). Returns the
  * words that break without being that wide, and whether the page scrolls
@@ -505,7 +504,7 @@ test.describe('the wide row: the destination breaks only between words, in any f
   })
 })
 
-test.describe('17.14 check 8: targets of at least 44 by 44 pixels', () => {
+test.describe('targets of at least 44 by 44 pixels', () => {
   for (const state of ['home located', 'home search results', 'home stop list failed', 'stop live', 'manual'] as State[]) {
     test(state, async ({ page }) => {
       await open(page, state)
@@ -529,7 +528,7 @@ test.describe('17.14 check 8: targets of at least 44 by 44 pixels', () => {
   }
 })
 
-test.describe('17.14 checks 9 and 10: no sideways scrolling, nothing truncated', () => {
+test.describe('no sideways scrolling, nothing truncated', () => {
   for (const state of ALL_STATES) {
     test(state, async ({ page }) => {
       if (state === 'stop paused') test.setTimeout(90_000)
@@ -566,7 +565,7 @@ test.describe('17.14 checks 9 and 10: no sideways scrolling, nothing truncated',
   }
 })
 
-test('17.14 check 12: manual paragraphs and lists are at most 34em of their own size wide', async ({ page }) => {
+test('manual paragraphs and lists are at most 34em of their own size wide', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await open(page, 'manual')
   const wide = await page.evaluate(() =>
@@ -581,8 +580,8 @@ test('17.14 check 12: manual paragraphs and lists are at most 34em of their own 
   expect(longest).toBeGreaterThan(400)
 })
 
-test.describe('17.14 check 13: a heading has at least one and a half times as much space above it as below it', () => {
-  // The located first screen has no heading below the h1 since 13 December 2026.
+test.describe('a heading has at least one and a half times as much space above it as below it', () => {
+  // The located first screen has no heading below the h1.
   for (const state of ['home search results', 'manual'] as State[]) {
     test(state, async ({ page }) => {
       await open(page, state)
@@ -608,7 +607,7 @@ test.describe('17.14 check 13: a heading has at least one and a half times as mu
   }
 })
 
-test.describe('the decorative mark (17.4.4 option B)', () => {
+test.describe('the decorative mark', () => {
   test('is drawn above the first screen heading from this site, and not on other screens', async ({ page }) => {
     const responses: { url: string; status: number }[] = []
     page.on('response', (r) => {

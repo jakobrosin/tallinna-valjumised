@@ -1,0 +1,35 @@
+- main:
+  - heading "Lähimad peatused" [level=1]
+  - button "Näita minule lähimaid peatuseid"
+  - button "Otsi peatust"
+  - button "Olulised kohad" [expanded]
+  - list "Olulised kohad":
+    - listitem:
+      - link "Tallinna bussijaam":
+        - /url: /place/bussijaam
+    - listitem:
+      - link "Balti jaam":
+        - /url: /place/balti-jaam
+    - listitem:
+      - link "Ülemiste jaam":
+        - /url: /place/ulemiste-jaam
+    - listitem:
+      - link "Lennujaam":
+        - /url: /place/lennujaam
+    - listitem:
+      - link "Reisisadama A-terminal":
+        - /url: /place/a-terminal
+    - listitem:
+      - link "Reisisadama D-terminal":
+        - /url: /place/d-terminal
+    - listitem:
+      - link "Eesti Pimedate Liit":
+        - /url: /place/pimedate-liit
+    - listitem:
+      - link "Põhja-Eesti Pimedate Ühing":
+        - /url: /place/pimedate-uhing
+  - status
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

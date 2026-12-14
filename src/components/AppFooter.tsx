@@ -5,10 +5,10 @@ import { BUILD_DATE } from '../lib/buildDate'
 
 /**
  * The footer landmark at the end of every screen: first the link
- * "Kasutusjuhend" to the user manual (Jakob, 12 December 2026), then the app
- * name, which has no banner before the heading (Jakob, 12 December 2026: the
- * level-one heading is the first thing on the page), and the build date
- * (decision D10), so a tester can tell which version is running:
+ * "Kasutusjuhend" to the user manual, then the app name, which has no
+ * banner before the heading (the level-one heading is the first thing on
+ * the page), and the build date, so a tester can tell which version is
+ * running:
  * "Tallinna väljumised. Versioon 12. detsember 2026". The date is fixed at
  * build time; nothing reloads.
  *

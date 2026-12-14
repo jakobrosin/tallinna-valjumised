@@ -84,7 +84,7 @@ describe('StopList', () => {
     expect(linkText(screen.getByRole('link'))).toBe('Lennujaam, suunas Kadriorg, umbes 200 meetrit, tramm T4')
   })
 
-  it('ends cut directions with "ja teised" (decision D8)', () => {
+  it('ends cut directions with "ja teised"', () => {
     const cut: Stop = { ...lennujaam, directions: ['Väike-Õismäe', 'Pelguranna', 'Landi'], moreDirections: true }
     render(<StopList items={[{ stop: cut }]} onSelect={vi.fn()} labelledBy="x" list="search" />)
     expect(linkText(screen.getByRole('link'))).toBe('Lennujaam, suunas Väike-Õismäe, Pelguranna, Landi ja teised, tramm T4')

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The app icon files (DESIGN.md 17.11, 17.14 check 15), drawn by
+ * The app icon files, drawn by
  * scripts/make-icons.ts: the manifest names a maskable icon in a file of its
  * own, every icon the manifest and index.html name exists at its stated
  * size, and the Home Screen icon and the maskable icon are fully opaque, so

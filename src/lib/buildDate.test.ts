@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILD_DATE, parseBuildDate } from './buildDate'
 import { tallinnIsoDate } from './tallinnDate'
 
-describe('build date (decision D10)', () => {
+describe('build date', () => {
   it('reads an ISO calendar date and rejects anything else', () => {
     expect(parseBuildDate('2026-12-12')).toEqual({ year: 2026, month: 12, day: 12 })
     expect(parseBuildDate('2027-01-05')).toEqual({ year: 2027, month: 1, day: 5 })

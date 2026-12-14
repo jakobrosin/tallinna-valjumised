@@ -5,6 +5,8 @@ import manualFromPlugin from 'virtual:kasutusjuhend'
 import { describe, expect, it } from 'vitest'
 import { et } from '../i18n/et'
 import type { DepartureRow } from './departures'
+import { DEFAULT_NEARBY_LIMIT, DEFAULT_RADIUS_METRES, NEARBY_ALL_WITHIN_METRES } from './geo'
+import { PLACES } from './places'
 import {
   MANUAL_END,
   MANUAL_START,
@@ -197,6 +199,7 @@ describe('the manual in README.md', () => {
         'Kuidas leida lähimad peatused',
         'Kuidas otsida peatust nime järgi',
         'Kuidas vaadata, millal buss tuleb',
+        'Kuidas vaadata peatusi olulise koha juures',
         'Mida sõnad väljumiste juures tähendavad',
         'Kuidas lisada rakendus iPhone’i avakuvale',
         'Kuidas lisada rakendus Androidi telefoni avakuvale',
@@ -240,6 +243,9 @@ describe('the manual in README.md', () => {
       ['location button once located', et.nearby.updateLocation],
       ['search disclosure button', et.nearby.searchToggle],
       ['search field label', et.nearby.searchLabel],
+      ['places disclosure button', et.nearby.placesToggle],
+      ['place link example', et.places.bussijaam.name],
+      ['place page identity sentence', et.place.identity(7, et.places.bussijaam.elative)],
       ['Refresh button', et.stop.refresh],
       ['Back link', et.back],
       ['stop list retry button', et.nearby.retryStops],
@@ -261,6 +267,46 @@ describe('the manual in README.md', () => {
         expect(manual).toContain(`„${text}“`)
       })
     }
+
+    it('names the places in the order of the places list, each as the app names it', () => {
+      const names = PLACES.map((p) => et.places[p.slug].name)
+      const sentence = `Loendis on ${names.slice(0, -1).join(', ')} ja ${names[names.length - 1]}.`
+      expect(manual).toContain(sentence)
+    })
+
+    it('states the nearby list\'s rule with the numbers the app uses', () => {
+      expect(NEARBY_ALL_WITHIN_METRES).toBe(300)
+      expect(DEFAULT_NEARBY_LIMIT).toBe(8) // „kaheksa“ in the manual
+      expect(manual).toContain(
+        `Rakendus näitab kõiki peatusi, mis on sinust kuni ${NEARBY_ALL_WITHIN_METRES} meetri kaugusel. Kui neid on vähem kui kaheksa, näitab rakendus kaheksat lähimat peatust.`,
+      )
+      expect(manual).toContain(`Rakendus näitab peatusi, mis on sinust kuni ${DEFAULT_RADIUS_METRES} meetri kaugusel.`)
+    })
+
+    it('points to the places section by its real heading', () => {
+      expect(manual).toContain('Vaata „Kuidas vaadata peatusi olulise koha juures“.')
+      expect(manual).toContain('### Kuidas vaadata peatusi olulise koha juures')
+    })
+
+    it('describes the place page announcement the way the app makes it', () => {
+      // „väljumised on laaditud ja mitu peatust lehel on“
+      expect(et.place.opened(7)).toBe('Väljumised laaditud, 7 peatust.')
+      expect(manual).toContain('ütleb ekraanilugeja, et väljumised on laaditud ja mitu peatust lehel on.')
+    })
+
+    it('describes what "Uuenda" announces on each page the way the app says it', () => {
+      // On a stop page: the next departure again, then „Uuendatud.“
+      expect(et.stop.refreshedFirst(row)).toBe(`${et.stop.openedFirst(row)} Uuendatud.`)
+      // On a place page: „väljumised on uuendatud ja mitu peatust lehel on“
+      expect(et.place.refreshed(7)).toBe('Väljumised uuendatud, 7 peatust.')
+      expect(manual).toContain(
+        `- Kui valid nupu „${et.stop.refresh}“, ütleb ekraanilugeja peatuse lehel järgmise väljumise uuesti. Koha lehel ütleb ta, et väljumised on uuendatud ja mitu peatust lehel on.`,
+      )
+    })
+
+    it('says where „Tagasi“ goes', () => {
+      expect(manual).toContain(`Tagasi saad lingiga „${et.back}“. See viib sinna, kust sa peatuse avasid.`)
+    })
 
     it('the stop link example is built the way the app builds a stop link', () => {
       const example = [

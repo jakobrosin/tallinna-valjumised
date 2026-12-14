@@ -16,7 +16,7 @@ test('service error shows a clear unavailable state with Refresh', async ({ page
   await page.route(SIRI_URL, (route) => route.fulfill({ status: 503, body: 'down' }))
   await page.goto('/stop/1013')
   await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty()
-  // Says what happens next (decision D6).
+  // Says what happens next.
   await expect(page.locator('.update-status')).toHaveText(
     /Reaalajas väljumised pole praegu saadaval\. Proovin automaatselt uuesti\.$/,
   )
@@ -40,7 +40,7 @@ test('no upcoming departures (a header-only body, read as zero departures) is st
   await expect(page.locator('.empty-state')).toHaveText('Lähiajal väljumisi ei ole.')
   await expect(page.locator('.update-status')).toHaveText(/Reaalajas\. Uuendatud just praegu\.$/)
   await expect(page.getByRole('button', { name: 'Uuenda' })).toBeVisible()
-  // The open announcement says it too (decision D2).
+  // The open announcement says it too.
   await expect.poll(() => announcements(page)).toEqual(['Lähiajal väljumisi ei ole.'])
   await expectNoSeriousA11yViolations(page)
 })
@@ -69,7 +69,7 @@ test('a failed refresh keeps the data, reports the failure, and is not a state c
   fail = true
   await page.getByRole('button', { name: 'Uuenda' }).click()
   await expect(page.getByRole('status').last()).toHaveText('Uuendamine ebaõnnestus. Näitan viimati saadud andmeid.')
-  // The state word leads; one failed poll is not a state change (decision D6).
+  // The state word leads; one failed poll is not a state change.
   await expect(page.locator('.update-status')).toHaveText(
     /Reaalajas\. Uuendatud just praegu\. Viimane katse ebaõnnestus\.$/,
   )
@@ -92,7 +92,7 @@ test('a first load that fails announces the unavailable state once', async ({ pa
   expect(await announcements(page)).toEqual(['Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.'])
 })
 
-test('after a failed first load, the first departures that arrive get the open sentence (decision D2)', async ({ page }) => {
+test('after a failed first load, the first departures that arrive get the open sentence', async ({ page }) => {
   let fail = true
   await page.route(SIRI_URL, (route) => {
     if (fail) return route.fulfill({ status: 500, body: 'x' })
@@ -137,7 +137,7 @@ test('offline with data: the last update time stays, rows turn stale, Refresh tr
   )
   await expect(list.locator('.row-sentence').first()).toHaveText(/^Aegunud\. Tramm T3 suunas Kadriorg, plaani järgi kell \d{1,2}:\d\d, /)
   await expect(list.locator('.departure-times').first()).toHaveText(/^Aegunud\. Plaani järgi kell \d{1,2}:\d\d,/)
-  // Announced only once it has lasted about 5 seconds (plan item 2.2).
+  // Announced only once it has lasted about 5 seconds.
   await page.waitForTimeout(3500)
   expect(await announcements(page)).toEqual([open])
   await expect(page.getByRole('status')).toHaveText('Reaalajas andmed pole enam saadaval.', { timeout: 5000 })
@@ -148,7 +148,7 @@ test('offline with data: the last update time stays, rows turn stale, Refresh tr
   await expect(refresh).toBeFocused()
 
   // The browser still says offline, but the network works again: Refresh tries anyway, and the
-  // success brings back the live form (plan item 2.1).
+  // success brings back the live form.
   reachable = true
   await refresh.click()
   await expect(page.getByRole('status')).toHaveText('Tramm T3 suunas Kadriorg, väljub kohe. Uuendatud.')
@@ -199,7 +199,7 @@ async function flakyStops(page: import('@playwright/test').Page, failing: () => 
   await page.route('**/stops.json', (route) => (failing() ? route.fulfill({ status: 503, body: 'down' }) : route.continue()))
 }
 
-test('stop list failed on the first screen: the sentence, a real "Proovi uuesti" button, one outcome per press (decision D6)', async ({
+test('stop list failed on the first screen: the sentence, a real "Proovi uuesti" button, one outcome per press', async ({
   page,
 }) => {
   let failing = true
@@ -326,7 +326,7 @@ test.describe('"Proovi uuesti" with focus left on the body (WebKit-like)', () =>
     await retry.dispatchEvent('click')
     // Moving on cancels the press, but Back is replaced with the placeholder, so focus that was inside
     // main goes to the real page's heading rather than falling to the body (nothing outside main is
-    // focusable since the skip link went, 12 December 2026).
+    // focusable).
     await page.getByRole('link', { name: 'Tagasi' }).focus()
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).toHaveText('Astri', { timeout: 5000 })

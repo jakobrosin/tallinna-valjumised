@@ -29,8 +29,8 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const links = nearbyList.getByRole('link')
   await expect(links.first()).toBeVisible()
   const count = await links.count()
-  expect(count).toBeGreaterThan(0)
-  expect(count).toBeLessThanOrEqual(8)
+  // Every stop within 300 metres, and never fewer than eight here; e2e/nearby-count.spec.ts checks the rule exactly.
+  expect(count).toBeGreaterThanOrEqual(8)
 
   // One element per stop: the label is the name, directions, distance in full and lines grouped
   // by mode; the visible parts say the same, line by line, and are hidden from assistive technology.
@@ -46,7 +46,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await expect(first).toHaveAccessibleName(accessibleName)
   expect(accessibleName).not.toMatch(/ ,/)
   expect(accessibleName.startsWith(`${stopName}, `)).toBe(true)
-  // The distance is the number and the unit only (decision D7).
+  // The distance is the number and the unit only.
   expect(accessibleName).toMatch(/, \d+ meetrit|, \d,\d kilomeetrit/)
   expect(accessibleName).not.toContain('kaugusel')
   expect(accessibleName).not.toContain('·')
@@ -57,7 +57,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await expect(first.locator('.visually-hidden, .line-end-comma')).toHaveCount(0)
   await expect(page.getByText('Asukoht on ligikaudne')).toHaveCount(0)
 
-  // Status announced politely, once; focus moved to the nearest stop (decision D1).
+  // Status announced politely, once; focus moved to the nearest stop.
   await expect(page.getByRole('status')).toHaveText(/^(\d+ lähedal asuvat peatust|1 lähedal asuv peatus) leitud\.$/)
   await expect(first).toBeFocused()
   await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
@@ -69,7 +69,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toHaveText(stopName)
   await expect(h1).toBeFocused()
-  // At most two directions in the title (decision D8).
+  // At most two directions in the title.
   await expect(page).toHaveTitle(new RegExp(`^${escape(stopName)}(, suunas [^,–]+(, [^,–]+)?)? – Tallinna väljumised$`))
   // The stop name is the only heading; the list carries its name itself.
   await expect(page.getByRole('heading')).toHaveCount(1)
@@ -81,7 +81,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const list = page.getByRole('list', { name: 'Väljumised' })
   const items = list.getByRole('listitem')
   await expect(items).toHaveCount(3)
-  // The visible block (DESIGN.md 17.7) in source order: line box, mode word, destination, next time, following.
+  // The visible block in source order: line box, mode word, destination, next time, following.
   await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^T3\s*Tramm\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
   await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^21\s*Buss\s*Landi\s*3 min\s*seejärel 17 min$/)
   await expect(items.nth(2)).toContainText(/kell \d{1,2}:\d\d/)
@@ -94,7 +94,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await expect(items.nth(2).locator('.row-sentence')).toHaveText(/^Buss 42 suunas Kaubamaja, kell \d{1,2}:\d\d, hilisemat väljumist pole teada\.$/)
   await expectNoSeriousA11yViolations(page)
 
-  // Opening the stop said the first departure once (decision D2).
+  // Opening the stop said the first departure once.
   await expect.poll(() => announcements(page).then((a) => a.at(-1))).toBe('Tramm T3 suunas Kadriorg, väljub kohe.')
 
   // Manual refresh names the first departure and keeps the list.

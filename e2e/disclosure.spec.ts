@@ -16,7 +16,7 @@ import {
 } from './helpers.ts'
 
 /**
- * Jakob's decisions of 12 December 2026: no skip link and no banner, so the
+ * The first screen's structure: no skip link and no banner, so the
  * level-one heading is the first thing on the first screen (Back, then the
  * heading, on a stop page); search behind a disclosure button, "Otsi
  * peatust", above the nearby list; the location button says "Näita minule
@@ -42,8 +42,8 @@ async function expectNoSkipLinkOrBanner(page: Page) {
   await expect(page.getByRole('link', { name: 'Liigu põhisisu juurde' })).toHaveCount(0)
 }
 
-test.describe('reading order (12 December 2026)', () => {
-  test('first screen: the level-one heading is the first element, then the location button and the search disclosure', async ({
+test.describe('reading order', () => {
+  test('first screen: the level-one heading is the first element, then the location button and the two disclosures', async ({
     page,
   }) => {
     await page.goto('/')
@@ -55,6 +55,7 @@ test.describe('reading order (12 December 2026)', () => {
     // Playwright writes a collapsed button without a state and an expanded one with [expanded];
     // aria-expanded itself is checked in the disclosure tests below.
     expect(lines[3]).toBe('  - button "Otsi peatust"')
+    expect(lines[4]).toBe('  - button "Olulised kohad"')
     // The footer is the only thing after main: the link to the manual, then the app name and version.
     const footer = lines.findIndex((l) => l === '- contentinfo:')
     expect(footer).toBeGreaterThan(3)
@@ -285,7 +286,8 @@ test.describe('the search disclosure', () => {
     await page.getByRole('button', LOCATE).click()
     await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused()
     await expect(page.getByRole('button', SEARCH_TOGGLE)).toHaveAttribute('aria-expanded', 'false')
-    await expect.poll(() => announcements(page)).toEqual(['8 lähedal asuvat peatust leitud.'])
+    // Twelve stops are within 300 metres of Vabaduse väljak, so all twelve are listed.
+    await expect.poll(() => announcements(page)).toEqual(['12 lähedal asuvat peatust leitud.'])
   })
 
   test('stop list failed: "Proovi uuesti" stays before the disclosure, which still opens and reports the failure once', async ({
@@ -308,7 +310,7 @@ test.describe('the search disclosure', () => {
   })
 })
 
-test.describe('Escape closes the open search (Jakob, 12 December 2026)', () => {
+test.describe('Escape closes the open search', () => {
   /** Opens the search, types "Kalev" and waits for its one count announcement. */
   async function openWithKalev(page: Page) {
     await recordAnnouncements(page)
@@ -376,7 +378,7 @@ test.describe('Escape closes the open search (Jakob, 12 December 2026)', () => {
   })
 })
 
-test.describe('the landmark sentence (12 December 2026)', () => {
+test.describe('the landmark sentence', () => {
   test('absent before a location; after it, a paragraph between the heading and the button, never announced', async ({
     page,
   }) => {
@@ -406,7 +408,8 @@ test.describe('the landmark sentence (12 December 2026)', () => {
     // Not in a live region, and the announcements are what they were.
     expect(await landmark.evaluate((el) => el.closest('[role="status"], [aria-live]') === null)).toBe(true)
     await page.waitForTimeout(1200)
-    expect(await announcements(page)).toEqual(['8 lähedal asuvat peatust leitud.'])
+    // 28 stops are within 300 metres of this point beside Hobujaama.
+    expect(await announcements(page)).toEqual(['28 lähedal asuvat peatust leitud.'])
     await expectNoSeriousA11yViolations(page)
     await page.emulateMedia({ colorScheme: 'dark' })
     await expectNoSeriousA11yViolations(page)
@@ -434,7 +437,7 @@ test.describe('the landmark sentence (12 December 2026)', () => {
     await page.getByRole('button', LOCATE).click()
     await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)
-    await expect(page.getByText('Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.').first()).toBeVisible({
+    await expect(page.getByText('Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.').first()).toBeVisible({
       timeout: 5000,
     })
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)

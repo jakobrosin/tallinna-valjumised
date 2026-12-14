@@ -6,7 +6,7 @@ import { PAGES_ORIGIN, PAGES_OUT_DIR, PAGES_PORT, PAGES_PREFIX } from './e2e/pag
  * GitHub Pages under a prefix, served by a server that answers like Pages
  * (e2e/pages/server.ts: no rewrites, unknown addresses get 404.html with
  * status 404). The build goes to dist-pages, never dist, because dist is
- * what the owner's device preview on port 4173 serves. The main suite
+ * what the device preview on port 4173 serves. The main suite
  * (playwright.config.ts) is unchanged and tests the root-path build.
  */
 export default defineConfig({

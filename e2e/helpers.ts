@@ -7,8 +7,8 @@ import { expect, type Locator, type Page } from '@playwright/test'
  * Safari, WebKit or VoiceOver: Chromium focuses a button on click and WebKit
  * does not, iOS fires different events, and no screen reader is involved.
  * Where a test imitates WebKit (a click that leaves focus on the body), it
- * imitates one known difference, not the browser. DESIGN.md section 13 lists
- * the device checks that are the real proof.
+ * imitates one known difference, not the browser. The device checks listed in
+ * the README (section „Ligipääsetavus“) are the real proof.
  */
 
 /**
@@ -35,15 +35,15 @@ export const EXPECTED_CSP = [
 export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
 
 /**
- * The search results list is named by its heading, which is the count
- * (decision D5): "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
+ * The search results list is named by its heading, which is the count:
+ * "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
  * list, named by the page heading "Lähimad peatused", never matches.
  */
 export const SEARCH_RESULTS = { name: / leitud$/ }
 
 /**
  * The search sits behind a disclosure button, "Otsi peatust", and the field
- * inside is labelled "Peatuse nimi" (Jakob, 12 December 2026).
+ * inside is labelled "Peatuse nimi".
  */
 export const SEARCH_TOGGLE = { name: 'Otsi peatust' }
 export const SEARCH_FIELD = { name: 'Peatuse nimi' }
@@ -117,7 +117,7 @@ export const DEFAULT_DEPARTURES: MockDeparture[] = [
 ]
 
 /**
- * Every row form the stop page draws (DESIGN.md 17.7): "kohe", minutes, a
+ * Every row form the stop page draws: "kohe", minutes, a
  * single departure, schedule only, clock times an hour or more away, a
  * three-character and a four-character line name, and a long destination.
  */
@@ -136,12 +136,43 @@ export const MIXED_DEPARTURES: MockDeparture[] = [
   { mode: 'regionalbus', line: '120A', destination: 'Tallinna Lennujaama reisiterminal ja Ülemiste kaubanduskeskus', inSeconds: 900 },
 ]
 
-/** Mocks the live endpoint for any stop with the given departures, echoing the requested id. */
+/**
+ * A body for a request about several stops, in the shape the feed sends:
+ * the header once, then for each entry a "stop,<id>" line and its rows (an
+ * empty list gives the stop line alone, a stop with nothing due). Ids left
+ * out of `sections` get no section, as the feed does for an id it does not
+ * know; with no sections at all it is the header alone.
+ */
+export function siriPlaceBody(sections: [liveId: string, departures: MockDeparture[]][], now = new Date()): string {
+  const feed = tallinnServiceSeconds(now)
+  const lines = [`Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,${feed},version20201024`]
+  for (const [liveId, departures] of sections) {
+    lines.push(`stop,${liveId}`)
+    for (const d of departures) {
+      lines.push(
+        `${d.mode ?? 'bus'},${d.line},${d.predicted === false ? -1 : feed + d.inSeconds},${feed + d.inSeconds},${d.destination},${d.inSeconds},Z`,
+      )
+    }
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/** The live ids one request asked for: the comma-separated `stopid`. */
+export function requestedLiveIds(url: string): string[] {
+  return (new URL(url).searchParams.get('stopid') ?? '').split(',').filter((id) => id !== '')
+}
+
+/**
+ * Mocks the live endpoint for any stop with the given departures, echoing
+ * the requested id. A request about several stops (a place page) gets a
+ * section per id, each with the same departures.
+ */
 export async function mockSiri(page: Page, departures: MockDeparture[] = DEFAULT_DEPARTURES) {
   await page.route(SIRI_URL, async (route) => {
-    const url = new URL(route.request().url())
-    const liveId = url.searchParams.get('stopid') ?? ''
-    await route.fulfill({ status: 200, contentType: 'text/plain; charset=UTF-8', body: siriBody(liveId, departures) })
+    const ids = requestedLiveIds(route.request().url())
+    const body =
+      ids.length > 1 ? siriPlaceBody(ids.map((id) => [id, departures])) : siriBody(ids[0] ?? '', departures)
+    await route.fulfill({ status: 200, contentType: 'text/plain; charset=UTF-8', body })
   })
 }
 
