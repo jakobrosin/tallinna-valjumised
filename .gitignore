@@ -47,3 +47,8 @@ coverage
 # Claude Code agent memory and personal instruction files stay on each machine
 .claude/agent-memory/
 CLAUDE.local.md
+
+# Local working notes; never committed
+docs/
+DESIGN.md
+*-prd.md
