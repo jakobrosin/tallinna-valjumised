@@ -1,0 +1,164 @@
+Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,23614,version20201024
+stop,1313
+bus,60,23729,23719,Seli,115,Z
+bus,63,24250,24240,Priisle,636,Z
+bus,60,24730,24720,Seli,1116,Z
+bus,63,25270,25260,Priisle,1656,Z
+bus,60,25810,25800,Seli,2196,Z
+bus,63,26350,26340,Priisle,2736,Z
+bus,60,26897,26887,Seli,3283,Z
+stop,6579
+bus,25,23639,23567,Tiskre,25,Z
+bus,19,23692,23426,Laagri alevik,78,Z
+bus,40,23739,23603,Pelguranna,125,Z
+bus,40,24262,24228,Pelguranna,648,Z
+bus,40,24946,24936,Pelguranna,1332,Z
+bus,25,25857,25857,Tiskre,2243,Z
+bus,40,26256,26256,Pelguranna,2642,Z
+bus,19,26606,26606,Laagri alevik,2992,Z
+bus,40,26928,26928,Pelguranna,3314,Z
+stop,6575
+bus,35,24057,24037,Seli,443,Z
+bus,19,24237,24201,Reisisadama D-terminal,623,Z
+bus,40,24243,24219,Priisle,629,
+bus,25,24281,24243,Reisisadama D-terminal,667,Z
+bus,40,25009,24999,Priisle,1395,Z
+bus,35,25050,25050,Seli,1436,Z
+bus,25,25706,25695,Reisisadama D-terminal,2092,Z
+bus,40,25785,25785,Priisle,2171,Z
+bus,19,26066,26038,Reisisadama D-terminal,2452,Z
+bus,35,26148,26148,Seli,2534,Z
+bus,40,26625,26625,Priisle,3011,Z
+bus,35,27108,27108,Seli,3494,Z
+stop,1314
+bus,42,24110,24054,Väike-Õismäe,496,Z
+bus,42,24694,24684,Väike-Õismäe,1080,Z
+bus,42,25296,25296,Väike-Õismäe,1682,Z
+bus,42,25920,25920,Väike-Õismäe,2306,Z
+bus,42,26526,26526,Väike-Õismäe,2912,Z
+bus,42,27126,27126,Väike-Õismäe,3512,Z
+stop,1308
+bus,5,23655,23641,Metsakooli tee,41,
+bus,34,24057,24057,Muuga aedlinn,443,Z
+bus,5,24247,24241,Metsakooli tee,633,
+bus,34,24954,24954,Muuga aedlinn,1340,Z
+bus,5,25178,25178,Metsakooli tee,1564,Z
+bus,38,25427,25427,Muuga,1813,Z
+bus,34,26754,26754,Muuga aedlinn,3140,Z
+bus,5,27050,27050,Metsakooli tee,3436,Z
+stop,1319
+bus,9,23899,23887,Priisle,285,Z
+bus,31,24314,23986,Priisle,700,Z
+bus,9,24525,24505,Priisle,911,Z
+bus,31A,24610,24610,Priisle,996,Z
+bus,46,24772,24762,Seli,1158,Z
+bus,55,24902,24902,P. Pinna,1288,Z
+bus,9,25136,25136,Priisle,1522,Z
+bus,31,25212,25212,Priisle,1598,Z
+bus,55,26312,26312,P. Pinna,2698,Z
+bus,9,26456,26456,Priisle,2842,Z
+bus,9,27074,27074,Priisle,3460,Z
+stop,6369
+bus,25,23743,23673,Tiskre,129,Z
+bus,19,23801,23537,Laagri alevik,187,Z
+bus,40,23839,23705,Pelguranna,225,Z
+bus,40,24370,24338,Pelguranna,756,Z
+bus,40,25056,25046,Pelguranna,1442,Z
+bus,25,25980,25980,Tiskre,2366,Z
+bus,40,26387,26387,Pelguranna,2773,Z
+bus,19,26717,26717,Laagri alevik,3103,Z
+bus,40,27083,27083,Pelguranna,3469,Z
+stop,1316
+tram,T6,23680,23700,Kopli,66,Z
+tram,T4,24642,24642,Tondi,1028,Z
+tram,T6,25020,25020,Kopli,1406,
+tram,T2,25488,25488,Kopli,1874,
+tram,T4,25842,25842,Tondi,2228,Z
+tram,T6,26220,26220,Kopli,2606,Z
+tram,T2,26538,26538,Kopli,2924,Z
+tram,T4,26892,26892,Tondi,3278,Z
+tram,T6,27180,27180,Kopli,3566,Z
+stop,1317
+tram,T2,23622,23580,Lennujaam,8,
+tram,T6,24024,23964,Suur-Paala,410,Z
+tram,T4,24468,24420,Lennujaam,854,Z
+tram,T2,24610,24600,Lennujaam,996,Z
+tram,T6,24814,24804,Suur-Paala,1200,Z
+tram,T4,25260,25260,Lennujaam,1646,
+tram,T4,26094,26094,Lennujaam,2480,
+tram,T2,26262,26262,Lennujaam,2648,
+tram,T6,26562,26562,Suur-Paala,2948,Z
+tram,T2,27108,27108,Lennujaam,3494,Z
+stop,1318
+bus,35,23959,23937,Seli,345,Z
+bus,42,24267,24109,Priisle,653,Z
+bus,42,24719,24709,Priisle,1105,Z
+bus,35,24921,24921,Seli,1307,Z
+bus,42,25351,25351,Priisle,1737,Z
+bus,35,26019,26019,Seli,2405,Z
+bus,42,26023,26023,Priisle,2409,Z
+bus,42,26659,26659,Priisle,3045,Z
+bus,35,26979,26979,Seli,3365,Z
+stop,1306
+bus,34,23816,23598,Viru keskus,202,Z
+bus,44,23904,23894,Viru keskus,290,Z
+bus,5,23906,23922,Männiku,292,Z
+bus,38,24136,24126,Viru keskus,522,Z
+bus,35,24188,24138,Pelguranna,574,Z
+bus,5,24610,24600,Männiku,996,Z
+bus,34,24646,24636,Viru keskus,1032,Z
+bus,35,24958,24948,Pelguranna,1344,Z
+bus,44,24996,24996,Viru keskus,1382,Z
+bus,5,25158,25158,Männiku,1544,Z
+bus,34,25698,25698,Viru keskus,2084,Z
+bus,5,25740,25740,Männiku,2126,Z
+bus,8A,25998,25998,Viru keskus,2384,Z
+bus,44,26052,26052,Viru keskus,2438,Z
+bus,5,26382,26382,Männiku,2768,
+bus,38,26532,26532,Viru keskus,2918,Z
+bus,35,26676,26676,Pelguranna,3062,Z
+bus,34,26892,26892,Viru keskus,3278,Z
+bus,5,26988,26988,Männiku,3374,
+bus,44,27042,27042,Viru keskus,3428,Z
+stop,5501
+bus,40,23891,23759,Pelguranna,277,Z
+bus,2,24211,24195,Balti jaam,597,Z
+bus,15,24327,24317,Estonia,713,Z
+bus,40,24425,24395,Pelguranna,811,Z
+bus,40,25130,25120,Pelguranna,1516,Z
+bus,15,25463,25463,Estonia,1849,Z
+bus,2,25592,25592,Balti jaam,1978,Z
+bus,40,26464,26464,Pelguranna,2850,Z
+bus,15,26495,26495,Estonia,2881,Z
+bus,40,27160,27160,Pelguranna,3546,Z
+stop,3103
+bus,9,24062,23970,Kadaka,448,Z
+bus,31,24098,23680,Estonia,484,Z
+bus,31A,24314,24304,Estonia,700,Z
+bus,46,24346,24240,Väike-Õismäe,732,Z
+bus,9,24640,24630,Kadaka,1026,Z
+bus,55,24668,24672,Hobujaama,1054,Z
+bus,31,24884,24874,Estonia,1270,Z
+bus,9,25854,25854,Kadaka,2240,Z
+bus,55,25944,25944,Hobujaama,2330,Z
+bus,9,26496,26496,Kadaka,2882,Z
+bus,9,27102,27102,Kadaka,3488,Z
+stop,5888
+bus,19,24146,24108,Reisisadama D-terminal,532,Z
+bus,40,24152,24126,Priisle,538,
+bus,25,24194,24154,Reisisadama D-terminal,580,Z
+bus,40,24916,24906,Priisle,1302,Z
+bus,25,25609,25596,Reisisadama D-terminal,1995,Z
+bus,40,25692,25692,Priisle,2078,Z
+bus,19,25968,25938,Reisisadama D-terminal,2354,Z
+bus,40,26526,26526,Priisle,2912,Z
+stop,40
+bus,40,24072,24044,Priisle,458,
+bus,15,24672,24672,Radarikeskus,1058,Z
+bus,40,24834,24824,Priisle,1220,Z
+bus,40,25610,25610,Priisle,1996,Z
+bus,15,25812,25812,Radarikeskus,2198,Z
+bus,2,26042,26042,Mõigu,2428,Z
+bus,40,26444,26444,Priisle,2830,Z
+bus,15,26898,26898,Radarikeskus,3284,Z
+bus,40,27170,27170,Priisle,3556,Z

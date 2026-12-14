@@ -26,6 +26,16 @@
  * has not been settled; the fixture no-departures.txt has the latter shape.
  * Either way the parser reads it as zero departures. Trams are sent as
  * "T1"…"T6" with mode "tram", and the app keeps that name (src/lib/lines.ts).
+ *
+ * Several stops in one request: `stopid=1262,1261,1264`. The answer is the
+ * header line once, then for each id the feed knows a "stop,<id>" line
+ * followed by that stop's rows (none when nothing is due). Sections may come
+ * in any order; an id the feed does not know gets no section at all
+ * (observed 14 December 2026). With 15 ids every stop comes back; with 16
+ * or more the feed answers with the header line alone, HTTP 200 and no
+ * error, so a request is never built for more than 15
+ * (`MAX_STOPS_PER_REQUEST`) and an answer about several stops without any
+ * section is a failure, not "no departures".
  */
 
 import { publicLineName } from '../lib/lines'
@@ -68,7 +78,15 @@ export interface SiriResponse {
   skippedRows: number
 }
 
-export type SiriParseErrorCode = 'empty' | 'html' | 'too-large' | 'bad-header' | 'bad-stop-line' | 'stop-mismatch'
+export type SiriParseErrorCode =
+  | 'empty'
+  | 'html'
+  | 'too-large'
+  | 'bad-header'
+  | 'bad-stop-line'
+  | 'stop-mismatch'
+  /** An answer about several stops that has a section for none of them. */
+  | 'no-sections'
 
 export class SiriParseError extends Error {
   readonly code: SiriParseErrorCode
@@ -106,8 +124,61 @@ function toInt(s: string | undefined): number | null {
   return Number.parseInt(t, 10)
 }
 
-/** Parses one response; `expectedLiveId` is the id that was requested and must match the echoed "stop" line. */
-export function parseSiriResponse(text: string, expectedLiveId: string): SiriResponse {
+/** The most stop ids one request may ask for. With 16 or more the feed answers with its header line alone and no error. */
+export const MAX_STOPS_PER_REQUEST = 15
+
+/**
+ * The address for one request about one or more stops, asked for by their
+ * live ids (`Stop.liveId`). Ids are trimmed and repeated ids asked for once,
+ * in the order given; the ids are joined with commas, which the feed reads
+ * as one request for several stops. Throws a RangeError for no ids, a blank
+ * id, or more than `MAX_STOPS_PER_REQUEST` distinct ids, because the feed
+ * would answer such a request as if no stop had any departures.
+ */
+export function departuresRequestUrl(liveIds: readonly string[], endpoint: string = SIRI_ENDPOINT): string {
+  const ids = distinctLiveIds(liveIds)
+  if (ids.length === 0) throw new RangeError('A departures request needs at least one stop id')
+  if (ids.length > MAX_STOPS_PER_REQUEST) {
+    throw new RangeError(`A departures request can ask for at most ${MAX_STOPS_PER_REQUEST} stops, not ${ids.length}`)
+  }
+  return `${endpoint}?stopid=${ids.map(encodeURIComponent).join(',')}`
+}
+
+/** Trimmed ids in the order given, each once. A blank id throws: it would make the feed's answer unreadable. */
+export function distinctLiveIds(liveIds: readonly string[]): string[] {
+  const out: string[] = []
+  for (const raw of liveIds) {
+    const id = raw.trim()
+    if (id === '') throw new RangeError('A stop id is blank')
+    if (!out.includes(id)) out.push(id)
+  }
+  return out
+}
+
+/**
+ * An answer about several stops. Each requested stop that has a section in
+ * the answer is in `stops`, keyed by live id, as the same shape a one-stop
+ * answer has; a section with no rows is a stop with nothing due.
+ */
+export interface SiriMultiResponse {
+  feedTimeSeconds: number
+  version: string
+  stops: ReadonlyMap<string, SiriResponse>
+  /** Requested ids the answer has no section for, in the order asked. The feed leaves out ids it does not know. */
+  missing: string[]
+  /** Every "stop" line's id in the order of the answer, requested or not, repeats included. */
+  sectionIds: string[]
+}
+
+/**
+ * Reads an answer section by section. The header is checked once; each
+ * "stop,<id>" line starts a section for that id. A section for an id that
+ * was not asked for is ignored, and so is a repeated section after the
+ * first. Malformed rows are skipped and counted. HTML, an empty or an
+ * oversized body, a bad header, or rows before the first "stop" line fail
+ * the whole answer.
+ */
+export function parseSiriSections(text: string, requestedLiveIds: readonly string[]): SiriMultiResponse {
   if (text.length > MAX_RESPONSE_BYTES) {
     throw new SiriParseError(`Response too large (${text.length} chars)`, 'too-large')
   }
@@ -134,59 +205,94 @@ export function parseSiriResponse(text: string, expectedLiveId: string): SiriRes
   }
   const version = (headerFields[5] ?? '').trim()
 
-  // A header with nothing after it is read as "no departures". It is also
-  // how the feed answers an id it does not know; see the file comment.
-  if (lines.length === 1) {
-    return { liveId: expectedLiveId, feedTimeSeconds, version, departures: [], skippedRows: 0 }
-  }
+  const requested = distinctLiveIds(requestedLiveIds)
+  const stops = new Map<string, SiriResponse>()
+  const sectionIds: string[] = []
+  /** The section rows are being read into; null while inside an ignored section. */
+  let current: SiriResponse | null = null
 
-  const stopLine = (lines[1] ?? '').split(',')
-  if (stopLine[0] !== 'stop') throw new SiriParseError('Missing stop line', 'bad-stop-line')
-  const liveId = (stopLine[1] ?? '').trim()
-  if (liveId !== expectedLiveId) {
-    throw new SiriParseError(`Response is for stop ${liveId}, expected ${expectedLiveId}`, 'stop-mismatch')
-  }
-
-  const departures: SiriDeparture[] = []
-  let skippedRows = 0
-  for (const line of lines.slice(2)) {
-    const f = line.split(',')
-    const mode = (f[0] ?? '').trim()
-    const lineNo = publicLineName(f[1] ?? '')
-    const expected = toInt(f[2])
-    const scheduled = toInt(f[3])
-    const destination = (f[4] ?? '').trim()
-    const reportedUntil = toInt(f[5])
-    const status = (f[6] ?? '').trim()
-
-    if (!mode || !lineNo || !destination) {
-      skippedRows++
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i]
+    const fields = line.split(',')
+    if ((fields[0] ?? '').trim() === 'stop') {
+      const id = (fields[1] ?? '').trim()
+      sectionIds.push(id)
+      if (requested.includes(id) && !stops.has(id)) {
+        current = { liveId: id, feedTimeSeconds, version, departures: [], skippedRows: 0 }
+        stops.set(id, current)
+      } else {
+        current = null
+      }
       continue
     }
-    const hasPrediction = expected !== null && expected >= 0
-    const base = hasPrediction ? expected : scheduled
-    if (base === null || base < 0) {
-      skippedRows++
-      continue
-    }
-    const secondsUntil =
-      reportedUntil !== null && reportedUntil >= SECONDS_UNTIL_MIN && reportedUntil <= SECONDS_UNTIL_MAX
-        ? reportedUntil
-        : base - feedTimeSeconds
-
-    departures.push({
-      mode,
-      line: lineNo,
-      destination,
-      expectedSeconds: hasPrediction ? expected : base,
-      scheduledSeconds: scheduled !== null && scheduled >= 0 ? scheduled : base,
-      secondsUntil,
-      hasPrediction,
-      status,
-    })
+    if (sectionIds.length === 0) throw new SiriParseError('Missing stop line', 'bad-stop-line')
+    if (current === null) continue
+    const departure = parseRow(fields, feedTimeSeconds)
+    if (departure) current.departures.push(departure)
+    else current.skippedRows++
   }
 
-  return { liveId, feedTimeSeconds, version, departures, skippedRows }
+  return {
+    feedTimeSeconds,
+    version,
+    stops,
+    missing: requested.filter((id) => !stops.has(id)),
+    sectionIds,
+  }
+}
+
+/** One departure row, or null when the row cannot be read. */
+function parseRow(f: readonly string[], feedTimeSeconds: number): SiriDeparture | null {
+  const mode = (f[0] ?? '').trim()
+  const lineNo = publicLineName(f[1] ?? '')
+  const expected = toInt(f[2])
+  const scheduled = toInt(f[3])
+  const destination = (f[4] ?? '').trim()
+  const reportedUntil = toInt(f[5])
+  const status = (f[6] ?? '').trim()
+
+  if (!mode || !lineNo || !destination) return null
+  const hasPrediction = expected !== null && expected >= 0
+  const base = hasPrediction ? expected : scheduled
+  if (base === null || base < 0) return null
+  const secondsUntil =
+    reportedUntil !== null && reportedUntil >= SECONDS_UNTIL_MIN && reportedUntil <= SECONDS_UNTIL_MAX
+      ? reportedUntil
+      : base - feedTimeSeconds
+
+  return {
+    mode,
+    line: lineNo,
+    destination,
+    expectedSeconds: hasPrediction ? expected : base,
+    scheduledSeconds: scheduled !== null && scheduled >= 0 ? scheduled : base,
+    secondsUntil,
+    hasPrediction,
+    status,
+  }
+}
+
+/**
+ * Parses an answer about one stop; `expectedLiveId` is the id that was
+ * requested and must match the echoed "stop" line. A header with nothing
+ * after it is read as "no departures": it is also how the feed answers an
+ * id it does not know (see the file comment). An answer whose only sections
+ * are for other ids is a mismatch.
+ */
+export function parseSiriResponse(text: string, expectedLiveId: string): SiriResponse {
+  const multi = parseSiriSections(text, [expectedLiveId])
+  const own = multi.stops.get(expectedLiveId.trim())
+  if (own) return own
+  if (multi.sectionIds.length > 0) {
+    throw new SiriParseError(`Response is for stop ${multi.sectionIds[0]}, expected ${expectedLiveId}`, 'stop-mismatch')
+  }
+  return {
+    liveId: expectedLiveId,
+    feedTimeSeconds: multi.feedTimeSeconds,
+    version: multi.version,
+    departures: [],
+    skippedRows: 0,
+  }
 }
 
 export interface FetchDeparturesOptions {
@@ -205,7 +311,34 @@ export async function fetchDepartures(
   liveId: string,
   { signal, timeoutMs = 10_000, fetchImpl = fetch, endpoint = SIRI_ENDPOINT }: FetchDeparturesOptions = {},
 ): Promise<SiriResponse> {
-  const url = `${endpoint}?stopid=${encodeURIComponent(liveId)}`
+  const text = await fetchText(departuresRequestUrl([liveId], endpoint), signal, timeoutMs, fetchImpl)
+  return parseSiriResponse(text, liveId)
+}
+
+/**
+ * Fetches departures for several stops in one request (at most
+ * `MAX_STOPS_PER_REQUEST`, else a RangeError before anything is sent).
+ * An answer with no section for any requested stop is a failure
+ * (`SiriParseError` "no-sections"), never "no departures": it is what the
+ * feed sends when it refuses a request, as it does for too many ids. An
+ * answer that leaves out some of the stops is returned with those ids in
+ * `missing`; it says nothing about them, so they must not be shown as
+ * having nothing due.
+ */
+export async function fetchDeparturesForStops(
+  liveIds: readonly string[],
+  { signal, timeoutMs = 10_000, fetchImpl = fetch, endpoint = SIRI_ENDPOINT }: FetchDeparturesOptions = {},
+): Promise<SiriMultiResponse> {
+  const url = departuresRequestUrl(liveIds, endpoint)
+  const text = await fetchText(url, signal, timeoutMs, fetchImpl)
+  const multi = parseSiriSections(text, liveIds)
+  if (multi.stops.size === 0) {
+    throw new SiriParseError(`No section for any of ${multi.missing.length} requested stops`, 'no-sections')
+  }
+  return multi
+}
+
+async function fetchText(url: string, signal: AbortSignal | undefined, timeoutMs: number, fetchImpl: typeof fetch): Promise<string> {
   const { signal: combined, done } = withTimeout(signal, timeoutMs)
   try {
     const res = await fetchImpl(url, {
@@ -214,8 +347,7 @@ export async function fetchDepartures(
       headers: { Accept: 'text/plain' },
     })
     if (!res.ok) throw new SiriHttpError(res.status, res.headers.get('Retry-After'))
-    const text = await res.text()
-    return parseSiriResponse(text, liveId)
+    return await res.text()
   } finally {
     done()
   }
