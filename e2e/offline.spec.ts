@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test'
  */
 test('the shell and a stop deep link open offline once the worker is installed', async ({ page, context }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   // Wait until the worker controls the page and its precache is complete.
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
@@ -24,7 +24,7 @@ test('the shell and a stop deep link open offline once the worker is installed',
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
 
   // Cold deep link to a stop while offline: shell and stop list come from the precache.
   await page.goto('/stop/1013')
@@ -87,5 +87,5 @@ test('the worker is asked for a new version when the page becomes visible, at mo
   expect(await returnToPage()).toBe(1)
   expect(await returnToPage()).toBe(1)
   // Nothing reloaded the page: the app still shows the same screen.
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
 })

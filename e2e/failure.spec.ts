@@ -53,7 +53,7 @@ test('an unknown stop id in the list is a proper page with title, heading and Ba
   ).toBeVisible()
   await expect(page).toHaveTitle(/Peatust ei leitud/)
   await page.getByRole('link', { name: 'Tagasi' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
 })
 
@@ -64,7 +64,7 @@ test('a failed refresh keeps the data, reports the failure, and is not a state c
     return route.fulfill({ status: 200, body: siriBody('1013', [{ line: '21', destination: 'Landi', inSeconds: 300 }]) })
   })
   await page.goto('/stop/1013')
-  const times = page.getByRole('list', { name: 'Väljumised' }).locator('.departure-times')
+  const times = page.getByRole('list', { name: 'Väljumised' }).locator('.departure-next')
   await expect(times).toHaveText(/^5 min/)
   fail = true
   await page.getByRole('button', { name: 'Uuenda' }).click()

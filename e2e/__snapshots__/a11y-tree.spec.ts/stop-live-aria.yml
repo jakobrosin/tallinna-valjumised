@@ -1,0 +1,19 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Hobujaama" [level=1]
+  - paragraph: Suunas Kadriorg, Lennujaam, Suur-Paala. Reaalajas. Uuendatud just praegu.
+  - button "Uuenda"
+  - list "Väljumised":
+    - listitem: Tramm 4 suunas Lennujaam, kohe, seejärel 9 minuti pärast.
+    - listitem: Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.
+    - listitem: Buss 8 suunas Zoo, 7 minuti pärast, hilisemat väljumist pole teada.
+    - listitem: Buss 36 suunas Reisisadam, graafiku järgi 10 minuti pärast, seejärel 20 minuti pärast.
+    - listitem: Buss 114 suunas Pärnamäe, 12 minuti pärast, seejärel 32 minuti pärast.
+    - listitem: Maakonnabuss 120A suunas Tallinna Lennujaama reisiterminal ja Ülemiste kaubanduskeskus, 15 minuti pärast, hilisemat väljumist pole teada.
+    - listitem: Buss 49 suunas Muuga, kell H:MM, seejärel kell H:MM.
+  - status: Tramm 4 suunas Lennujaam, väljub kohe.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

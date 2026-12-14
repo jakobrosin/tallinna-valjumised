@@ -18,8 +18,8 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await recordAnnouncements(page)
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
-  await expect(page).toHaveTitle(/Lähedal asuvad peatused/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
+  await expect(page).toHaveTitle(/Lähimad peatused/)
   await expectNoSeriousA11yViolations(page)
 
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
@@ -81,8 +81,9 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const list = page.getByRole('list', { name: 'Väljumised' })
   const items = list.getByRole('listitem')
   await expect(items).toHaveCount(3)
-  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^Tramm\s*3\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
-  await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^Buss\s*21\s*Landi\s*3 min\s*seejärel 17 min$/)
+  // The visible block (DESIGN.md 17.7) in source order: line box, mode word, destination, next time, following.
+  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^3\s*Tramm\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
+  await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^21\s*Buss\s*Landi\s*3 min\s*seejärel 17 min$/)
   await expect(items.nth(2)).toContainText(/kell \d{1,2}:\d\d/)
   await expect(items.nth(2)).not.toContainText(/kell 0\d:/)
   // The screen-reader sentence, one per row.
@@ -104,7 +105,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   // Back returns focus to the stop link that was activated.
   await page.getByRole('link', { name: 'Tagasi' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused()
 
   const said = await announcements(page)

@@ -1,0 +1,50 @@
+- main:
+  - heading "Lähimad peatused" [level=1]
+  - button "Näita minule lähimaid peatuseid"
+  - button "Otsi peatust" [expanded]
+  - search:
+    - text: Peatuse nimi
+    - searchbox "Peatuse nimi": vabaduse
+    - heading "12 peatust leitud" [level=2]
+    - list "12 peatust leitud":
+      - listitem:
+        - link "Vabaduse väljak, suunas Balti jaam, Kadaka, bussid 2, 11":
+          - /url: /stop/1281
+      - listitem:
+        - link "Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised, trammid 1, 2, 3, 4, 5, 6":
+          - /url: /stop/1288
+      - listitem:
+        - link "Vabaduse väljak, suunas Männiku, Vana-Pääsküla, Väike-Õismäe ja teised, bussid 1, 5, 18, 20, 36, 73 ja veel":
+          - /url: /stop/1324
+      - listitem:
+        - link "Vabaduse väljak, suunas Pelguranna, Sütiste, Kadaka ja teised, bussid 23, 35, 40, 67, 93, 94 ja veel":
+          - /url: /stop/1323
+      - listitem:
+        - link "Vabaduse väljak, suunas Priisle, Kaubamaja, Seli ja teised, trollid 81, 83, bussid 35, 40, 42, 67 ja veel":
+          - /url: /stop/1280
+      - listitem:
+        - link "Vabaduse väljak, suunas Tallinn-Väike, Vana-Lõuna, Mõigu ja teised, bussid 2, 3, 9, 11, 16, 46":
+          - /url: /stop/1283
+      - listitem:
+        - link "Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo, trammid 2, 3, 4, 5, 6":
+          - /url: /stop/1289
+      - listitem:
+        - link "Vabaduse väljak, suunas Viru keskus, Balti jaam, bussid 21, 41":
+          - /url: /stop/1285
+      - listitem:
+        - link "Vabaduse väljak, suunas Viru keskus, Balti jaam, bussid 18, 20, 96":
+          - /url: /stop/1287
+      - listitem:
+        - link "Vabaduse väljak, suunas Viru, Metsakooli tee, Kopli liinid ja teised, bussid 1, 5, 36, 73":
+          - /url: /stop/1286
+      - listitem:
+        - link "Vabaduse väljak, suunas Väike-Õismäe, Mustamäe, Kadaka, trollid 81, 83, bussid 24, 24A, 42, 54":
+          - /url: /stop/1282
+      - listitem:
+        - link "Vabaduse väljak, suunas Väike-Õismäe, Pelguranna, Landi ja teised, bussid 3, 9, 16, 21, 41, 46 ja veel":
+          - /url: /stop/1322
+  - status: 12 peatust leitud.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

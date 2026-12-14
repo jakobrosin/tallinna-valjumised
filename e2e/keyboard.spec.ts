@@ -23,7 +23,8 @@ test('nearby flow by keyboard only: focus never drops, Back returns to the same 
   await expect(locate).toBeEnabled()
   await page.keyboard.press('Enter')
   // The press lands before the stop list has arrived: the section says it is loading, not "no stops".
-  await expect(page.getByRole('heading', { level: 2, name: 'Lähimad peatused' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
+  await expect(page.getByText('Laen lähimaid peatuseid.')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Lähimad peatused' })).toHaveCount(0)
   await expect(page.getByText('Sinu lähedal peatusi ei leitud')).toHaveCount(0)
   // Focus stays on the button while the stop list is on its way, then moves to the nearest stop
@@ -93,7 +94,7 @@ test('the stop page starts with Back and then the heading; nothing focusable com
 
   await back.click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
 })
 
 for (const where of ['the home page', 'the home page with the search open', 'a stop page'] as const) {

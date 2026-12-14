@@ -70,7 +70,7 @@ export function NearbyStopsView({
   const searchId = useId()
   const searchRegionId = useId()
   const hintId = useId()
-  const nearbyHeadingId = useId()
+  const headingId = useId()
   const resultsHeadingId = useId()
   const errorId = useId()
   const searchRef = useRef<HTMLInputElement>(null)
@@ -349,7 +349,7 @@ export function NearbyStopsView({
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1}>
+      <h1 id={headingId} ref={headingRef} tabIndex={-1}>
         {t.nearby.title}
       </h1>
 
@@ -437,21 +437,23 @@ export function NearbyStopsView({
       </div>
 
       {geo.position && !stopsError && (
-        <section ref={nearbyRef}>
-          {/* The list follows the heading directly (Jakob, 12 December 2026): an approximate position shows as "umbes" in every link. */}
-          <h2 id={nearbyHeadingId}>{t.nearby.nearestHeading}</h2>
+        <section ref={nearbyRef} className="nearby-section">
+          {/*
+            No heading of its own (Jakob, 13 December 2026): the page heading is "Lähimad peatused" and
+            names the list. An approximate position shows as "umbes" in every link.
+          */}
           {!stops ? (
-            <p>{t.loading}</p>
+            <p className="empty-state">{t.nearby.loadingStops}</p>
           ) : nearby.length > 0 ? (
             <StopList
               items={nearby}
               onSelect={onSelect}
-              labelledBy={nearbyHeadingId}
+              labelledBy={headingId}
               list="nearby"
               approximate={approximate}
             />
           ) : (
-            <p>{t.nearby.noNearbyStops}</p>
+            <p className="empty-state">{t.nearby.noNearbyStops}</p>
           )}
         </section>
       )}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<style>@media (max-width: 32px) { .bars { display: none } }</style>
+<rect width="100" height="100" fill="#0b3d91"/>
+<rect x="28" y="18" width="44" height="34" rx="6" fill="#ffffff"/>
+<rect x="46.5" y="50" width="7" height="32" fill="#ffffff"/>
+<g class="bars"><rect x="34" y="24" width="32" height="4" fill="#0b3d91"/><rect x="34" y="33" width="24" height="4" fill="#0b3d91"/><rect x="34" y="42" width="16" height="4" fill="#0b3d91"/></g>
+</svg>

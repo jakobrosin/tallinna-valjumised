@@ -105,7 +105,7 @@ test.describe('2.7: Back never leaves two home entries', () => {
     await page.reload()
     await expect(page.getByRole('list', { name: 'Väljumised' })).toBeVisible()
     await page.getByRole('link', { name: 'Tagasi' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeFocused()
     expect(await page.evaluate(() => history.length)).toBe(length)
     // Back went back rather than replacing the stop entry, so Forward returns to the stop.
     await page.goForward()
@@ -133,7 +133,7 @@ test.describe('2.7: Back never leaves two home entries', () => {
     await page.goto('/stop/1013')
     const length = await page.evaluate(() => history.length)
     await page.getByRole('link', { name: 'Tagasi' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeFocused()
     expect(await page.evaluate(() => history.length)).toBe(length)
   })
 })
@@ -157,7 +157,7 @@ test.describe('2.9 and section 4: focus moves once per navigation, and main is n
     await page.goto('/stop/1013')
     await expect(page.getByRole('heading', { level: 1, name: 'Laen' })).toBeVisible()
     await page.getByRole('link', { name: 'Tagasi' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeFocused()
     const search = await openSearch(page)
     await stopsArrived
     await page.waitForTimeout(500)
@@ -285,7 +285,7 @@ test.describe('2.13: small defects', () => {
       return { border: getComputedStyle(input).borderTopColor, token }
     })
     expect(colours.border).toBe(colours.token)
-    expect(colours.border).toBe('rgb(118, 124, 136)')
+    expect(colours.border).toBe('rgb(107, 115, 133)') // #6b7385, DESIGN.md 17.3
   })
 })
 
@@ -299,6 +299,6 @@ test('a slow first load shows a loading sentence in the page itself, replaced wh
   expect(html).not.toContain('…')
   expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/)
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await expect(page.locator('#root > p')).toHaveCount(0)
 })

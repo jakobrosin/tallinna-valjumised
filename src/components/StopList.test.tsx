@@ -45,7 +45,7 @@ describe('StopList', () => {
   it('gives each stop one link whose text is name, directions, distance, then lines', () => {
     render(
       <>
-        <h2 id="h">Lähimad peatused</h2>
+        <h1 id="h">Lähimad peatused</h1>
         <StopList items={[{ stop: hobujaama, distanceMetres: 238 }]} onSelect={vi.fn()} labelledBy="h" list="nearby" />
       </>,
     )

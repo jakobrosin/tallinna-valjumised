@@ -115,7 +115,7 @@ test.describe('the manual page', () => {
 
     await page.getByRole('link', { name: 'Tagasi' }).click()
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
     await expect(page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)).toBeFocused()
     expect(await announcements(page)).toEqual([])
   })
@@ -214,7 +214,7 @@ test.describe('the manual page', () => {
     await expect(page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)).toBeFocused()
     // Back again leaves the stop for the first screen it was not opened from: home replaces it.
     await page.getByRole('link', { name: 'Tagasi' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeFocused()
   })
 
   test('a cold deep link works; focus is left alone and Back goes to the first screen', async ({ page }) => {
@@ -224,7 +224,7 @@ test.describe('the manual page', () => {
     const entries = await page.evaluate(() => history.length)
     await page.getByRole('link', { name: 'Tagasi' }).click()
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeFocused()
     // The manual entry was replaced, not kept under the home page.
     expect(await page.evaluate(() => history.length)).toBe(entries)
   })
@@ -328,7 +328,7 @@ test.describe('the changelog on the manual page', () => {
     // One Back, the browser's own, leaves the page with focus on the footer link that opened it.
     await page.goBack()
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
     await expect(footerLink).toBeFocused()
     expect(await announcements(page)).toEqual([])
   })

@@ -1,0 +1,11 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Hobujaama" [level=1]
+  - paragraph: Suunas Kadriorg, Lennujaam, Suur-Paala. Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.
+  - button "Uuenda"
+  - status: Reaalajas väljumised pole praegu saadaval. Proovin automaatselt uuesti.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

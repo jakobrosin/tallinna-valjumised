@@ -1,0 +1,11 @@
+- main:
+  - heading "Lähimad peatused" [level=1]
+  - button "Näita minule lähimaid peatuseid"
+  - paragraph: Peatuste nimekirja ei õnnestunud laadida.
+  - button "Proovi uuesti"
+  - button "Otsi peatust"
+  - status
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

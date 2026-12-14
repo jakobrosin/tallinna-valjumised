@@ -38,7 +38,7 @@ test('the worker registers with the prefix as its scope and precaches only prefi
   })
   const paths = cached.map((u) => new URL(u).pathname)
   expect(cached.every((u) => u.startsWith(`${PAGES_ORIGIN}${PAGES_PREFIX}`)), cached.join('\n')).toBe(true)
-  for (const file of ['index.html', 'stops.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']) {
+  for (const file of ['index.html', 'stops.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg']) {
     expect(paths, file).toContain(`${PAGES_PREFIX}${file}`)
   }
   expect(paths.filter((p) => p.endsWith('404.html'))).toEqual([])
@@ -50,12 +50,12 @@ test('offline, the first screen reloads and a stop and the manual open cold from
   context,
 }) => {
   await page.goto(at())
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
   await waitForControllingWorker(page)
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: 'Lähedal asuvad peatused' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lähimad peatused' })).toBeVisible()
 
   // The worker answers the navigation with the shell (status 200, not the host's 404).
   const stop = await page.goto(at('stop/1013'))

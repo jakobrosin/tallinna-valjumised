@@ -1,0 +1,9 @@
+- main:
+  - heading "Lähimad peatused" [level=1]
+  - button "Näita minule lähimaid peatuseid"
+  - button "Otsi peatust"
+  - status
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

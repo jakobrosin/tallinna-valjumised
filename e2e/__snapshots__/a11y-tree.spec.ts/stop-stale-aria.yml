@@ -1,0 +1,19 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Hobujaama" [level=1]
+  - paragraph: Suunas Kadriorg, Lennujaam, Suur-Paala. Andmed on aegunud. Uuendatud kell H:MM.
+  - button "Uuenda"
+  - list "Väljumised":
+    - listitem: Aegunud. Tramm 4 suunas Lennujaam, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Buss 21 suunas Landi, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Buss 8 suunas Zoo, plaani järgi kell H:MM, hilisemat väljumist pole teada.
+    - listitem: Aegunud. Buss 36 suunas Reisisadam, graafiku järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Buss 114 suunas Pärnamäe, plaani järgi kell H:MM, seejärel kell H:MM.
+    - listitem: Aegunud. Maakonnabuss 120A suunas Tallinna Lennujaama reisiterminal ja Ülemiste kaubanduskeskus, plaani järgi kell H:MM, hilisemat väljumist pole teada.
+    - listitem: Aegunud. Buss 49 suunas Muuga, plaani järgi kell H:MM, seejärel kell H:MM.
+  - status: Reaalajas andmed pole enam saadaval.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

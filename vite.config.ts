@@ -177,18 +177,22 @@ export default defineConfig({
         start_url: BASE,
         scope: BASE,
         display: 'standalone',
-        background_color: '#ffffff',
+        // The light page background (--bg in src/index.css), so the Home Screen launch screen
+        // matches the page (DESIGN.md 17.3); src/theme.test.ts checks both.
+        background_color: '#f4f6fa',
         // The light page background, the top surface of every screen since the header went
         // (12 December 2026); index.html sets per-scheme theme colours.
-        theme_color: '#ffffff',
+        theme_color: '#f4f6fa',
         // Relative to the manifest, which sits at the base path, so they work under any prefix.
         // They must be relative: the plugin finds them in public/ by these paths to precache
         // them, and an absolute "/repo/icons/…" matched nothing, so a sub-path build left
         // both icons out of the precache.
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // Drawn by scripts/make-icons.ts (DESIGN.md 17.11). The maskable icon is a file of its
+          // own with the art inside the safe zone; one file for both purposes is advised against.
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
@@ -202,7 +206,8 @@ export default defineConfig({
         // in-memory stop list, so activating mid-session is safe.
         // The plugin adds the manifest and its icons itself, so the glob
         // leaves them out to keep each file in the precache once.
-        globPatterns: ['**/*.{js,css,html,json}', 'icons/apple-touch-icon.png'],
+        // The browser icons are precached too; icon.svg is also the first screen's decorative mark.
+        globPatterns: ['**/*.{js,css,html,json}', 'icons/apple-touch-icon.png', 'icons/icon.svg', 'icons/icon-32.png'],
         // A copy of index.html for GitHub Pages (staticHostFilesPlugin); caching it twice is waste.
         globIgnores: ['404.html'],
         navigateFallback: `${BASE}index.html`,

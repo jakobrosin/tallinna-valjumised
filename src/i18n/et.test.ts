@@ -74,12 +74,66 @@ describe('departure sentence (decision B2)', () => {
     )
   })
   it('shows the visible times without labels or colons', () => {
-    expect(et.stop.rowVisibleTimes(row(min(3), min(17)))).toEqual({ next: '3 min', after: 'seejärel 17 min' })
-    expect(et.stop.rowVisibleTimes(row(now, null))).toEqual({ next: 'kohe', after: 'hilisemat väljumist pole teada' })
-    expect(et.stop.rowVisibleTimes(row(min(3, true), clock('18:40')))).toEqual({
+    expect(et.stop.rowVisibleTimes(row(min(3), min(17)))).toMatchObject({ next: '3 min', after: 'seejärel 17 min' })
+    expect(et.stop.rowVisibleTimes(row(now, null))).toMatchObject({ next: 'kohe', after: 'hilisemat väljumist pole teada' })
+    expect(et.stop.rowVisibleTimes(row(min(3, true), clock('18:40')))).toMatchObject({
       next: 'graafiku järgi 3 min',
       after: 'seejärel kell 18:40',
     })
+  })
+})
+
+describe('the visible time in parts (DESIGN.md 17.7)', () => {
+  const join = (p: { qualifier: string | null; prefix: string | null; figure: string; unit: string | null }) =>
+    [p.qualifier, p.prefix, p.figure, p.unit].filter((x) => x !== null).join(' ')
+  it('splits the figure from the words around it', () => {
+    expect(et.stop.rowVisibleTimes(row(min(3), min(17))).nextParts).toEqual({ qualifier: null, prefix: null, figure: '3', unit: 'min' })
+    expect(et.stop.rowVisibleTimes(row(now, null)).nextParts).toEqual({ qualifier: null, prefix: null, figure: 'kohe', unit: null })
+    expect(et.stop.rowVisibleTimes(row(clock('18:40'), null)).nextParts).toEqual({
+      qualifier: null,
+      prefix: 'kell',
+      figure: '18:40',
+      unit: null,
+    })
+    expect(et.stop.rowVisibleTimes(row(min(3, true), min(17, true))).nextParts).toEqual({
+      qualifier: 'graafiku järgi',
+      prefix: null,
+      figure: '3',
+      unit: 'min',
+    })
+  })
+  it('gives the following departure its lead word and the qualifier only once per row', () => {
+    expect(et.stop.rowVisibleTimes(row(min(3, true), min(17, true))).afterParts).toEqual({
+      lead: 'seejärel',
+      time: { qualifier: null, prefix: null, figure: '17', unit: 'min' },
+    })
+    expect(et.stop.rowVisibleTimes(row(min(3), clock('19:40', true))).afterParts).toEqual({
+      lead: 'seejärel',
+      time: { qualifier: 'graafiku järgi', prefix: 'kell', figure: '19:40', unit: null },
+    })
+    expect(et.stop.rowVisibleTimes(row(min(3), null)).afterParts).toBeNull()
+  })
+  it('adds and removes no word: the parts joined are exactly the visible text', () => {
+    const cases = [
+      row(min(3), min(17)),
+      row(now, null),
+      row(now, min(9)),
+      row(clock('18:40'), clock('19:40')),
+      row(min(3, true), min(17, true)),
+      row(min(3, true), clock('18:40')),
+      row(min(3), clock('19:40', true)),
+      row(clock('0:05', true), null),
+    ]
+    for (const r of cases) {
+      const v = et.stop.rowVisibleTimes(r)
+      expect(join(v.nextParts!)).toBe(v.next)
+      expect(v.afterParts ? `${v.afterParts.lead} ${join(v.afterParts.time)}` : 'hilisemat väljumist pole teada').toBe(v.after)
+    }
+  })
+  it('has no parts while stale: the stale text is one sentence', () => {
+    const v = et.stop.rowVisibleTimes(row(clock('17:43'), clock('17:57'), { stale: true }))
+    expect(v.nextParts).toBeNull()
+    expect(v.afterParts).toBeNull()
   })
 })
 
@@ -281,6 +335,7 @@ describe('no ellipsis in any string that can be spoken (decision D6)', () => {
     expect(et.loading).toBe('Laen')
     expect(et.nearby.requesting).toBe('Määran asukohta')
     expect(et.stop.loadingDepartures).toBe('Laen väljumisi.')
+    expect(et.nearby.loadingStops).toBe('Laen lähimaid peatuseid.')
   })
 })
 

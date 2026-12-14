@@ -9,6 +9,9 @@ const PORT = 4183
 
 export default defineConfig({
   testDir: './e2e',
+  // Text snapshots only (the accessibility-tree guard, e2e/a11y-tree.spec.ts): the same file on
+  // every platform and project, so baselines recorded on a Mac are compared as they are on Linux.
+  snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',

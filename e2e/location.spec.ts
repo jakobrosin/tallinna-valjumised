@@ -25,11 +25,19 @@ async function delayStops(page: Page, ms: number) {
 
 const HERE = { ...CENTRAL_TALLINN, accuracy: 20 }
 
-/** True when the element directly after the heading "Lähimad peatused" is its stop list. */
-async function listFollowsNearbyHeading(page: Page): Promise<boolean> {
-  return page.getByRole('heading', { level: 2, name: 'Lähimad peatused' }).evaluate((h) => {
-    const next = h.nextElementSibling
-    return next !== null && next.matches('ul[role="list"]') && next.getAttribute('aria-labelledby') === h.id
+/**
+ * True when the nearby section holds the stop list alone, named by the page heading: the list has
+ * no heading of its own (Jakob, 13 December 2026) and no paragraph before it.
+ */
+async function listStandsAlone(page: Page): Promise<boolean> {
+  return page.getByRole('list', { name: 'Lähimad peatused' }).evaluate((list) => {
+    const h1 = document.querySelector('main h1')
+    return (
+      list.parentElement?.children.length === 1 &&
+      h1 !== null &&
+      list.getAttribute('aria-labelledby') === h1.id &&
+      document.querySelectorAll('main h2').length === 0
+    )
   })
 }
 
@@ -42,9 +50,9 @@ test('approximate location: no notice paragraph, "umbes" distances and the count
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
   const list = page.getByRole('list', { name: 'Lähimad peatused' })
   await expect(list).toBeVisible()
-  // Jakob, 12 December 2026: the list follows its heading directly, with no paragraph between them.
+  // Jakob, 12 and 13 December 2026: no paragraph and no heading before the list.
   await expect(page.getByText('Asukoht on ligikaudne, seega')).toHaveCount(0)
-  expect(await listFollowsNearbyHeading(page)).toBe(true)
+  expect(await listStandsAlone(page)).toBe(true)
   await expect(page.getByText(/^Lähim peatus .+, umbes \d+ meetrit\.$/)).toBeVisible()
   for (const text of await list.getByRole('link').allTextContents()) {
     expect(text).toMatch(/umbes (\d00 meetrit|\d,\d kilomeetrit)/)
@@ -166,7 +174,7 @@ test.describe('decision D1: focus after the first successful location', () => {
     const locate = page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })
     await locate.click()
     // The position is here, the list is not: focus waits on the button.
-    await expect(page.getByRole('heading', { level: 2, name: 'Lähimad peatused' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeFocused()
     await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused({
       timeout: 5000,
@@ -210,7 +218,7 @@ test.describe('decision D1: focus after the first successful location', () => {
     await page.goto('/')
     await focusBody(page)
     await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).dispatchEvent('click')
-    await expect(page.getByRole('heading', { level: 2, name: 'Lähimad peatused' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
     await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused({
       timeout: 5000,

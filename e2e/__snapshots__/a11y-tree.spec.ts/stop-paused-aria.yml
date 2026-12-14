@@ -1,0 +1,13 @@
+- main:
+  - link "Tagasi":
+    - /url: /
+  - heading "Hobujaama" [level=1]
+  - paragraph: Suunas Kadriorg, Lennujaam, Suur-Paala. Uuendamine on peatatud. Uuendatud kell H:MM. Jätkamiseks vajuta Uuenda.
+  - button "Uuenda"
+  - list "Väljumised":
+    - listitem: Buss 21 suunas Landi, 5 minuti pärast, seejärel 40 minuti pärast.
+  - status: Uuendamine on peatatud. Jätkamiseks vajuta Uuenda.
+- contentinfo:
+  - link "Kasutusjuhend":
+    - /url: /juhend
+  - paragraph: Tallinna väljumised. Versioon D. kuu AAAA

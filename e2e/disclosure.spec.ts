@@ -50,7 +50,7 @@ test.describe('reading order (12 December 2026)', () => {
     await expect(page.getByRole('button', SEARCH_TOGGLE)).toBeVisible()
     const lines = await tree(page)
     expect(lines[0]).toBe('- main:')
-    expect(lines[1]).toBe('  - heading "Lähedal asuvad peatused" [level=1]')
+    expect(lines[1]).toBe('  - heading "Lähimad peatused" [level=1]')
     expect(lines[2]).toBe('  - button "Näita minule lähimaid peatuseid"')
     // Playwright writes a collapsed button without a state and an expanded one with [expanded];
     // aria-expanded itself is checked in the disclosure tests below.
@@ -71,7 +71,7 @@ test.describe('reading order (12 December 2026)', () => {
     let lines = await tree(page)
     expect(lines.slice(0, 4)).toEqual([
       '- main:',
-      '  - heading "Lähedal asuvad peatused" [level=1]',
+      '  - heading "Lähimad peatused" [level=1]',
       '  - button "Näita minule lähimaid peatuseid"',
       '  - button "Otsi peatust" [expanded]',
     ])
@@ -398,7 +398,7 @@ test.describe('the landmark sentence (12 December 2026)', () => {
     const lines = await tree(page)
     expect(lines.slice(0, 5)).toEqual([
       '- main:',
-      '  - heading "Lähedal asuvad peatused" [level=1]',
+      '  - heading "Lähimad peatused" [level=1]',
       `  - paragraph: Lähim peatus ${name}, ${distance}.`,
       '  - button "Uuenda asukohta"',
       '  - button "Otsi peatust"',
@@ -432,7 +432,7 @@ test.describe('the landmark sentence (12 December 2026)', () => {
     await scriptGeolocation(page, [{ latitude: 59.0, longitude: 23.0, accuracy: 20 }])
     await page.goto('/')
     await page.getByRole('button', LOCATE).click()
-    await expect(page.getByRole('heading', { level: 2, name: 'Lähimad peatused' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)
     await expect(page.getByText('Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.').first()).toBeVisible({
       timeout: 5000,
@@ -448,7 +448,7 @@ test.describe('the landmark sentence (12 December 2026)', () => {
     await scriptGeolocation(page, [{ ...CENTRAL_TALLINN, accuracy: 20 }])
     await page.goto('/')
     await page.getByRole('button', LOCATE).click()
-    await expect(page.getByRole('heading', { level: 2, name: 'Lähimad peatused' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Lähimad peatused' })).toHaveCount(0)
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)
     await expect(page.getByRole('list', { name: 'Lähimad peatused' })).toBeVisible({ timeout: 5000 })

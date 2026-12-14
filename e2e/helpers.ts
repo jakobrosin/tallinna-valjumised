@@ -37,7 +37,7 @@ export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
 /**
  * The search results list is named by its heading, which is the count
  * (decision D5): "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
- * list, "Lähimad peatused", never matches.
+ * list, named by the page heading "Lähimad peatused", never matches.
  */
 export const SEARCH_RESULTS = { name: / leitud$/ }
 
@@ -87,6 +87,8 @@ export interface MockDeparture {
   line: string
   destination: string
   inSeconds: number
+  /** False gives the feed's "no prediction" form (expected time -1), a schedule-only departure. */
+  predicted?: boolean
 }
 
 /**
@@ -101,7 +103,8 @@ export function siriBody(liveId: string, departures: MockDeparture[], now = new 
   const header = `Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,${feed},version20201024`
   if (departures.length === 0) return `${header}\n`
   const rows = departures.map(
-    (d) => `${d.mode ?? 'bus'},${d.line},${feed + d.inSeconds},${feed + d.inSeconds},${d.destination},${d.inSeconds},Z`,
+    (d) =>
+      `${d.mode ?? 'bus'},${d.line},${d.predicted === false ? -1 : feed + d.inSeconds},${feed + d.inSeconds},${d.destination},${d.inSeconds},Z`,
   )
   return [header, `stop,${liveId}`, ...rows, ''].join('\n')
 }
@@ -111,6 +114,26 @@ export const DEFAULT_DEPARTURES: MockDeparture[] = [
   { line: '3', mode: 'tram', destination: 'Kadriorg', inSeconds: 45 },
   { line: '21', destination: 'Landi', inSeconds: 1010 },
   { line: '42', destination: 'Kaubamaja', inSeconds: 4000 },
+]
+
+/**
+ * Every row form the stop page draws (DESIGN.md 17.7): "kohe", minutes, a
+ * single departure, schedule only, clock times an hour or more away, a
+ * three-character and a four-character line name, and a long destination.
+ */
+export const MIXED_DEPARTURES: MockDeparture[] = [
+  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 40 },
+  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 540 },
+  { line: '21', destination: 'Landi', inSeconds: 150 },
+  { line: '21', destination: 'Landi', inSeconds: 1010 },
+  { line: '8', destination: 'Zoo', inSeconds: 400 },
+  { line: '36', destination: 'Reisisadam', inSeconds: 600, predicted: false },
+  { line: '36', destination: 'Reisisadam', inSeconds: 1200, predicted: false },
+  { line: '49', destination: 'Muuga', inSeconds: 4000 },
+  { line: '49', destination: 'Muuga', inSeconds: 7600 },
+  { line: '114', destination: 'Pärnamäe', inSeconds: 700 },
+  { line: '114', destination: 'Pärnamäe', inSeconds: 1900 },
+  { mode: 'regionalbus', line: '120A', destination: 'Tallinna Lennujaama reisiterminal ja Ülemiste kaubanduskeskus', inSeconds: 900 },
 ]
 
 /** Mocks the live endpoint for any stop with the given departures, echoing the requested id. */
