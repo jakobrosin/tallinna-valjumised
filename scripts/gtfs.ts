@@ -186,7 +186,7 @@ export function buildStopsAsset(stops: CompactStop[], source: string, generatedA
  * stop_times.txt: the lines serving the stop with their mode, ordered by how
  * many trips call there, whether more lines exist than were kept, and the
  * most frequent trip headsigns. A line is identified by mode and name
- * together, so bus 1 and tram 1 stay two lines. Stops without any trip keep
+ * together, so the same name under two modes stays two lines. Stops without any trip keep
  * empty lists (and are still selectable). Missing optional files are
  * tolerated so the stop list alone can still be produced.
  *

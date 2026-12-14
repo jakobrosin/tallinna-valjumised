@@ -77,7 +77,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   // Identity and status in one paragraph after the heading.
   await expect(page.locator('.update-status')).toHaveText(/^(Suunas .+\. |\S.+\. )?Reaalajas\. Uuendatud just praegu\.$/)
 
-  // Departures grouped and ordered by next arrival: tram 3 (45 s, "kohe") first.
+  // Departures grouped and ordered by next arrival: tram T3 (45 s, "kohe") first.
   const list = page.getByRole('list', { name: 'Väljumised' })
   const items = list.getByRole('listitem')
   await expect(items).toHaveCount(3)

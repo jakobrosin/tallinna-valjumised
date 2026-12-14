@@ -49,7 +49,8 @@ export function compareLineNames(a: string, b: string): number {
   const ma = LINE_NAME.exec(a)
   const mb = LINE_NAME.exec(b)
   if (ma && mb) {
-    const prefix = compareText(ma[1], mb[1])
+    // Case is ignored, so a feed that sent "t4" would still sort beside "T4".
+    const prefix = compareText(ma[1].toUpperCase(), mb[1].toUpperCase())
     if (prefix !== 0) return prefix
     const diff = Number(ma[2]) - Number(mb[2])
     if (diff !== 0) return diff

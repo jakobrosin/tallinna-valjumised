@@ -624,7 +624,7 @@ a {
 .departure-destination {
   font-weight: var(--weight-bold);
 }
-/* Every row has its mode word, so tram 4 and bus 4 are told apart by a word, never by colour or shape. */
+/* Every row has its mode word, so the kind of vehicle is told by a word, never by colour or shape. */
 .departure-mode {
   color: var(--muted);
   font-size: var(--text-small);

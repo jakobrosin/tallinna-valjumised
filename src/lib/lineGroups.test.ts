@@ -66,6 +66,10 @@ describe('compareLineNames', () => {
     expect(sorted(['T10', 'T2', 'T1', 'T6'])).toEqual(['T1', 'T2', 'T6', 'T10'])
   })
 
+  it('ignores the case of the letter before the number', () => {
+    expect(sorted(['t4', 'T3', 't1', 'T2'])).toEqual(['t1', 'T2', 'T3', 't4'])
+  })
+
   it('keeps letter suffixes after the base name, with or without a prefix', () => {
     expect(sorted(['T4B', 'T10', 'T4', 'T4A', 'T3'])).toEqual(['T3', 'T4', 'T4A', 'T4B', 'T10'])
   })
