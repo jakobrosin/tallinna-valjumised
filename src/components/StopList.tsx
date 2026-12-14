@@ -25,7 +25,7 @@ interface Props {
 /**
  * Each stop is one link in the order name, directions, distance, lines
  * (DESIGN.md section 3.2): "Hobujaama, suunas Kopli, Ülemiste, 240 meetrit,
- * trammid 1, 2, 3". The link's aria-label is that sentence. The
+ * trammid T1, T2, T3". The link's aria-label is that sentence. The
  * visible parts sit on three lines inside one wrapper hidden from assistive
  * technology, so whatever WebKit or NVDA's browse mode does with
  * block-level children, the link is one element with one name. Label in

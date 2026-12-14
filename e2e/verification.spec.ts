@@ -55,10 +55,10 @@ const SEARCH_NAMES: Record<string, { before: string; lines: string }> = {
     lines: 'trollid 81, 83, bussid 35, 40, 42, 67 ja veel',
   },
   '1282': { before: 'Vabaduse väljak, suunas Väike-Õismäe, Mustamäe, Kadaka', lines: 'trollid 81, 83, bussid 24, 24A, 42, 54' },
-  '1288': { before: 'Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised', lines: 'trammid 1, 2, 3, 4, 5, 6' },
-  '1289': { before: 'Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo', lines: 'trammid 2, 3, 4, 5, 6' },
-  '3604': { before: 'Hobujaama, suunas Kopli, Tondi, Pärnu mnt depoo', lines: 'trammid 1, 2, 3, 4, 6' },
-  '3605': { before: 'Hobujaama, suunas Kadriorg, Lennujaam, Suur-Paala', lines: 'trammid 1, 2, 3, 4, 6' },
+  '1288': { before: 'Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised', lines: 'trammid T1, T2, T3, T4, T5, T6' },
+  '1289': { before: 'Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo', lines: 'trammid T2, T3, T4, T5, T6' },
+  '3604': { before: 'Hobujaama, suunas Kopli, Tondi, Pärnu mnt depoo', lines: 'trammid T1, T2, T3, T4, T6' },
+  '3605': { before: 'Hobujaama, suunas Kadriorg, Lennujaam, Suur-Paala', lines: 'trammid T1, T2, T3, T4, T6' },
   // Lines 8A, 34 and 44 end at this platform, so from December 2026 (schema 4) they are not listed: nobody can board them here.
   '3606': { before: 'Hobujaama, suunas Pelguranna, Männiku, Vana-Pääsküla', lines: 'bussid 1, 5, 35' },
   '1300': { before: 'Hobujaama, suunas P. Pinna', lines: 'buss 55' },
@@ -439,8 +439,8 @@ test.describe('2. search announcements with a fake clock', () => {
 // ---------------------------------------------------------------- 3. stop page
 
 const FORMS: FeedRow[] = [
-  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 45 },
-  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 540 },
+  { mode: 'tram', line: 'T4', destination: 'Lennujaam', inSeconds: 45 },
+  { mode: 'tram', line: 'T4', destination: 'Lennujaam', inSeconds: 540 },
   { line: '21', destination: 'Landi', inSeconds: 170 },
   { line: '21', destination: 'Landi', inSeconds: 1010 },
   { line: '8', destination: 'Zoo', inSeconds: 400 },
@@ -484,13 +484,13 @@ test.describe('3. stop page', () => {
       }),
     ).toEqual([true, true, true])
     // The open announcement names the first departure once (decision D2).
-    await expect(page.getByRole('status')).toHaveText('Tramm 4 suunas Lennujaam, väljub kohe.')
+    await expect(page.getByRole('status')).toHaveText('Tramm T4 suunas Lennujaam, väljub kohe.')
 
     const sentences = await list.locator('.row-sentence').allTextContents()
     console.log('Row sentences:\n' + sentences.join('\n'))
     const clock = /kell (?:\d|1\d|2[0-3]):[0-5]\d/.source
     const want: [string, RegExp][] = [
-      ['live, imminent', /^Tramm 4 suunas Lennujaam, kohe, seejärel 9 minuti pärast\.$/],
+      ['live, imminent', /^Tramm T4 suunas Lennujaam, kohe, seejärel 9 minuti pärast\.$/],
       ['live, two arrivals', /^Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast\.$/],
       ['single', /^Buss 8 suunas Zoo, 7 minuti pärast, hilisemat väljumist pole teada\.$/],
       ['schedule only (DESIGN 4.2 wording)', /^Buss 36 suunas Reisisadam, graafiku järgi 10 minuti pärast, seejärel 20 minuti pärast\.$/],
@@ -550,7 +550,7 @@ test.describe('4. stale behaviour with a fake clock', () => {
     }
     let mode: 'ok' | 'hang' = 'ok'
     const rows: FeedRow[] = [
-      { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 100 },
+      { mode: 'tram', line: 'T4', destination: 'Lennujaam', inSeconds: 100 },
       { line: '21', destination: 'Landi', inSeconds: 300 },
       { line: '21', destination: 'Landi', inSeconds: 1140 },
     ]
@@ -607,7 +607,7 @@ test.describe('4. stale behaviour with a fake clock', () => {
     await expect(page.getByText('Lähiajal väljumisi ei ole.')).toHaveCount(0)
     await audit('stop page, stale with nothing left')
     const opened = (await said(page))[0]
-    expect(opened).toMatch(/^Tramm 4 suunas Lennujaam, väljub 2 minuti pärast\.$/)
+    expect(opened).toMatch(/^Tramm T4 suunas Lennujaam, väljub 2 minuti pärast\.$/)
     expect(await said(page)).toEqual([opened, 'Reaalajas andmed pole enam saadaval.'])
 
     // Recovery: one "taas saadaval". After this many failures the app waits
@@ -694,7 +694,7 @@ test.describe('5. Refresh', () => {
     const refresh = page.getByRole('button', { name: 'Uuenda' })
 
     await refresh.click()
-    await expect(page.getByRole('status')).toHaveText('Tramm 4 suunas Lennujaam, väljub kohe. Uuendatud.')
+    await expect(page.getByRole('status')).toHaveText('Tramm T4 suunas Lennujaam, väljub kohe. Uuendatud.')
     await expect(refresh).toBeFocused()
 
     // Slow request, pressed twice: never disabled, one sentence.
@@ -735,7 +735,7 @@ test.describe('5. Refresh', () => {
     const all = await said(page)
     console.log('Refresh announcements:', JSON.stringify(all))
     const automatic = all.filter((s) => s.startsWith('Reaalajas'))
-    expect(all.filter((s) => s === 'Tramm 4 suunas Lennujaam, väljub kohe. Uuendatud.')).toHaveLength(2)
+    expect(all.filter((s) => s === 'Tramm T4 suunas Lennujaam, väljub kohe. Uuendatud.')).toHaveLength(2)
     expect(all).toContain('Oled võrguühenduseta. Väljumisi ei saa praegu uuendada.')
     console.log('automatic sentences during this test:', JSON.stringify(automatic))
   })

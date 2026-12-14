@@ -16,10 +16,10 @@ describe('groupDepartures', () => {
       'bus,57,78459,78435,Kalev,41,Z\n' +
       'bus,57,80451,80451,Kalev,2033,Z\n' +
       'bus,33,80714,80714,Kopli,2296,Z\n' +
-      'tram,3,78500,78500,Kadriorg,82,Z\n'
+      'tram,T3,78500,78500,Kadriorg,82,Z\n'
     const snapshot = { response: parseSiriResponse(text, '1013'), fetchedAtMs: fetchedAt }
     const groups = groupDepartures(snapshot, fetchedAt)
-    expect(groups.map((g) => g.key)).toEqual(['bus|57|Kalev', 'tram|3|Kadriorg', 'bus|33|Kopli'])
+    expect(groups.map((g) => g.key)).toEqual(['bus|57|Kalev', 'tram|T3|Kadriorg', 'bus|33|Kopli'])
     expect(groups[0].next.remainingSeconds).toBe(41)
     expect(groups[0].following?.remainingSeconds).toBe(2033)
     expect(groups[1].following).toBeNull()
@@ -88,12 +88,12 @@ describe('groupDepartures', () => {
 })
 
 describe('departureRows', () => {
-  // 21:46:58 Tallinn. Bus 57 in 41 s and 2033 s; tram 3 has only a schedule.
+  // 21:46:58 Tallinn. Bus 57 in 41 s and 2033 s; tram T3 has only a schedule.
   const text =
     header(78418) +
     'bus,57,78459,78435,Kalev,300,Z\n' +
     'bus,57,80451,80451,Kalev,1200,Z\n' +
-    'tram,3,,78500,Kadriorg,600,Z\n'
+    'tram,T3,,78500,Kadriorg,600,Z\n'
   const snapshot = { response: parseSiriResponse(text, '1013'), fetchedAtMs: fetchedAt }
 
   it('live rows count down in minutes and mark schedule-only arrivals', () => {

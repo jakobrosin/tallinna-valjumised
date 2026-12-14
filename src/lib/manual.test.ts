@@ -267,7 +267,7 @@ describe('the manual in README.md', () => {
         'Hobujaama',
         et.stopLink.directions(['Kopli', 'Tondi']),
         et.stopLink.distance({ unit: 'metres', value: 240, approximate: false }),
-        et.stopLink.lines([{ mode: 'tram', lines: ['1', '2', '3'] }], false),
+        et.stopLink.lines([{ mode: 'tram', lines: ['T1', 'T2', 'T3'] }], false),
       ].join(et.stopLink.separator)
       expect(manual).toContain(`„${example}“`)
     })

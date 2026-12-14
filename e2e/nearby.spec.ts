@@ -51,7 +51,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   expect(accessibleName).not.toContain('kaugusel')
   expect(accessibleName).not.toContain('·')
   expect(accessibleName).not.toMatch(/\d{2}\.\d{4}/)
-  expect(accessibleName).toMatch(/(trammid?|trollid?|bussid?|liinid?) \d/)
+  expect(accessibleName).toMatch(/(trammid?|trollid?|bussid?|liinid?) T?\d/)
   await expect(first.locator('.stop-link-parts')).toHaveAttribute('aria-hidden', 'true')
   await expect(first.locator('[aria-hidden="true"]')).toHaveCount(1)
   await expect(first.locator('.visually-hidden, .line-end-comma')).toHaveCount(0)
@@ -82,12 +82,12 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const items = list.getByRole('listitem')
   await expect(items).toHaveCount(3)
   // The visible block (DESIGN.md 17.7) in source order: line box, mode word, destination, next time, following.
-  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^3\s*Tramm\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
+  await expect(items.nth(0).locator('[aria-hidden="true"]')).toHaveText(/^T3\s*Tramm\s*Kadriorg\s*kohe\s*hilisemat väljumist pole teada$/)
   await expect(items.nth(1).locator('[aria-hidden="true"]')).toHaveText(/^21\s*Buss\s*Landi\s*3 min\s*seejärel 17 min$/)
   await expect(items.nth(2)).toContainText(/kell \d{1,2}:\d\d/)
   await expect(items.nth(2)).not.toContainText(/kell 0\d:/)
   // The screen-reader sentence, one per row.
-  await expect(items.nth(0).locator('.row-sentence')).toHaveText('Tramm 3 suunas Kadriorg, kohe, hilisemat väljumist pole teada.')
+  await expect(items.nth(0).locator('.row-sentence')).toHaveText('Tramm T3 suunas Kadriorg, kohe, hilisemat väljumist pole teada.')
   await expect(items.nth(1).locator('.row-sentence')).toHaveText(
     'Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.',
   )
@@ -95,11 +95,11 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   await expectNoSeriousA11yViolations(page)
 
   // Opening the stop said the first departure once (decision D2).
-  await expect.poll(() => announcements(page).then((a) => a.at(-1))).toBe('Tramm 3 suunas Kadriorg, väljub kohe.')
+  await expect.poll(() => announcements(page).then((a) => a.at(-1))).toBe('Tramm T3 suunas Kadriorg, väljub kohe.')
 
   // Manual refresh names the first departure and keeps the list.
   await page.getByRole('button', { name: 'Uuenda' }).click()
-  await expect(page.getByRole('status')).toHaveText('Tramm 3 suunas Kadriorg, väljub kohe. Uuendatud.')
+  await expect(page.getByRole('status')).toHaveText('Tramm T3 suunas Kadriorg, väljub kohe. Uuendatud.')
   await expect(items).toHaveCount(3)
 
   // Back returns focus to the stop link that was activated.
@@ -110,7 +110,7 @@ test('nearby stops → stop details → back, with focus management', async ({ p
 
   const said = await announcements(page)
   expect(said.filter((s) => s.endsWith('leitud.'))).toHaveLength(1)
-  expect(said.filter((s) => s.startsWith('Tramm 3 suunas Kadriorg, väljub'))).toHaveLength(2)
+  expect(said.filter((s) => s.startsWith('Tramm T3 suunas Kadriorg, väljub'))).toHaveLength(2)
 })
 
 test('the hidden departure sentence has the same box as its row (touch exploration itself is a device check)', async ({

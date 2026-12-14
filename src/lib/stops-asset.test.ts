@@ -76,10 +76,10 @@ describe('committed public/stops.json', () => {
     expect(stops.filter((s) => s.liveId !== s.id && ids.has(s.liveId)).map((s) => `${s.id}→${s.liveId}`)).toEqual([])
   })
 
-  it('names trams without the GTFS T prefix', () => {
+  it('names trams as the city does, T1 to T6', () => {
     const trams = stops.flatMap((s) => s.lines.filter((l) => l.mode === 'tram').map((l) => l.name))
     expect(trams.length).toBeGreaterThan(0)
-    expect(trams.every((n) => /^\d+[A-Za-z]?$/.test(n))).toBe(true)
+    expect(trams.every((n) => /^T\d+[A-Za-z]?$/.test(n))).toBe(true)
   })
 })
 
@@ -115,9 +115,9 @@ describe('parseStopsAsset', () => {
   })
 
   it('reads [name, mode] pairs and the cut flag', () => {
-    const [stop] = parseStopsAsset(row([['4', 'tram'], ['5', 'bus']], true))
+    const [stop] = parseStopsAsset(row([['T4', 'tram'], ['5', 'bus']], true))
     expect(stop.lines).toEqual([
-      { name: '4', mode: 'tram' },
+      { name: 'T4', mode: 'tram' },
       { name: '5', mode: 'bus' },
     ])
     expect(stop.moreLines).toBe(true)
@@ -125,8 +125,8 @@ describe('parseStopsAsset', () => {
   })
 
   it('drops malformed line entries and treats a missing flag as false', () => {
-    const [stop] = parseStopsAsset(row([['4', 'tram'], '5', ['6'], [7, 'bus'], ['', 'bus'], null], undefined))
-    expect(stop.lines).toEqual([{ name: '4', mode: 'tram' }])
+    const [stop] = parseStopsAsset(row([['T4', 'tram'], '5', ['6'], [7, 'bus'], ['', 'bus'], null], undefined))
+    expect(stop.lines).toEqual([{ name: 'T4', mode: 'tram' }])
     expect(stop.moreLines).toBe(false)
   })
 

@@ -17,7 +17,7 @@
     - listitem: suunad, kuhu sellest peatusest sõidetakse;
     - listitem: kaugus sinust;
     - listitem: liinid, mis seal peatuvad.
-  - paragraph: "Näide: „Hobujaama, suunas Kopli, Tondi, 240 meetrit, trammid 1, 2, 3“."
+  - paragraph: "Näide: „Hobujaama, suunas Kopli, Tondi, 240 meetrit, trammid T1, T2, T3“."
   - paragraph: Sama nimega peatusi on sageli kaks, üks kummalgi pool teed. Õige peatuse tunned ära suuna järgi.
   - paragraph: Peale oma asukoha lubamist on lehel pealkirja järel lause, mis nimetab sulle kõige lähema peatuse. Näiteks „Lähim peatus Hobujaama, 60 meetrit.“ Selle järgi saad kontrollida, kas rakendus teab õigesti, kus sa oled.
   - paragraph: Kui oled oma asukohta vahetanud, vali nupp „Uuenda asukohta“. Rakendus leiab lähimad peatused uuesti.

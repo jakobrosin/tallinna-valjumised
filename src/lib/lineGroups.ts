@@ -6,12 +6,12 @@ export const MODE_ORDER: readonly string[] = ['tram', 'trol', 'bus', 'train']
 export interface LineGroup {
   /** Mode code as stored on the line ("tram", "trol", "bus", "train" or another code). */
   mode: string
-  /** Line names in natural order: "2" before "10", "24" before "24A". No duplicates. */
+  /** Line names in natural order: "2" before "10", "24" before "24A", "T2" before "T10". No duplicates. */
   lines: string[]
 }
 
 /**
- * Groups a stop's lines by mode for reading out, for example trams 1, 2, 3
+ * Groups a stop's lines by mode for reading out, for example trams T1, T2, T3
  * then buses 5, 67. Groups follow MODE_ORDER; unknown modes come last in
  * alphabetical order of their code. Wording is left to the i18n layer.
  */
@@ -35,20 +35,25 @@ function modeRank(mode: string): number {
   return i === -1 ? MODE_ORDER.length : i
 }
 
-const LEADING_NUMBER = /^(\d+)(.*)$/
+/** Letters before the number (the tram "T"), the number, then any suffix. */
+const LINE_NAME = /^(\D*)(\d+)(.*)$/
 
 /**
- * Natural order for line names: by the leading number first ("2" < "10"),
- * then a name with no suffix before one with a suffix ("24" < "24A" < "24B"),
- * and names without a leading number after all numbered ones.
+ * Natural order for line names. Names with a number come first: those with
+ * nothing before the number ("2", "24A"), then those with a letter prefix
+ * grouped by it ("T2", "T10"); within a prefix by the number ("2" < "10",
+ * "T2" < "T10"), then a name with no suffix before one with a suffix
+ * ("24" < "24A" < "24B"). Names with no digit at all come last.
  */
 export function compareLineNames(a: string, b: string): number {
-  const ma = LEADING_NUMBER.exec(a)
-  const mb = LEADING_NUMBER.exec(b)
+  const ma = LINE_NAME.exec(a)
+  const mb = LINE_NAME.exec(b)
   if (ma && mb) {
-    const diff = Number(ma[1]) - Number(mb[1])
+    const prefix = compareText(ma[1], mb[1])
+    if (prefix !== 0) return prefix
+    const diff = Number(ma[2]) - Number(mb[2])
     if (diff !== 0) return diff
-    return compareText(ma[2], mb[2]) || compareText(a, b)
+    return compareText(ma[3], mb[3]) || compareText(a, b)
   }
   if (ma) return -1
   if (mb) return 1

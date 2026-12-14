@@ -4,12 +4,12 @@
  * tested; scripts/update-stops.ts does the downloading and writing.
  */
 
-import { isTramRouteType, modeFromRouteType, publicLineName } from '../src/lib/lines.ts'
+import { modeFromRouteType, publicLineName } from '../src/lib/lines.ts'
 import type { LineMode } from '../src/lib/lines.ts'
 
 export const REQUIRED_COLUMNS = ['stop_id', 'stop_code', 'stop_name', 'stop_lat', 'stop_lon'] as const
 
-/** One line serving a stop: [public line name, mode code]. Example: ["4", "tram"]. */
+/** One line serving a stop: [public line name, mode code]. Example: ["T4", "tram"]. */
 export type CompactLine = [name: string, mode: LineMode]
 
 /**
@@ -30,7 +30,7 @@ export type CompactLine = [name: string, mode: LineMode]
  * final stop and stop_times where boarding is not allowed are not counted.
  *
  * Example (Lennujaam, December 2026):
- * ["138215", "13513-1", "Lennujaam", 59.41814, 24.79954, [["2", "tram"], ["4", "tram"]],
+ * ["138215", "13513-1", "Lennujaam", 59.41814, 24.79954, [["T2", "tram"], ["T4", "tram"]],
  *  ["Kopli", "Tondi", "Pärnu mnt depoo"], false, false, "708"]
  */
 export type CompactStop = [
@@ -210,7 +210,7 @@ export function enrichStops(
     const id = r[rh.route_id]?.trim()
     const short = r[rh.route_short_name]?.trim()
     const type = rh.route_type === undefined ? '' : (r[rh.route_type] ?? '').trim()
-    if (id && short) routeLine.set(id, `${modeFromRouteType(type)}\t${publicLineName(short, isTramRouteType(type))}`)
+    if (id && short) routeLine.set(id, `${modeFromRouteType(type)}\t${publicLineName(short)}`)
   }
 
   const tripRows = parseCsv(files.trips)

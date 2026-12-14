@@ -127,7 +127,7 @@ test('offline with data: the last update time stays, rows turn stale, Refresh tr
   await page.goto('/stop/1013')
   const list = page.getByRole('list', { name: 'Väljumised' })
   await expect(list).toBeVisible()
-  const open = 'Tramm 3 suunas Kadriorg, väljub kohe.'
+  const open = 'Tramm T3 suunas Kadriorg, väljub kohe.'
   await expect.poll(() => announcements(page)).toEqual([open])
   reachable = false
   await context.setOffline(true)
@@ -135,7 +135,7 @@ test('offline with data: the last update time stays, rows turn stale, Refresh tr
   await expect(page.locator('.update-status')).toHaveText(
     /Oled võrguühenduseta\. Andmed on aegunud\. Uuendatud kell \d{1,2}:\d\d\.$/,
   )
-  await expect(list.locator('.row-sentence').first()).toHaveText(/^Aegunud\. Tramm 3 suunas Kadriorg, plaani järgi kell \d{1,2}:\d\d, /)
+  await expect(list.locator('.row-sentence').first()).toHaveText(/^Aegunud\. Tramm T3 suunas Kadriorg, plaani järgi kell \d{1,2}:\d\d, /)
   await expect(list.locator('.departure-times').first()).toHaveText(/^Aegunud\. Plaani järgi kell \d{1,2}:\d\d,/)
   // Announced only once it has lasted about 5 seconds (plan item 2.2).
   await page.waitForTimeout(3500)
@@ -151,16 +151,16 @@ test('offline with data: the last update time stays, rows turn stale, Refresh tr
   // success brings back the live form (plan item 2.1).
   reachable = true
   await refresh.click()
-  await expect(page.getByRole('status')).toHaveText('Tramm 3 suunas Kadriorg, väljub kohe. Uuendatud.')
+  await expect(page.getByRole('status')).toHaveText('Tramm T3 suunas Kadriorg, väljub kohe. Uuendatud.')
   await expect(page.locator('.update-status')).toHaveText(/Reaalajas\. Uuendatud just praegu\.$/)
-  await expect(list.locator('.row-sentence').first()).toHaveText(/^Tramm 3 suunas Kadriorg, kohe/)
+  await expect(list.locator('.row-sentence').first()).toHaveText(/^Tramm T3 suunas Kadriorg, kohe/)
   await context.setOffline(false)
   await page.waitForTimeout(500)
   expect(await announcements(page)).toEqual([
     open,
     'Reaalajas andmed pole enam saadaval.',
     'Oled võrguühenduseta. Väljumisi ei saa praegu uuendada.',
-    'Tramm 3 suunas Kadriorg, väljub kohe. Uuendatud.',
+    'Tramm T3 suunas Kadriorg, väljub kohe. Uuendatud.',
   ])
 })
 
@@ -255,7 +255,7 @@ test('stop list failed on a stop address: "Proovi uuesti" there too, and success
   await expect(page).toHaveTitle(/^Astri/)
   await expect
     .poll(() => announcements(page))
-    .toEqual(['Peatuste nimekirja ei õnnestunud laadida.', 'Tramm 3 suunas Kadriorg, väljub kohe.'])
+    .toEqual(['Peatuste nimekirja ei õnnestunud laadida.', 'Tramm T3 suunas Kadriorg, väljub kohe.'])
 })
 
 /** Fails every stop list request while `failing()` says so; once it lets one through, that one is held back `delayMs`. */

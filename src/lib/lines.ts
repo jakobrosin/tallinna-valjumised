@@ -3,15 +3,17 @@
  * build-time GTFS script and the live-feed adapter so the stop list and the
  * departures never disagree.
  *
- * Tallinn's GTFS names tram routes "T1"…"T6" (route_type 900) and the live
- * feed sends the same "T4" with mode "tram". Riders, signs and the city's
- * own timetables say "tramm 4", so the prefix is dropped and the mode word
- * carries the meaning.
+ * The rule (Jakob, 14 December 2026): a line is called by the city's own
+ * name, unchanged apart from surrounding spaces. Tallinn named its lines so
+ * that no two share a name across modes: buses are plain numbers (1 to 6
+ * included), trolleybuses 72 and 81 to 85, and trams T1 to T6. The GTFS
+ * route_short_name and the live feed both send "T4" for tram 4, so the app
+ * shows and speaks "tramm T4". Until this date the T was dropped, on the
+ * unverified assumption that signs said "tramm 4"; a Tallinn rider corrected
+ * that, and without the T a tram would share its name with a bus.
  */
-export function publicLineName(shortName: string, isTram: boolean): string {
-  const name = shortName.trim()
-  if (isTram && /^T\d+[A-Za-z]?$/.test(name)) return name.slice(1)
-  return name
+export function publicLineName(shortName: string): string {
+  return shortName.trim()
 }
 
 /**
@@ -39,9 +41,4 @@ export function modeFromRouteType(routeType: string): LineMode {
   if (n === 3 || (n >= 700 && n <= 799)) return 'bus'
   if (n === 2 || (n >= 100 && n <= 199)) return 'train'
   return 'other'
-}
-
-/** True for GTFS tram route types (900 to 999 extended, 0 basic). */
-export function isTramRouteType(routeType: string): boolean {
-  return modeFromRouteType(routeType) === 'tram'
 }
