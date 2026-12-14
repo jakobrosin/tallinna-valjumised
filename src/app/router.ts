@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Route = { view: 'home' } | { view: 'stop'; stopId: string } | { view: 'manual' }
 
-/** The manual page's path segment (Jakob, 12 December 2026). */
+/** The manual page's path segment. */
 const MANUAL_SEGMENT = 'juhend'
 
 /** Deployment base path, always with a trailing slash (e.g. "/" or "/repo/"). */

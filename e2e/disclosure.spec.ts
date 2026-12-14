@@ -16,7 +16,7 @@ import {
 } from './helpers.ts'
 
 /**
- * Jakob's decisions of 12 December 2026: no skip link and no banner, so the
+ * The first screen's structure: no skip link and no banner, so the
  * level-one heading is the first thing on the first screen (Back, then the
  * heading, on a stop page); search behind a disclosure button, "Otsi
  * peatust", above the nearby list; the location button says "Näita minule
@@ -42,7 +42,7 @@ async function expectNoSkipLinkOrBanner(page: Page) {
   await expect(page.getByRole('link', { name: 'Liigu põhisisu juurde' })).toHaveCount(0)
 }
 
-test.describe('reading order (12 December 2026)', () => {
+test.describe('reading order', () => {
   test('first screen: the level-one heading is the first element, then the location button and the search disclosure', async ({
     page,
   }) => {
@@ -308,7 +308,7 @@ test.describe('the search disclosure', () => {
   })
 })
 
-test.describe('Escape closes the open search (Jakob, 12 December 2026)', () => {
+test.describe('Escape closes the open search', () => {
   /** Opens the search, types "Kalev" and waits for its one count announcement. */
   async function openWithKalev(page: Page) {
     await recordAnnouncements(page)
@@ -376,7 +376,7 @@ test.describe('Escape closes the open search (Jakob, 12 December 2026)', () => {
   })
 })
 
-test.describe('the landmark sentence (12 December 2026)', () => {
+test.describe('the landmark sentence', () => {
   test('absent before a location; after it, a paragraph between the heading and the button, never announced', async ({
     page,
   }) => {

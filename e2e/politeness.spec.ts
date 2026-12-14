@@ -10,7 +10,7 @@ import {
 } from './helpers.ts'
 
 /**
- * How hard the stop page leans on the city's live feed (DESIGN.md section 8),
+ * How hard the stop page leans on the city's live feed,
  * measured with Playwright's clock: the page's timers and Date are faked,
  * the routed network answers in real time, so the clock is advanced in
  * short steps with a real pause after each for requests and renders.

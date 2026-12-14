@@ -25,7 +25,7 @@ export default function App() {
    * has not closed it, so coming Back to a search result finds it open.
    */
   const [searchOpen, setSearchOpen] = useState(false)
-  /** The last search count announced for `query`; kept here so returning home does not repeat it (plan item 2.6). */
+  /** The last search count announced for `query`; kept here so returning home does not repeat it. */
   const lastSearchSentence = useRef<string | null>(null)
   const lastSearchAnnouncement = useMemo<SearchMemory>(
     () => ({
@@ -66,8 +66,8 @@ export default function App() {
   // Focus management for client-side navigation: new h1; on returning from
   // the manual, the footer link that opened it; on returning home from a
   // stop, the stop link that was activated. Once per navigation: the stop
-  // list arriving later must not pull focus back to the heading (plan item
-  // 2.9); the placeholder case is handled by the effect below.
+  // list arriving later must not pull focus back to the heading; the
+  // placeholder case is handled by the effect below.
   useEffect(() => {
     if (!navigated || focusedNavigation.current === navigationSeq) return
     focusedNavigation.current = navigationSeq
@@ -133,7 +133,7 @@ export default function App() {
 
   // The history entry itself says whether it was pushed from home, so after
   // a reload, or Back then Forward, Back still goes back to that home entry
-  // instead of adding a second one (plan item 2.7). A cold deep link has no
+  // instead of adding a second one. A cold deep link has no
   // mark: the home page replaces it.
   const onBack = () => {
     if (currentHistoryState().fromHome) window.history.back()
@@ -186,7 +186,7 @@ export default function App() {
 
   return (
     <>
-      {/* No skip link and no banner before main (Jakob, 12 December 2026): the level-one heading, or the Back link and then the heading, comes first. */}
+      {/* No skip link and no banner before main: the level-one heading, or the Back link and then the heading, comes first, so a screen reader starts on the page's subject. */}
       <main
         className="main"
         onFocus={() => {
@@ -238,7 +238,7 @@ function StopPlaceholder({
 
 /**
  * The stop route when the stop list failed to load: the failure as the
- * heading and a real "Proovi uuesti" button (decision D6), because the
+ * heading and a real "Proovi uuesti" button, because the
  * Home Screen app has no reload. A failed retry is announced through this
  * placeholder's own status region. A successful one replaces the
  * placeholder with the stop page (or the unknown-stop placeholder); the

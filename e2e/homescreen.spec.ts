@@ -11,7 +11,7 @@ test('the Home Screen name, and status bar colours that match the top of the pag
     'content',
     '#0f1115',
   )
-  // There is no header since 12 December 2026, so the top of every screen is the page itself:
+  // There is no header, so the top of every screen is the page itself:
   // each theme colour is the body's background in that scheme, and nothing at the top of the
   // page paints a different one.
   const top = () =>
@@ -35,6 +35,6 @@ test('the Home Screen name, and status bar colours that match the top of the pag
   const manifest = await (await request.get(href ?? '/manifest.webmanifest')).json()
   expect(manifest.short_name).toBe('Tallinna väljumised')
   expect(manifest.theme_color).toBe('#f4f6fa')
-  // The launch screen takes the light page colour too (DESIGN.md 17.3).
+  // The launch screen takes the light page colour too.
   expect(manifest.background_color).toBe('#f4f6fa')
 })

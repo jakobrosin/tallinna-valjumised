@@ -15,7 +15,7 @@ const sentence = (lat: number, lon: number, approximate = false) => {
   return l && et.nearby.nearestStop(l.name, l.distance)
 }
 
-describe('the landmark sentence names the nearest stop (Jakob, 12 December 2026)', () => {
+describe('the landmark sentence names the nearest stop', () => {
   it('names the same stop as the first link of the nearby list, with its rounded distance', () => {
     const nearby = nearbyFrom(59.4373, 24.7581) // beside Hobujaama
     const landmark = nearestLandmark(nearby, false)

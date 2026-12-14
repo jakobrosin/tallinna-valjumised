@@ -7,9 +7,9 @@ import type { DepartureRow } from '../lib/departures'
  * row ("Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.");
  * the visible block is hidden from them so a row is one swipe on iOS, not
  * four. The sentence is laid over the whole row with zero opacity, so touch
- * exploration finds it anywhere on the row (plan item A17).
+ * exploration finds it anywhere on the row.
  *
- * The visible block (DESIGN.md 17.7): the line box, the mode word, then a
+ * The visible block: the line box, the mode word, then a
  * line holding the destination and, while live, the next departure, then
  * the following departure, or while stale the one stale sentence. Wide rows
  * put the box beside the line and the mode word under the destination with

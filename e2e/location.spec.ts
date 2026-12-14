@@ -27,7 +27,7 @@ const HERE = { ...CENTRAL_TALLINN, accuracy: 20 }
 
 /**
  * True when the nearby section holds the stop list alone, named by the page heading: the list has
- * no heading of its own (Jakob, 13 December 2026) and no paragraph before it.
+ * no heading of its own and no paragraph before it.
  */
 async function listStandsAlone(page: Page): Promise<boolean> {
   return page.getByRole('list', { name: 'Lähimad peatused' }).evaluate((list) => {
@@ -50,7 +50,7 @@ test('approximate location: no notice paragraph, "umbes" distances and the count
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
   const list = page.getByRole('list', { name: 'Lähimad peatused' })
   await expect(list).toBeVisible()
-  // Jakob, 12 and 13 December 2026: no paragraph and no heading before the list.
+  // No paragraph and no heading before the list.
   await expect(page.getByText('Asukoht on ligikaudne, seega')).toHaveCount(0)
   expect(await listStandsAlone(page)).toBe(true)
   await expect(page.getByText(/^Lähim peatus .+, umbes \d+ meetrit\.$/)).toBeVisible()
@@ -134,7 +134,7 @@ test('in the iPhone Home Screen app the denied text points to the phone settings
   )
 })
 
-test.describe('decision D1: focus after the first successful location', () => {
+test.describe('focus after the first successful location', () => {
   test('moves to the nearest stop link, and the count is still announced once', async ({ page }) => {
     await scriptGeolocation(page, [HERE])
     await recordAnnouncements(page)
@@ -273,7 +273,7 @@ test.describe('decision D1: focus after the first successful location', () => {
   })
 })
 
-test.describe('decision D9: location accuracy', () => {
+test.describe('location accuracy', () => {
   test('high accuracy; a cached position only on the first press, a fresh one for "Uuenda asukohta"', async ({
     page,
   }) => {
@@ -305,7 +305,7 @@ test.describe('decision D9: location accuracy', () => {
   })
 })
 
-test('stop links end cut directions with "ja teised" (decision D8)', async ({ page }) => {
+test('stop links end cut directions with "ja teised"', async ({ page }) => {
   await mockSiri(page)
   await page.goto('/')
   await (await openSearch(page)).fill('Vabaduse väljak')
@@ -316,7 +316,7 @@ test('stop links end cut directions with "ja teised" (decision D8)', async ({ pa
   expect(
     labels.filter((l) => l.startsWith('Vabaduse väljak, suunas Väike-Õismäe, Pelguranna, Landi ja teised, bussid 3, 9, 16, 21, 41, 46')),
   ).toHaveLength(1)
-  // A cut line list ends with "ja veel" instead (Jakob, 12 December 2026); stop 1280 has both cut.
+  // A cut line list ends with "ja veel" instead; stop 1280 has both cut.
   expect(labels).toContain('Vabaduse väljak, suunas Priisle, Kaubamaja, Seli ja teised, trollid 81, 83, bussid 35, 40, 42, 67 ja veel')
   expect(labels.filter((l) => / ja veel, /.test(l) || / ja teised$/.test(l))).toEqual([])
 })

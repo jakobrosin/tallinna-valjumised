@@ -1,5 +1,5 @@
 /**
- * Distance rounding for the stop link (DESIGN.md section 7.1). The wording
+ * Distance rounding for the stop link. The wording
  * lives in the i18n layer; this decides only the numbers, so the rules are
  * testable without any language.
  */
@@ -7,9 +7,9 @@
 /**
  * A reported accuracy worse than this many metres makes the location
  * approximate: distances say "umbes" and are rounded to 100 metres, and the
- * notice is shown. 100 metres since 12 December 2026 (decision D9; it was
- * 500), because a fix good to 65 metres can swap the two sides of a street.
- * To be tuned at a real stop on the device.
+ * count announcement ends with "Asukoht on ligikaudne.". 100 metres rather
+ * than more, because a fix good to 65 metres can swap the two sides of a
+ * street. To be tuned at a real stop on a device.
  */
 export const APPROXIMATE_ACCURACY_METRES = 100
 

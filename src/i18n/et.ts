@@ -6,7 +6,7 @@
  * and no abbreviations; "min" appears only in visible text that is hidden
  * from assistive technology.
  *
- * Word order (Jakob, 12 December 2026): an announcement or a data sentence
+ * Word order: an announcement or a data sentence
  * gives the important information first and the framing words after it.
  * "Buss 21 suunas Landi, väljub 3 minuti pärast", not "Esimesena
  * buss 21 …"; "12 peatust leitud", not "Leidsin 12 peatust". A state word
@@ -61,7 +61,7 @@ function updatedAgo(seconds: number): string {
 
 /**
  * "trammid T1, T2, T3, bussid 5, 67 ja veel"; empty when there are no lines.
- * A cut line list ends with "ja veel" (Jakob, 12 December 2026); cut
+ * A cut line list ends with "ja veel"; cut
  * directions keep "ja teised".
  */
 function linesText(groups: readonly LineGroup[], more: boolean): string {
@@ -74,8 +74,8 @@ function linesText(groups: readonly LineGroup[], more: boolean): string {
 }
 
 /**
- * "suunas Kopli, Ülemiste"; "ja teised" ends it when the stored list was cut
- * (decision D8): "suunas Väike-Õismäe, Pelguranna, Landi ja teised". Empty
+ * "suunas Kopli, Ülemiste"; "ja teised" ends it when the stored list was cut:
+ * "suunas Väike-Õismäe, Pelguranna, Landi ja teised". Empty
  * when there are none.
  */
 function directionsText(directions: readonly string[], more = false): string {
@@ -92,7 +92,7 @@ function firstDeparture(row: DepartureRow): string {
  * Spoken arrival while live: "kohe", "3 minuti pärast", "kell 18:40", with
  * "graafiku järgi" for schedule-only. The qualifier is said once per row:
  * when the first arrival already carried it, the following one omits it
- * (DESIGN.md 4.2: "graafiku järgi 3 minuti pärast, seejärel 17 minuti pärast").
+ * ("graafiku järgi 3 minuti pärast, seejärel 17 minuti pärast").
  */
 function arrivalSpoken(a: ArrivalView, alreadySaid = false): string {
   const core = a.kind === 'now' ? 'kohe' : a.kind === 'minutes' ? `${a.minutes} minuti pärast` : `kell ${a.hhmm}`
@@ -101,7 +101,7 @@ function arrivalSpoken(a: ArrivalView, alreadySaid = false): string {
 
 /**
  * A visible live arrival split into the parts the row draws in different
- * sizes (DESIGN.md 17.7): "graafiku järgi" (`qualifier`), "kell"
+ * sizes: "graafiku järgi" (`qualifier`), "kell"
  * (`prefix`), the figure "3", "kohe" or "18:40", and "min" (`unit`). Joined
  * with single spaces the parts are exactly the visible text, so the split
  * adds and removes no word. Hidden from assistive technology like the rest
@@ -144,7 +144,7 @@ function staleFollowing(a: ArrivalView, alreadySaid: boolean): string {
 const APP_NAME = 'Tallinna väljumised'
 
 /**
- * "240 meetrit", "1,4 kilomeetrit", "umbes 200 meetrit" (decision D7).
+ * "240 meetrit", "1,4 kilomeetrit", "umbes 200 meetrit".
  * The rounding never gives fewer than 10 metres or a whole "1" without a
  * decimal, so the partitive singular after the number is right for every
  * value the function can receive, "1,0 kilomeetrit" included.
@@ -168,19 +168,18 @@ export const et = {
   back: 'Tagasi',
   /** index.html holds a static copy of this word for the moment before the app has started; change both together. */
   loading: 'Laen',
-  /** The build date (decision D10): "Versioon 12. detsember 2026", no leading zero. */
+  /** The build date: "Versioon 12. detsember 2026", no leading zero. */
   version: versionText,
   /**
    * The footer at the end of every screen: the app name first, then the
-   * build date, "Tallinna väljumised. Versioon 12. detsember 2026" (Jakob,
-   * 12 December 2026: no banner before the heading, so the name moved
-   * here). Without a build date, the name alone with its full stop.
+   * build date, "Tallinna väljumised. Versioon 12. detsember 2026". There is
+   * no banner before the heading, so the name is here. Without a build date, the name alone with its full stop.
    */
   footer: (date: CalendarDate | null) =>
     date ? `${APP_NAME}. ${versionText(date)}` : `${APP_NAME}.`,
 
   /**
-   * The user manual (Jakob, 12 December 2026). The page's text itself comes
+   * The user manual. The page's text itself comes
    * from README.md between its markers (src/lib/manual.ts); only the heading,
    * the title and the footer link live here. The README's own "##" heading
    * must say the same as `title` (src/lib/manual.test.ts checks it).
@@ -194,7 +193,7 @@ export const et = {
   },
 
   /**
-   * The changelog, „Muudatuste logi“ (Jakob, 12 December 2026), shown on the
+   * The changelog, „Muudatuste logi“, shown on the
    * manual page after the manual. The releases themselves come from
    * CHANGELOG.md (src/lib/changelog.ts); only the page's own words live here.
    */
@@ -225,15 +224,15 @@ export const et = {
     title: 'Lähimad peatused',
     documentTitle: 'Lähimad peatused – Tallinna väljumised',
     /**
-     * The location button before any location (Jakob, 12 December 2026). No
-     * explanation paragraph precedes it any more: a paragraph and a button
+     * The location button before any location. No
+     * explanation paragraph precedes it: a paragraph and a button
      * saying the same thing cost two swipes. The position still never leaves
      * the device.
      */
     showNearby: 'Näita minule lähimaid peatuseid',
     /**
-     * Above the location button once a position is known (Jakob, 12 December
-     * 2026): where the app thinks the person is, with the nearest stop as the
+     * Above the location button once a position is known:
+     * where the app thinks the person is, with the nearest stop as the
      * landmark. "Lähim peatus Hobujaama, 60 meetrit." The name stays in the
      * provider's dictionary form, so the sentence never needs to inflect it;
      * the distance uses the stop link's words. Plain text, never announced.
@@ -242,8 +241,8 @@ export const et = {
     updateLocation: 'Uuenda asukohta',
     requesting: 'Määran asukohta',
     /**
-     * The disclosure button that shows and hides the search (Jakob, 12
-     * December 2026). It names the task, so the field inside says what to
+     * The disclosure button that shows and hides the search. It names
+     * the task, so the field inside says what to
      * type instead of repeating it.
      */
     searchToggle: 'Otsi peatust',
@@ -251,7 +250,7 @@ export const et = {
     searchLabel: 'Peatuse nimi',
     searchHint: 'Sisesta osa peatuse nimest, näiteks „Vabaduse“ või „tee“.',
     /**
-     * The results heading is the count (decision D5): "12 peatust leitud",
+     * The results heading is the count: "12 peatust leitud",
      * "1 peatus leitud", "Üle 20 peatuse leitud", "Selle nimega peatust ei
      * leitud". It also names the result list.
      */
@@ -322,7 +321,7 @@ export const et = {
   stop: {
     /**
      * "Vabaduse väljak, suunas Väike-Õismäe, Pelguranna – Tallinna
-     * väljumised", with the first two directions (decision D8); 68 stops
+     * väljumised", with the first two directions; 68 stops
      * would share a title with only one.
      */
     documentTitle: (stopName: string, directions: readonly string[] = []) =>
@@ -335,7 +334,7 @@ export const et = {
      * teised" when cut), or else the lines with a capital, or nothing. With
      * `withLines`, because another platform has the same name and the same
      * directions, the lines follow the directions: "Suunas Viru keskus,
-     * Balti jaam. Bussid 21, 41." (decision D8).
+     * Balti jaam. Bussid 21, 41."
      */
     identity: (
       directions: readonly string[],
@@ -396,7 +395,7 @@ export const et = {
         ? 'Uuendamine on peatatud. Jätkamiseks vajuta Uuenda.'
         : `Uuendamine on peatatud. Uuendatud kell ${hmm}. Jätkamiseks vajuta Uuenda.`,
     /**
-     * Announced once when the page's first departures arrive (decision D2):
+     * Announced once when the page's first departures arrive:
      * "Buss 21 suunas Landi, väljub 3 minuti pärast.", with the
      * row's arrival forms: "kohe", "kell 18:40", "graafiku järgi 3 minuti
      * pärast".
@@ -428,7 +427,7 @@ export const et = {
     /**
      * The visible times of a row in two texts: the next arrival and the rest.
      * While live, each also comes in parts so the row can draw the figure
-     * large and the words around it smaller (DESIGN.md 17.7): `nextParts`,
+     * large and the words around it smaller: `nextParts`,
      * and `afterParts` with its lead word "seejärel" (null when there is no
      * later departure). Stale rows have no parts; their text is one sentence.
      */

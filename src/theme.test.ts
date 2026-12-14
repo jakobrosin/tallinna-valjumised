@@ -1,15 +1,14 @@
 // @vitest-environment node
 /**
  * Checks src/index.css without a browser:
- * - the WCAG contrast of every colour pair of DESIGN.md 17.13, in the light
+ * - the WCAG contrast of every colour pair the pages use, in the light
  *   scheme and in the dark one, so a token change that breaks contrast fails
- *   here (axe cannot test a field's border, WCAG 1.4.11, plan item 2.12);
- * - that colours, text sizes and spacing come only from the token blocks
- *   (17.14 check 3), with each exception named and its reason given;
- * - that the theme colours and the manifest follow the page colour (17.14
- *   check 14);
+ *   here (axe cannot test a field's border, WCAG 1.4.11);
+ * - that colours, text sizes and spacing come only from the token blocks,
+ *   with each exception named and its reason given;
+ * - that the theme colours and the manifest follow the page colour;
  * - that the departure row's wide or stacked switch is 17 times the body
- *   size (17.7).
+ *   size.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -50,48 +49,48 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** Text on a background: 4.5 to 1 in both schemes (WCAG 1.4.3), held at 4.5 even for large text. Pairs 1 to 10 of 17.13. */
+/** Text on a background: 4.5 to 1 in both schemes (WCAG 1.4.3), held at 4.5 even for large text. */
 const TEXT_PAIRS: [fg: string, bg: string, where: string][] = [
-  ['--fg', '--bg', '1, headings, the landmark sentence, the manual, bold status text'],
-  ['--fg', '--panel', '2, stop names, destinations, stale row text, empty-state text, field text'],
-  ['--fg', '--panel-hover', '3, a stop name under a hovering pointer'],
-  ['--muted', '--bg', '4, the status line and its visible copy, the hint, the truncation notice, the footer version line'],
-  ['--muted', '--panel', '5, stop link details, the mode word, the following departure, "graafiku järgi"'],
-  ['--muted', '--panel-hover', '6, stop link details under a hovering pointer'],
-  ['--accent', '--bg', '7, "Tagasi", "Kasutusjuhend", the jump link, secondary button labels, links in the manual'],
-  ['--accent', '--panel', '8, a link or button later placed in a panel'],
-  ['--accent-fg', '--accent', '9, the primary button label and the line number in its box'],
-  ['--error', '--bg', '10, location and stop list errors'],
-  ['--error', '--panel', '10, an error placed on a panel'],
+  ['--fg', '--bg', 'headings, the landmark sentence, the manual, bold status text'],
+  ['--fg', '--panel', 'stop names, destinations, stale row text, empty-state text, field text'],
+  ['--fg', '--panel-hover', 'a stop name under a hovering pointer'],
+  ['--muted', '--bg', 'the status line and its visible copy, the hint, the truncation notice, the footer version line'],
+  ['--muted', '--panel', 'stop link details, the mode word, the following departure, "graafiku järgi"'],
+  ['--muted', '--panel-hover', 'stop link details under a hovering pointer'],
+  ['--accent', '--bg', '"Tagasi", "Kasutusjuhend", the jump link, secondary button labels, links in the manual'],
+  ['--accent', '--panel', 'a link or button later placed in a panel'],
+  ['--accent-fg', '--accent', 'the primary button label and the line number in its box'],
+  ['--error', '--bg', 'location and stop list errors'],
+  ['--error', '--panel', 'an error placed on a panel'],
 ]
 
-/** Boundaries of controls and focus indicators: 3 to 1 in both schemes (WCAG 1.4.11). Pairs 11 to 16 of 17.13. */
+/** Boundaries of controls and focus indicators: 3 to 1 in both schemes (WCAG 1.4.11). */
 const BOUNDARY_PAIRS: [fg: string, bg: string, where: string][] = [
-  ['--control-border', '--bg', '11, the search field edge against the page'],
-  ['--control-border', '--panel', '12, the search field edge against its own fill'],
-  ['--accent', '--bg', '13, secondary button outlines, the disclosure triangle, the primary button fill against the page'],
-  ['--focus', '--bg', '14, the focus ring on the page'],
-  ['--focus', '--panel', '15, the focus ring on a panel'],
-  ['--focus', '--panel-hover', '16, the focus ring beside a stop link under a hovering pointer'],
+  ['--control-border', '--bg', 'the search field edge against the page'],
+  ['--control-border', '--panel', 'the search field edge against its own fill'],
+  ['--accent', '--bg', 'secondary button outlines, the disclosure triangle, the primary button fill against the page'],
+  ['--focus', '--bg', 'the focus ring on the page'],
+  ['--focus', '--panel', 'the focus ring on a panel'],
+  ['--focus', '--panel-hover', 'the focus ring beside a stop link under a hovering pointer'],
 ]
 
-/** The two bands of the focus ring against each other (W3C technique C40): 9 to 1. Pair 17 of 17.13. */
+/** The two bands of the focus ring against each other (W3C technique C40): 9 to 1. */
 const FOCUS_BANDS: [outer: string, inner: string] = ['--focus', '--focus-inner']
 
 /**
- * Recorded with no threshold (17.13): no meaning depends on them. Kept here
+ * Recorded with no threshold: no meaning depends on them. Kept here
  * so a reader sees the values, and so they stay distinguishable at all.
  */
 const DECORATIVE_PAIRS: [a: string, b: string, where: string][] = [
   ['--border', '--panel', 'hairline on a panel'],
   ['--border', '--bg', 'panel edge and footer line on the page'],
   ['--panel', '--bg', 'a panel on the page'],
-  ['--accent', '--panel', 'the line box fill on its row (the number inside it is pair 9)'],
+  ['--accent', '--panel', 'the line box fill on its row (the number inside it is a text pair)'],
 ]
 
 describe('colour tokens in src/index.css', () => {
   const all = schemes()
-  it('parses both schemes, with every role of 17.3', () => {
+  it('parses both schemes, with every colour role', () => {
     for (const role of [
       '--bg',
       '--panel',
@@ -110,10 +109,10 @@ describe('colour tokens in src/index.css', () => {
       expect(all.dark[role], role).toMatch(/^#[0-9a-f]{6}$/)
     }
     expect(all.dark['--control-border']).not.toBe(all.light['--control-border'])
-    // --surface was renamed --panel-hover (17.13).
+    // --surface was renamed --panel-hover.
     expect(all.light['--surface']).toBeUndefined()
   })
-  it('has the approved values of 17.3', () => {
+  it('has the chosen token values', () => {
     expect(all.light).toMatchObject({ '--bg': '#f4f6fa', '--panel': '#ffffff', '--panel-hover': '#e9edf4', '--muted': '#4a5263' })
     expect(all.dark).toMatchObject({ '--bg': '#0f1115', '--panel': '#1b1e25', '--panel-hover': '#262a33', '--focus-inner': '#0f1115' })
   })
@@ -149,8 +148,8 @@ describe('colour tokens in src/index.css', () => {
     })
   }
 
-  it('matches the figures computed for approval in 17.13, light then dark, to the first decimal', () => {
-    // 17.13 lists one decimal, cut rather than rounded in places (5.25 is given as 5.2), so 0.06 either way.
+  it('matches the recorded contrast figures, light then dark, to the first decimal', () => {
+    // The figures have one decimal, cut rather than rounded in places (5.25 is given as 5.2), so 0.06 either way.
     const FIGURES: [a: string, b: string, light: number, dark: number][] = [
       ['--fg', '--bg', 16.1, 16.6],
       ['--fg', '--panel', 17.4, 14.6],
@@ -177,7 +176,7 @@ describe('colour tokens in src/index.css', () => {
     }
   })
 
-  it('gives the status bar the page background, the top surface of every screen (no header since 12 December 2026)', () => {
+  it('gives the status bar the page background, the top surface of every screen (there is no header)', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8')
     const meta = (scheme: string) =>
       new RegExp(`<meta name="theme-color" content="(#[0-9a-f]{6})" media="\\(prefers-color-scheme: ${scheme}\\)"`).exec(html)?.[1]
@@ -185,7 +184,7 @@ describe('colour tokens in src/index.css', () => {
     expect(meta('dark')).toBe(all.dark['--bg'])
     const vite = readFileSync(resolve(__dirname, '../vite.config.ts'), 'utf8')
     expect(/theme_color: '(#[0-9a-f]{6})'/.exec(vite)?.[1]).toBe(all.light['--bg'])
-    // The Home Screen launch screen takes the page colour too (17.3, 17.14 check 14).
+    // The Home Screen launch screen takes the page colour too.
     expect(/background_color: '(#[0-9a-f]{6})'/.exec(vite)?.[1]).toBe(all.light['--bg'])
   })
   it('computes the reference values right', () => {
@@ -221,7 +220,7 @@ const NAMED_COLOURS =
 
 const SPACING_PROPERTY = /^(margin|padding|gap|row-gap|column-gap)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/
 const SPACE_TERM = /^(0|auto|var\(--space-[1-8]\)|var\(--inset\))$/
-/** The safe-area additions of 17.5: a space token plus the device's inset. */
+/** The safe-area additions: a space token plus the device's inset. */
 const SAFE_AREA_TERM = /^calc\((var\(--space-[1-8]\) \+ )+env\(safe-area-inset-(top|bottom)\)\)$/
 
 /** A value split at the spaces outside parentheses: "calc(a + b) var(--x)" gives two terms. */
@@ -242,7 +241,7 @@ function topLevelTerms(value: string): string[] {
 }
 
 /**
- * The exceptions to "tokens only", each with its reason (17.14 check 3).
+ * The exceptions to "tokens only", each with its reason.
  * Focus offsets, border widths and the triangles' sizes are not colours,
  * text sizes or spacing and are not checked at all.
  */
@@ -258,11 +257,11 @@ const FONT_SIZE_EXCEPTIONS: { where: string; value: string; reason: string }[] =
   {
     where: '.search-section input',
     value: 'max(16px, var(--text-body))',
-    reason: 'the field keeps a 16 pixel floor so iOS never zooms the page when it takes focus (17.3)',
+    reason: 'the field keeps a 16 pixel floor so iOS never zooms the page when it takes focus',
   },
 ]
 
-describe('tokens only (DESIGN.md 17.14, check 3)', () => {
+describe('tokens only', () => {
   const decls = declarations()
   it('finds the declarations outside the token blocks', () => {
     expect(decls.length).toBeGreaterThan(100)
@@ -302,7 +301,7 @@ describe('tokens only (DESIGN.md 17.14, check 3)', () => {
   })
 })
 
-describe('the departure row form (DESIGN.md 17.7)', () => {
+describe('the departure row form', () => {
   it('switches to the wide form at 17 times the body size, written in rem so it follows the iOS text size', () => {
     const body = /--text-body:\s*([\d.]+)rem;/.exec(withoutComments)?.[1]
     const threshold = /@container departure \(min-width: ([\d.]+)rem\)/.exec(withoutComments)?.[1]

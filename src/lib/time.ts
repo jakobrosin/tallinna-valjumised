@@ -85,7 +85,7 @@ export type ArrivalDisplay =
   | { kind: 'clock'; hhmm: string }
 
 /**
- * Presentation rule from the PRD: ≤60 s → "Now"; otherwise whole minutes
+ * Presentation rule: ≤60 s → "Now"; otherwise whole minutes
  * rounded up; ≥60 min → local clock time. The hour test uses the rounded
  * minutes, so 3541 to 3599 seconds (which round up to 60) show the clock
  * time and never "60 minuti pärast".

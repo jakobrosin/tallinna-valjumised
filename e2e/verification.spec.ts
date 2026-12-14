@@ -13,8 +13,8 @@ import {
 } from './helpers.ts'
 
 /**
- * Tester's verification of the DESIGN.md "proposed" items against the
- * built app (sections 3, 4, 7, 8 and the answers in section 15). Uses the
+ * Checks of the first screen, search, the stop page and the footer against
+ * the built app, with the expected wording written out by hand. Uses the
  * real public/stops.json (schema 4) and live-feed bodies in the real shape.
  * Every primary state is also audited with axe in light, dark and at a
  * 200 percent root font on a 320 pixel viewport (findings are soft, so one
@@ -36,7 +36,7 @@ function metresBetween(lat1: number, lon1: number, lat2: number, lon2: number): 
   return 2 * r * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-/** DESIGN.md 7.1 distance wording, written from the design text, not from the code. */
+/** The distance wording, written out from the rule in words, not from the code. */
 function distanceWords(m: number, approximate: boolean): string {
   const step = approximate ? 100 : 10
   const rounded = Math.max(step, Math.round(m / step) * step)
@@ -46,8 +46,8 @@ function distanceWords(m: number, approximate: boolean): string {
 }
 
 /**
- * DESIGN.md 3.2 names for search results (no distance), written out by hand from stops.json.
- * Directions that were cut end with "ja teised" (decision D8), cut lines with "ja veel" (Jakob, 12 December 2026).
+ * Names of search results (no distance), written out by hand from stops.json.
+ * Directions that were cut end with "ja teised", cut lines with "ja veel".
  */
 const SEARCH_NAMES: Record<string, { before: string; lines: string }> = {
   '1280': {
@@ -210,7 +210,7 @@ async function chromeAx(page: Page, selector: string) {
 // ---------------------------------------------------------------- 1. stop links
 
 test.describe('1. stop links', () => {
-  test('search results: name matches DESIGN.md 3.2 exactly, in Playwright and Chrome, and the visible parts say the same', async ({ page }, testInfo) => {
+  test('search results: name matches the written-out names exactly, in Playwright and Chrome, and the visible parts say the same', async ({ page }, testInfo) => {
     await page.goto('/')
     const search = await openSearch(page)
     const report: string[] = []
@@ -343,7 +343,7 @@ test.describe('2. search announcements with a fake clock', () => {
     await typeSlowly(page, 'tee')
     await page.clock.runFor(1200)
     await page.clock.runFor(20_000)
-    // "t" and "te" are under three characters and say nothing (decision D5).
+    // "t" and "te" are under three characters and say nothing.
     expect(await said(page)).toEqual(['12 peatust leitud.', '12 peatust leitud.', 'Üle 20 peatuse leitud, näitan esimesed 20 peatust.'])
     await page.keyboard.press('Enter')
     await page.clock.runFor(300)
@@ -376,7 +376,7 @@ test.describe('2. search announcements with a fake clock', () => {
     await expect(page.getByRole('status')).toHaveText('12 peatust leitud.')
     await search.press('Enter')
     await expect.poll(() => said(page)).toEqual(['12 peatust leitud.', '12 peatust leitud.'])
-    // A coarse pointer alone no longer blurs (plan item 2.8): an iPhone with a hardware keyboard keeps focus.
+    // A coarse pointer alone no longer blurs: an iPhone with a hardware keyboard keeps focus.
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
     await expect(search).toBeFocused()
   })
@@ -460,7 +460,7 @@ test.describe('3. stop page', () => {
     await page.goto('/stop/3605')
     const list = page.getByRole('list', { name: 'Väljumised' })
     await expect(list).toBeVisible()
-    // Two directions in the title (decision D8).
+    // Two directions in the title.
     await expect(page).toHaveTitle('Hobujaama, suunas Kadriorg, Lennujaam – Tallinna väljumised')
     await expect(page.locator('.update-status')).toHaveText('Suunas Kadriorg, Lennujaam, Suur-Paala. Reaalajas. Uuendatud just praegu.')
     await expect(page.getByRole('heading')).toHaveCount(1)
@@ -469,7 +469,7 @@ test.describe('3. stop page', () => {
     expect(await page.locator('[aria-live]').count()).toBe(1)
     expect(await list.evaluate((el) => el.closest('[aria-live],[role=status]'))).toBeNull()
     // The spoken region is the last element of main, after the list; after Refresh comes only a
-    // visible copy hidden from assistive technology, then the list (12 December 2026, replacing D4's placement).
+    // visible copy hidden from assistive technology, then the list.
     expect(
       await page.evaluate(() => {
         const refresh = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Uuenda')!
@@ -483,7 +483,7 @@ test.describe('3. stop page', () => {
         ]
       }),
     ).toEqual([true, true, true])
-    // The open announcement names the first departure once (decision D2).
+    // The open announcement names the first departure once.
     await expect(page.getByRole('status')).toHaveText('Tramm T4 suunas Lennujaam, väljub kohe.')
 
     const sentences = await list.locator('.row-sentence').allTextContents()
@@ -493,7 +493,7 @@ test.describe('3. stop page', () => {
       ['live, imminent', /^Tramm T4 suunas Lennujaam, kohe, seejärel 9 minuti pärast\.$/],
       ['live, two arrivals', /^Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast\.$/],
       ['single', /^Buss 8 suunas Zoo, 7 minuti pärast, hilisemat väljumist pole teada\.$/],
-      ['schedule only (DESIGN 4.2 wording)', /^Buss 36 suunas Reisisadam, graafiku järgi 10 minuti pärast, seejärel 20 minuti pärast\.$/],
+      ['schedule only', /^Buss 36 suunas Reisisadam, graafiku järgi 10 minuti pärast, seejärel 20 minuti pärast\.$/],
       ['clock', new RegExp(`^Buss 49 suunas Muuga, ${clock}, seejärel ${clock}\\.$`)],
       ['unknown mode', /^Liin 99 suunas Pirita, 5 minuti pärast, seejärel 25 minuti pärast\.$/],
     ]
@@ -519,7 +519,7 @@ test.describe('3. stop page', () => {
       }
       expect.soft(snapshot).toContain(`listitem: ${chrome}`)
     }
-    // Visible block wording per DESIGN 4.2.
+    // Visible block wording.
     const visible = await list.locator('.departure-visual').allInnerTexts()
     console.log('Visible rows:\n' + visible.map((v) => v.replace(/\n/g, ' ')).join('\n'))
     expect.soft(visible.join('\n')).not.toMatch(/Nüüd|Järgmine|Seejärel:|Graafikujärgne/)
@@ -655,7 +655,7 @@ test.describe('4. stale behaviour with a fake clock', () => {
     gate.release!()
     await expect(status).toHaveText(/Reaalajas\. Uuendatud just praegu\.$/)
     await advance(page, 5000)
-    // Only the open announcement from when the page loaded (decision D2).
+    // Only the open announcement from when the page loaded.
     const opened = await said(page)
     expect(opened).toHaveLength(1)
     expect(opened[0]).toMatch(/^Buss 21 suunas Landi, väljub 10 minuti pärast\.$/)
@@ -807,7 +807,7 @@ test.describe('6. location', () => {
       expect.soft(name, `stop ${id}`).toContain(`, ${want}`)
     }
     console.log('Approximate nearby names:\n' + names.join('\n'))
-    // No notice paragraph since 12 December 2026 and no list heading since 13 December (Jakob):
+    // No approximate-location paragraph and no list heading:
     // the list stands alone in its section.
     await expect(page.getByText('Asukoht on ligikaudne, seega')).toHaveCount(0)
     expect(await list.evaluate((el) => el.parentElement?.children.length === 1)).toBe(true)
@@ -824,7 +824,7 @@ test.describe('6. location', () => {
     await auditAll(page, testInfo, 'home, failed location update')
   })
 
-  test('accuracy exactly 100 is not approximate (decision D9)', async ({ page }) => {
+  test('accuracy exactly 100 is not approximate', async ({ page }) => {
     await scriptGeolocation(page, [{ latitude: 59.4339, longitude: 24.7442, accuracy: 100 }])
     await page.goto('/')
     await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
@@ -866,14 +866,14 @@ test.describe('6. location', () => {
     await auditAll(page, testInfo, 'stop address, stop list failed')
   })
 
-  test('footer with the build date on both screens, written out without leading zeros (decision D10)', async ({ page }, testInfo) => {
-    // The app name first, since there is no banner before the heading (12 December 2026), then the date.
+  test('footer with the build date on both screens, written out without leading zeros', async ({ page }, testInfo) => {
+    // The app name first, since there is no banner before the heading, then the date.
     const date =
       /^Tallinna väljumised\. Versioon [1-9]\d?\. (jaanuar|veebruar|märts|aprill|mai|juuni|juuli|august|september|oktoober|november|detsember) \d{4}$/
     await page.route(SIRI_URL, (route) => route.fulfill({ status: 200, body: feedBody('3605', FORMS) }))
     await page.goto('/')
     const footer = page.getByRole('contentinfo')
-    // The link to the manual comes first (12 December 2026), then the name and the date.
+    // The link to the manual comes first, then the name and the date.
     await expect(footer.getByRole('link')).toHaveText('Kasutusjuhend')
     await expect(footer.locator('p')).toHaveText(date)
     // The last landmark, after main.

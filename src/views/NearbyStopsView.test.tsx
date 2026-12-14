@@ -63,7 +63,7 @@ function searchTimers() {
   return () => spy.mock.calls.filter(([, ms]) => ms === SEARCH_ANNOUNCE_DELAY_MS).length
 }
 
-describe('the search disclosure (12 December 2026)', () => {
+describe('the search disclosure', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -120,7 +120,7 @@ describe('the search disclosure (12 December 2026)', () => {
   })
 })
 
-describe('Escape closes the open search disclosure (Jakob, 12 December 2026)', () => {
+describe('Escape closes the open search disclosure', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

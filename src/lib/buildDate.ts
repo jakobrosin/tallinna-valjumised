@@ -1,6 +1,6 @@
 /**
- * The build date shown at the end of every screen (decision D10, 12 December
- * 2026), so a tester can tell which version is running. vite.config.ts
+ * The build date shown at the end of every screen, so a tester can tell
+ * which version is running. vite.config.ts
  * writes it into the bundle at build time as an ISO calendar date in
  * Europe/Tallinn ("2026-12-12"); nothing is computed at run time and no
  * inline script is involved. Wording is left to the i18n layer.

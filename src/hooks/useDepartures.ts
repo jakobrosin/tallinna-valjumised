@@ -26,7 +26,7 @@ export type RunResult = 'ok' | 'failed' | 'skipped'
 export const RESUME_RETRY_MS = 1500
 
 /**
- * Interaction that keeps automatic polling going (DESIGN.md section 8).
+ * Interaction that keeps automatic polling going.
  * Listened to passively. `focusin` and `click` are there for screen-reader
  * users: moving the VoiceOver or NVDA cursor onto a control focuses it, and
  * activating anything fires a click, while reading produces none of the
@@ -99,7 +99,7 @@ export interface UseDeparturesOptions {
  *
  * `onSuccess` is called with the receipt time of every successful response,
  * in the same tick as this hook's own state update, so the view can treat
- * it as proof of being online without a render in between (plan item 2.1).
+ * it as proof of being online without a render in between.
  */
 export function useDepartures(liveId: string, onSuccess?: (atMs: number) => void, options: UseDeparturesOptions = {}) {
   const [state, setState] = useState<DeparturesState>(initial)

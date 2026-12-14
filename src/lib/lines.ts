@@ -3,14 +3,13 @@
  * build-time GTFS script and the live-feed adapter so the stop list and the
  * departures never disagree.
  *
- * The rule (Jakob, 14 December 2026): a line is called by the city's own
+ * The rule: a line is called by the city's own
  * name, unchanged apart from surrounding spaces. Tallinn named its lines so
  * that no two share a name across modes: buses are plain numbers (1 to 6
  * included), trolleybuses 72 and 81 to 85, and trams T1 to T6. The GTFS
  * route_short_name and the live feed both send "T4" for tram 4, so the app
- * shows and speaks "tramm T4". Until this date the T was dropped, on the
- * unverified assumption that signs said "tramm 4"; a Tallinn rider corrected
- * that, and without the T a tram would share its name with a bus.
+ * shows and speaks "tramm T4". Without the T a tram would share its name
+ * with a bus.
  */
 export function publicLineName(shortName: string): string {
   return shortName.trim()

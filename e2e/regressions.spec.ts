@@ -15,8 +15,8 @@ import {
 const COUNT = /^\d+ peatust? leitud\.$/
 
 /**
- * Regression tests for the bugs in the review of 28 November 2026 and
- * the removals in its section 4. Each test names its plan item.
+ * Regression tests for bugs found and fixed earlier, and for things that
+ * were removed and must stay removed (the skip link, main as a focus target).
  */
 
 /** Holds back the stop list so the app runs for a while without it. */
@@ -42,7 +42,7 @@ async function openFirstSearchResult(page: Page, query: string) {
   await expect(page.getByRole('list', { name: 'Väljumised' })).toBeVisible()
 }
 
-test('2.3: a location request that never answers ends as a timeout after 30 seconds and releases search', async ({
+test('a location request that never answers ends as a timeout after 30 seconds and releases search', async ({
   page,
 }) => {
   // A permission prompt left unanswered: neither callback ever fires.
@@ -71,7 +71,7 @@ test('2.3: a location request that never answers ends as a timeout after 30 seco
   expect(said[1]).toMatch(COUNT)
 })
 
-test('2.6: returning home with text in the search field does not repeat the count', async ({ page }) => {
+test('returning home with text in the search field does not repeat the count', async ({ page }) => {
   await mockSiri(page)
   await recordAnnouncements(page)
   await page.goto('/')
@@ -95,7 +95,7 @@ test('2.6: returning home with text in the search field does not repeat the coun
   await expect(page.getByRole('status')).toHaveText('Selle nimega peatust ei leitud.')
 })
 
-test.describe('2.7: Back never leaves two home entries', () => {
+test.describe('Back never leaves two home entries', () => {
   test('after a reload on the stop page, Back goes back to the home entry', async ({ page }) => {
     await mockSiri(page)
     await page.goto('/')
@@ -138,7 +138,7 @@ test.describe('2.7: Back never leaves two home entries', () => {
   })
 })
 
-test('2.8: the search key blurs the field only with the on-screen keyboard open (see search.spec.ts)', async ({
+test('the search key blurs the field only with the on-screen keyboard open (see search.spec.ts)', async ({
   page,
 }) => {
   await page.goto('/')
@@ -149,7 +149,7 @@ test('2.8: the search key blurs the field only with the on-screen keyboard open 
   await expect(search).toBeFocused()
 })
 
-test.describe('2.9 and section 4: focus moves once per navigation, and main is not a focus target', () => {
+test.describe('focus moves once per navigation, and main is not a focus target', () => {
   test('the stop list arriving late does not pull focus back to the heading', async ({ page }) => {
     await mockSiri(page)
     await delayStops(page, 2500)
@@ -178,7 +178,7 @@ test.describe('2.9 and section 4: focus moves once per navigation, and main is n
   })
 
   test('focus that never entered main is left alone when the placeholder is replaced', async ({ page }) => {
-    // Nothing outside main is focusable since the skip link went (12 December 2026); a cold deep
+    // Nothing outside main is focusable (there is no skip link); a cold deep
     // link starts with focus on the body, and the real page arriving does not move it.
     await mockSiri(page)
     await delayStops(page, 1500)
@@ -200,7 +200,7 @@ test.describe('2.9 and section 4: focus moves once per navigation, and main is n
   })
 })
 
-test('2.10: a malformed stop address gives the unknown-stop page, not a blank one', async ({ page, request }) => {
+test('a malformed stop address gives the unknown-stop page, not a blank one', async ({ page, request }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await mockSiri(page, [])
@@ -216,7 +216,7 @@ test('2.10: a malformed stop address gives the unknown-stop page, not a blank on
   await expectNoSeriousA11yViolations(page)
 })
 
-test('2.11: a departure 59 minutes and some seconds away shows its clock time, never "60 minuti pärast"', async ({
+test('a departure 59 minutes and some seconds away shows its clock time, never "60 minuti pärast"', async ({
   page,
 }) => {
   await mockSiri(page, [{ line: '5', destination: 'Metsakooli', inSeconds: 3560 }])
@@ -226,7 +226,7 @@ test('2.11: a departure 59 minutes and some seconds away shows its clock time, n
   await expect(page.getByText(/60 minuti/)).toHaveCount(0)
 })
 
-test.describe('2.13: small defects', () => {
+test.describe('small defects', () => {
   test('the search disclosure button is at least 44 pixels in both directions, also at 320 pixels with 200 percent text', async ({
     page,
   }) => {
@@ -285,7 +285,7 @@ test.describe('2.13: small defects', () => {
       return { border: getComputedStyle(input).borderTopColor, token }
     })
     expect(colours.border).toBe(colours.token)
-    expect(colours.border).toBe('rgb(107, 115, 133)') // #6b7385, DESIGN.md 17.3
+    expect(colours.border).toBe('rgb(107, 115, 133)') // #6b7385, the light --control-border
   })
 })
 
@@ -295,7 +295,7 @@ test('a slow first load shows a loading sentence in the page itself, replaced wh
 }) => {
   const html = await (await request.get('/')).text()
   expect(html).toContain('<div id="root"><p>Laen</p></div>')
-  // No ellipsis anywhere a string can be spoken (decision D6).
+  // No ellipsis anywhere a string can be spoken.
   expect(html).not.toContain('…')
   expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/)
   await page.goto('/')

@@ -13,8 +13,7 @@ import {
 } from './helpers.ts'
 
 /**
- * The accessibility-tree guard of the visual design pass (DESIGN.md 17.14,
- * check 1). What a screen reader meets must not change when only the look
+ * The accessibility-tree guard of the visual design. What a screen reader meets must not change when only the look
  * changes, so main and the footer are written out as ARIA snapshots in
  * every primary state and compared, as text, with the baselines in
  * e2e/__snapshots__/a11y-tree.spec.ts/. The baselines were recorded from

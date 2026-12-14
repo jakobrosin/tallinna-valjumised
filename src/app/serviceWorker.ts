@@ -6,9 +6,10 @@ import { updateCheckDue } from '../lib/updateCheck'
  * or extra script is needed and the CSP stays strict. iOS usually resumes a
  * Home Screen app instead of relaunching it, so without a check a new
  * version could take days to arrive; the worker is asked for an update each
- * time the page becomes visible, at most once an hour (plan item 2.4).
+ * time the page becomes visible, at most once an hour.
  *
- * No reload and no prompt (Jakob, 12 December 2026, decision D10): the new
+ * No reload and no prompt, so nothing the person is reading or listening
+ * to is replaced under them: the new
  * worker takes over in the background (skipWaiting and clientsClaim) and
  * the new version is used from the next launch or reload. A running page
  * keeps its shell and its in-memory stop list. The no-op `onNeedReload`

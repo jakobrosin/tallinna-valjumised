@@ -17,7 +17,7 @@ type LiveState = 'loading' | 'live' | 'stale' | 'unavailable'
 
 interface Props {
   stop: Stop
-  /** Another platform has the same name and directions, so the identity line adds the lines (decision D8). */
+  /** Another platform has the same name and directions, so the identity line adds the lines. */
   showLines?: boolean
   onBack: () => void
   headingRef: RefObject<HTMLHeadingElement | null>
@@ -40,7 +40,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
   // DOM only changes when a minute boundary or the stale threshold passes.
   const now = useNow(5000)
   const { online, onlineSince, offlineSettled, confirmOnline } = useOnline()
-  // A successful response proves the device is online, whatever the browser's flag says (plan item 2.1).
+  // A successful response proves the device is online, whatever the browser's flag says.
   const { snapshot, lastSuccessAt, failed, initialLoading, resuming, paused, staleAfterMs, attempt, refresh, latestSnapshot } =
     useDepartures(stop.liveId, confirmOnline)
   /** The newest connection state, for the Refresh outcome, which is known only after an await. */
@@ -56,7 +56,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
    * Whether this page has announced its departures once, by the open
    * announcement or by a Refresh outcome. Until then the first data that
    * arrives, also after a failed or offline first load, gets the open
-   * sentence (decision D2); afterwards a return to live is "taas saadaval".
+   * sentence; afterwards a return to live is "taas saadaval".
    */
   const departuresAnnounced = useRef(false)
 
@@ -77,7 +77,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
   // change, so flaky mobile networks do not produce "lost" and "restored"
   // chatter.
   //
-  // Two views of staleness (decision B5): what is shown follows the data's
+  // Two views of staleness: what is shown follows the data's
   // real age and the connection at once, so after a long time in the
   // background the rows and status switch to the stale form instead of
   // counting down an old prediction, and going offline shows at once.
@@ -93,8 +93,8 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
 
   // Announce only material changes caused by automatic refreshes (or by the
   // clock or network, e.g. data going stale), and once the first departures
-  // (decision D2). A manual refresh announces its own outcome, so a
-  // transition in the same render as a manual attempt is skipped; when that
+  // arrive. A manual refresh announces its own outcome, so a transition in
+  // the same render as a manual attempt is skipped; when that
   // outcome carried departures it also stands in for the open announcement.
   useEffect(() => {
     // While paused for idleness, wait too: the pause sentence already said
@@ -104,7 +104,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
     // While resuming from the background, wait. The refs are left as they
     // were before the lock, so when resuming ends the comparison is made
     // against that state: unlocking after a loss was announced says
-    // "taas saadaval" only once new data has arrived (plan item 2.2).
+    // "taas saadaval" only once new data has arrived.
     if (resuming) return
     const prev = previousState.current
     previousState.current = announcedState
@@ -145,7 +145,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
   // press during an automatic poll waits for that poll instead of being lost.
   // It always tries the network, whatever the browser's offline flag says;
   // the offline sentence is used only when that attempt failed while the
-  // flag said offline (plan item 2.1).
+  // flag said offline.
   const onRefresh = async () => {
     if (manualPending.current) return
     manualPending.current = true
@@ -190,7 +190,7 @@ export function StopDetailsView({ stop, showLines = false, onBack, headingRef }:
   // assistive technology that keeps its height (StatusEcho), so the result
   // of pressing shows where it was pressed, the list never jumps back up,
   // and the next element after Refresh in the reading order is always the
-  // first departure (12 December 2026, replacing decision D4's placement).
+  // first departure.
   return (
     <>
       <BackLink onBack={onBack} />

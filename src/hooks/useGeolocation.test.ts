@@ -28,7 +28,7 @@ describe('useGeolocation', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('ends a request that never answers as a timeout after the watchdog (plan item 2.3)', async () => {
+  it('ends a request that never answers as a timeout after the watchdog', async () => {
     const calls = fakeGeolocation()
     const { result } = renderHook(() => useGeolocation())
     let outcome: GeoResult | undefined
@@ -71,7 +71,7 @@ describe('useGeolocation', () => {
     expect(result.current.status).toBe('ready')
   })
 
-  it('asks for high accuracy; accepts a cached position only on the first press (decision D9)', async () => {
+  it('asks for high accuracy; accepts a cached position only on the first press', async () => {
     const calls = fakeGeolocation()
     const { result } = renderHook(() => useGeolocation())
     await act(async () => {

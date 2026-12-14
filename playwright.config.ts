@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * The browser tests' own port. 4173 is Vite's default preview port, which
- * the owner's device testing over Tailscale uses; reusing a server there
+ * device testing over Tailscale uses; reusing a server there
  * could run the tests against an old build.
  */
 const PORT = 4183

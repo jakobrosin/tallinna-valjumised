@@ -7,8 +7,8 @@ import { expect, type Locator, type Page } from '@playwright/test'
  * Safari, WebKit or VoiceOver: Chromium focuses a button on click and WebKit
  * does not, iOS fires different events, and no screen reader is involved.
  * Where a test imitates WebKit (a click that leaves focus on the body), it
- * imitates one known difference, not the browser. DESIGN.md section 13 lists
- * the device checks that are the real proof.
+ * imitates one known difference, not the browser. The device checks listed in
+ * the README (section „Ligipääsetavus“) are the real proof.
  */
 
 /**
@@ -35,15 +35,15 @@ export const EXPECTED_CSP = [
 export const SIRI_URL = 'https://transport.tallinn.ee/siri-stop-departures.php*'
 
 /**
- * The search results list is named by its heading, which is the count
- * (decision D5): "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
+ * The search results list is named by its heading, which is the count:
+ * "12 peatust leitud", "Üle 20 peatuse leitud". The nearby
  * list, named by the page heading "Lähimad peatused", never matches.
  */
 export const SEARCH_RESULTS = { name: / leitud$/ }
 
 /**
  * The search sits behind a disclosure button, "Otsi peatust", and the field
- * inside is labelled "Peatuse nimi" (Jakob, 12 December 2026).
+ * inside is labelled "Peatuse nimi".
  */
 export const SEARCH_TOGGLE = { name: 'Otsi peatust' }
 export const SEARCH_FIELD = { name: 'Peatuse nimi' }
@@ -117,7 +117,7 @@ export const DEFAULT_DEPARTURES: MockDeparture[] = [
 ]
 
 /**
- * Every row form the stop page draws (DESIGN.md 17.7): "kohe", minutes, a
+ * Every row form the stop page draws: "kohe", minutes, a
  * single departure, schedule only, clock times an hour or more away, a
  * three-character and a four-character line name, and a long destination.
  */

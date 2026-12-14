@@ -1,5 +1,5 @@
 /**
- * The changelog, „Muudatuste logi“ (Jakob, 12 December 2026). Its one
+ * The changelog, „Muudatuste logi“. Its one
  * source is CHANGELOG.md in the repository root. The build (the
  * `muudatuste-logi` plugin in vite.config.ts) checks the whole file with
  * `checkChangelog`, fails on any problem, and puts only the newest releases

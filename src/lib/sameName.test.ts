@@ -22,7 +22,7 @@ const s = (id: string, name: string, directions: string[], moreDirections = fals
   moreDirections,
 })
 
-describe('stopsSharingNameAndDirections (decision D8)', () => {
+describe('stopsSharingNameAndDirections', () => {
   it('marks every stop whose name and directions another stop shares, order and the cut flag ignored', () => {
     const out = stopsSharingNameAndDirections([
       s('1', 'Vabaduse väljak', ['Viru keskus', 'Balti jaam']),

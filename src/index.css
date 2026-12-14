@@ -1,5 +1,5 @@
 /*
- * Design tokens (DESIGN.md 17.3). Every colour, text size, weight, line
+ * Design tokens. Every colour, text size, weight, line
  * height and spacing value the stylesheet uses is a custom property here;
  * src/theme.test.ts fails on a raw colour, size or spacing value anywhere
  * else, and computes the contrast of every text and boundary pair in both
@@ -76,7 +76,7 @@
 }
 
 /*
- * iOS large text (plan item A16): Safari follows the system text size only
+ * iOS large text: Safari follows the system text size only
  * when the root font is -apple-system-body. The family is reset so the look
  * stays the same, and rem units then scale with the setting. The
  * -webkit-touch-callout test keeps this to iOS: on macOS Safari the same
@@ -142,7 +142,7 @@ body {
 /*
  * The page is a column at least as tall as the screen, and main takes the
  * spare height, so on a short screen the footer sits at the bottom of the
- * screen, not halfway up it (17.5). On a long screen it follows the content.
+ * screen, not halfway up it. On a long screen it follows the content.
  */
 #root {
   display: flex;
@@ -188,7 +188,7 @@ h1:focus,
 h2[tabindex]:focus {
   outline: none;
 }
-/* The search results heading takes focus after the Search key (decision D5), as h1 does after navigation. */
+/* The search results heading takes focus after the Search key, as h1 does after navigation. */
 h1:focus-visible,
 h2[tabindex]:focus-visible {
   outline: 3px solid var(--focus);
@@ -227,7 +227,7 @@ a {
 /*
  * The first screen (the only main with the location section) starts a
  * little lower, so its controls sit in the upper third of a phone screen,
- * and has the decorative mark above its heading (option B of 17.4.4). The
+ * and has the decorative mark above its heading. The
  * mark is a background on a pseudo-element with no text: it enters no
  * accessibility tree, and the heading stays the first element. The image is
  * the app icon from this site, so the content security policy needs no
@@ -249,7 +249,7 @@ a {
   margin-bottom: var(--space-5);
 }
 
-/* The footer at the end of every screen (decision D10): the manual link, then the name and build date. */
+/* The footer at the end of every screen: the manual link, then the name and build date. */
 .app-footer {
   width: 100%;
   max-width: var(--column);
@@ -271,7 +271,7 @@ a {
   line-height: var(--leading-tight);
 }
 
-/* Back, with a small left-pointing triangle drawn by borders before it, like the disclosure's (17.8). */
+/* Back, with a small left-pointing triangle drawn by borders before it, like the disclosure's. */
 .back-link {
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@ a {
 }
 
 /*
- * The user manual (12 December 2026): ordinary reading text on the page,
+ * The user manual: ordinary reading text on the page,
  * at most 34em wide. Lists keep their numbers and bullets, so WebKit keeps
  * their list semantics.
  */
@@ -379,7 +379,7 @@ a {
   color: var(--accent);
 }
 
-/* Screen one (17.6): the landmark sentence, the location button, its errors. */
+/* Screen one: the landmark sentence, the location button, its errors. */
 .location-section {
   margin-bottom: var(--space-3);
 }
@@ -388,13 +388,13 @@ a {
 }
 
 /*
- * The search disclosure (12 December 2026). The button is full width like
+ * The search disclosure. The button is full width like
  * the location button, left-aligned, with a triangle drawn by borders that
  * points right while closed and down while open. The triangle only repeats
  * what aria-expanded says and what the field appearing shows; it is not the
  * only sign of the state. It turns without animation.
  */
-/* The bottom margin is also the gap before the nearby list, which has no heading of its own (17.6). */
+/* The bottom margin is also the gap before the nearby list, which has no heading of its own. */
 .search-disclosure {
   margin-bottom: var(--space-7);
 }
@@ -482,7 +482,7 @@ a {
 }
 
 /*
- * Lists are white panels on the tinted page (option A of 17.4.3): a
+ * Lists are white panels on the tinted page: a
  * hairline edge, one radius, no shadow, and never overflow hidden, so a
  * focus ring is never cut at the panel's edge. Rows are separated by
  * hairlines, none after the last.
@@ -561,7 +561,7 @@ a {
 }
 
 /*
- * Screen two (17.8). The status paragraph, then "Uuenda" on a line of its
+ * Screen two. The status paragraph, then "Uuenda" on a line of its
  * own, always in the same place; then the visible copy of the status.
  */
 .update-status {
@@ -577,8 +577,8 @@ a {
 }
 
 /*
- * A departure row (17.7). The spoken sentence lies over the whole row with
- * zero opacity (plan item A17), so touch exploration finds it anywhere on
+ * A departure row. The spoken sentence lies over the whole row with
+ * zero opacity, so touch exploration finds it anywhere on
  * the row; the visible block under it is hidden from assistive technology.
  * It keeps pointer events: a row has no action, and touch exploration must
  * hit the sentence, not the aria-hidden block beneath it.
@@ -604,7 +604,7 @@ a {
   opacity: 0;
 }
 
-/* The line box: filled with the accent (option A of 17.4.2), never cut or wrapped; a longer name widens its own box. */
+/* The line box: filled with the accent, never cut or wrapped; a longer name widens its own box. */
 .departure-number {
   display: inline-flex;
   align-items: center;

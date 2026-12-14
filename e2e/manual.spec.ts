@@ -8,7 +8,7 @@ import { splitInline } from '../src/lib/manual.ts'
 import { SIRI_URL, announcements, focusBody, mockSiri, recordAnnouncements } from './helpers.ts'
 
 /**
- * The user manual (Jakob, 12 December 2026): a third page at /juhend,
+ * The user manual: a third page at /juhend,
  * reached by the link "Kasutusjuhend" first in the footer of every other
  * screen. Its text is the part of README.md between the markers, put in the
  * bundle at build time. The page has the Back link, the level-one heading

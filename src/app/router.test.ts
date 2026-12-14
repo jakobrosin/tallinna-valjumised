@@ -23,7 +23,7 @@ describe('parseRoute', () => {
     expect(manualPath()).toBe('/juhend')
     expect(parseRoute(manualPath())).toEqual({ view: 'manual' })
   })
-  it('keeps a malformed percent-encoding as the raw id instead of throwing (plan item 2.10)', () => {
+  it('keeps a malformed percent-encoding as the raw id instead of throwing', () => {
     expect(() => parseRoute('/stop/%E0%A4%A', '/')).not.toThrow()
     expect(parseRoute('/stop/%E0%A4%A', '/')).toEqual({ view: 'stop', stopId: '%E0%A4%A' })
     expect(parseRoute('/stop/%', '/')).toEqual({ view: 'stop', stopId: '%' })

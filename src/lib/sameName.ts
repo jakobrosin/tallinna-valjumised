@@ -2,7 +2,7 @@ import type { Stop } from './stops'
 
 /**
  * Same-named platforms that the stop page cannot tell apart by their
- * directions (decision D8, 12 December 2026). Two Vabaduse väljak platforms
+ * directions. Two Vabaduse väljak platforms
  * both read "Suunas Viru keskus, Balti jaam."; for such stops the identity
  * line adds the lines, "Bussid 21, 41.", so the person can confirm which one
  * opened.

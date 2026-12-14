@@ -46,7 +46,7 @@ describe('roundDistance, approximate location', () => {
   })
 })
 
-describe('distance wording (decision D7)', () => {
+describe('distance wording', () => {
   it('uses the partitive singular after every number the rounding can give', () => {
     // Metres are always 10 or more and kilometres always carry a decimal, so "meeter" and "kilomeeter" never occur.
     for (let m = 0; m <= 1600; m += 7) {
@@ -66,7 +66,7 @@ describe('distance wording (decision D7)', () => {
 })
 
 describe('isApproximate', () => {
-  it('is true only for an accuracy worse than 100 metres (decision D9)', () => {
+  it('is true only for an accuracy worse than 100 metres', () => {
     expect(APPROXIMATE_ACCURACY_METRES).toBe(100)
     expect(isApproximate(100)).toBe(false)
     expect(isApproximate(101)).toBe(true)

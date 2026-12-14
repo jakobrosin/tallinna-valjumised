@@ -44,10 +44,6 @@ coverage
 # Netlify CLI local state
 .netlify
 
-# Agent notes are local for now; what is published is decided when the project is opened up
+# Claude Code agent memory and personal instruction files stay on each machine
 .claude/agent-memory/
-
-# Plans, proposals and decision documents stay on this machine; GitHub gets the code
-docs/
-DESIGN.md
-tallinn-live-departures-prd.md
+CLAUDE.local.md

@@ -22,7 +22,7 @@ describe('status line', () => {
     expect(et.stop.statusLive(179)).not.toMatch(/sekund/)
   })
   it('reports a failed refresh without changing state', () => {
-    // The state word leads (decision D6).
+    // The state word leads.
     expect(et.stop.statusLiveAfterFailure(10)).toBe('Reaalajas. Uuendatud just praegu. Viimane katse ebaõnnestus.')
     expect(et.stop.statusLiveAfterFailure(70)).toBe('Reaalajas. Uuendatud 1 minut tagasi. Viimane katse ebaõnnestus.')
     expect(et.stop.statusLiveAfterFailure(150)).toBe('Reaalajas. Uuendatud 2 minutit tagasi. Viimane katse ebaõnnestus.')
@@ -39,7 +39,7 @@ describe('status line', () => {
   })
 })
 
-describe('departure sentence (decision B2)', () => {
+describe('departure sentence', () => {
   it('reads two arrivals in the short form', () => {
     expect(et.stop.rowSpoken(row(min(3), min(17)))).toBe('Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.')
   })
@@ -83,7 +83,7 @@ describe('departure sentence (decision B2)', () => {
   })
 })
 
-describe('the visible time in parts (DESIGN.md 17.7)', () => {
+describe('the visible time in parts', () => {
   const join = (p: { qualifier: string | null; prefix: string | null; figure: string; unit: string | null }) =>
     [p.qualifier, p.prefix, p.figure, p.unit].filter((x) => x !== null).join(' ')
   it('splits the figure from the words around it', () => {
@@ -137,7 +137,7 @@ describe('the visible time in parts (DESIGN.md 17.7)', () => {
   })
 })
 
-describe('stale departure rows (decision B4)', () => {
+describe('stale departure rows', () => {
   const stale = { stale: true }
   it('starts with "Aegunud" and gives the last known plan as clock times', () => {
     expect(et.stop.rowSpoken(row(clock('17:43'), clock('17:57'), stale))).toBe(
@@ -160,7 +160,7 @@ describe('stale departure rows (decision B4)', () => {
   })
 })
 
-describe('open announcement (decision D2)', () => {
+describe('open announcement', () => {
   it('gives the first departure first and the framing words after it, in every arrival form', () => {
     expect(et.stop.openedFirst(row(min(3), min(17)))).toBe('Buss 21 suunas Landi, väljub 3 minuti pärast.')
     expect(et.stop.openedFirst(row(now, null))).toBe('Buss 21 suunas Landi, väljub kohe.')
@@ -175,7 +175,7 @@ describe('open announcement (decision D2)', () => {
   })
 })
 
-describe('refresh announcements (decisions B3 and D2)', () => {
+describe('refresh announcements', () => {
   it('is the open sentence followed by "Uuendatud."', () => {
     expect(et.stop.refreshedFirst(row(min(3), min(17)))).toBe('Buss 21 suunas Landi, väljub 3 minuti pärast. Uuendatud.')
     expect(et.stop.refreshedFirst(row(now, null, { mode: 'tram', line: 'T4', destination: 'Lennujaam' }))).toBe(
@@ -199,7 +199,7 @@ describe('refresh announcements (decisions B3 and D2)', () => {
 
 const lines = (pairs: [string, string][]): StopLine[] => pairs.map(([name, mode]) => ({ name, mode }))
 
-describe('stop link line wording (decision B1)', () => {
+describe('stop link line wording', () => {
   it('groups lines by mode with singular and plural mode words', () => {
     const groups = groupLinesByMode(lines([['67', 'bus'], ['T3', 'tram'], ['5', 'bus'], ['T1', 'tram'], ['T2', 'tram']]))
     expect(et.stopLink.lines(groups, false)).toBe('trammid T1, T2, T3, bussid 5, 67')
@@ -217,7 +217,7 @@ describe('stop link line wording (decision B1)', () => {
   it('is empty without lines', () => {
     expect(et.stopLink.lines([], true)).toBe('')
   })
-  it('writes directions after "suunas", with "ja teised" when they were cut (decision D8)', () => {
+  it('writes directions after "suunas", with "ja teised" when they were cut', () => {
     expect(et.stopLink.directions(['Kopli', 'Ülemiste'])).toBe('suunas Kopli, Ülemiste')
     expect(et.stopLink.directions(['Väike-Õismäe', 'Pelguranna', 'Landi'], true)).toBe(
       'suunas Väike-Õismäe, Pelguranna, Landi ja teised',
@@ -238,7 +238,7 @@ describe('stop page identity and title', () => {
     expect(et.stop.identity([], false, groups, true)).toBe('Bussid 5, 18 ja veel.')
     expect(et.stop.identity([], false, [], false)).toBeNull()
   })
-  it('adds the lines after the directions when another platform shares name and directions (decision D8)', () => {
+  it('adds the lines after the directions when another platform shares name and directions', () => {
     const groups = groupLinesByMode(lines([['41', 'bus'], ['21', 'bus']]))
     expect(et.stop.identity(['Viru keskus', 'Balti jaam'], false, groups, false, true)).toBe(
       'Suunas Viru keskus, Balti jaam. Bussid 21, 41.',
@@ -246,7 +246,7 @@ describe('stop page identity and title', () => {
     // Nothing to add when the stop has no lines.
     expect(et.stop.identity(['Kopli'], false, [], false, true)).toBe('Suunas Kopli.')
   })
-  it('puts the first two directions in the title (decision D8)', () => {
+  it('puts the first two directions in the title', () => {
     expect(et.stop.documentTitle('Vabaduse väljak', ['Väike-Õismäe', 'Pelguranna', 'Landi'])).toBe(
       'Vabaduse väljak, suunas Väike-Õismäe, Pelguranna – Tallinna väljumised',
     )
@@ -256,7 +256,7 @@ describe('stop page identity and title', () => {
 })
 
 describe('nearby and search counts', () => {
-  it('gives the count first and "leitud" after it, singular and plural (convention of 12 December 2026)', () => {
+  it('gives the count first and "leitud" after it, singular and plural', () => {
     expect(et.nearby.locationReady(1)).toBe('1 lähedal asuv peatus leitud.')
     expect(et.nearby.locationReady(8)).toBe('8 lähedal asuvat peatust leitud.')
     expect(et.nearby.locationReady(0)).toBe('Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.')
@@ -265,7 +265,7 @@ describe('nearby and search counts', () => {
     expect(et.nearby.locationReady(8, true)).toBe('8 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
     expect(et.nearby.locationReady(1, true)).toBe('1 lähedal asuv peatus leitud. Asukoht on ligikaudne.')
   })
-  it('makes the results heading the count (decision D5)', () => {
+  it('makes the results heading the count', () => {
     expect(et.nearby.searchHeading(12, false)).toBe('12 peatust leitud')
     expect(et.nearby.searchHeading(1, false)).toBe('1 peatus leitud')
     expect(et.nearby.searchHeading(20, true)).toBe('Üle 20 peatuse leitud')
@@ -322,7 +322,7 @@ describe('spoken strings carry no symbols', () => {
   })
 })
 
-describe('no ellipsis in any string that can be spoken (decision D6)', () => {
+describe('no ellipsis in any string that can be spoken', () => {
   it('has no ellipsis character anywhere in the module', () => {
     const texts: string[] = []
     const walk = (v: unknown) => {
@@ -339,7 +339,7 @@ describe('no ellipsis in any string that can be spoken (decision D6)', () => {
   })
 })
 
-describe('stop list and placeholder texts (decision D6)', () => {
+describe('stop list and placeholder texts', () => {
   it('says the list failed and offers a real retry, with no reload instruction', () => {
     expect(et.nearby.stopsLoadFailed).toBe('Peatuste nimekirja ei õnnestunud laadida.')
     expect(et.nearby.retryStops).toBe('Proovi uuesti')
@@ -348,19 +348,19 @@ describe('stop list and placeholder texts (decision D6)', () => {
   })
 })
 
-describe('build date (decision D10)', () => {
+describe('build date', () => {
   it('writes the date out in Estonian without leading zeros', () => {
     expect(et.version({ year: 2026, month: 12, day: 12 })).toBe('Versioon 12. detsember 2026')
     expect(et.version({ year: 2027, month: 1, day: 5 })).toBe('Versioon 5. jaanuar 2027')
     expect(et.version({ year: 2027, month: 3, day: 1 })).toBe('Versioon 1. märts 2027')
   })
-  it('puts the app name first in the footer, since there is no banner before the heading (12 December 2026)', () => {
+  it('puts the app name first in the footer, since there is no banner before the heading', () => {
     expect(et.footer({ year: 2026, month: 12, day: 12 })).toBe('Tallinna väljumised. Versioon 12. detsember 2026')
     expect(et.footer(null)).toBe('Tallinna väljumised.')
   })
 })
 
-describe('first screen wording of 12 December 2026 (Jakob)', () => {
+describe('first screen wording', () => {
   it('names the location button by what it shows, with no explanation paragraph before it', () => {
     expect(et.nearby.showNearby).toBe('Näita minule lähimaid peatuseid')
     expect(et.nearby).not.toHaveProperty('locationExplanation')
