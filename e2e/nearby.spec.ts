@@ -29,8 +29,8 @@ test('nearby stops → stop details → back, with focus management', async ({ p
   const links = nearbyList.getByRole('link')
   await expect(links.first()).toBeVisible()
   const count = await links.count()
-  expect(count).toBeGreaterThan(0)
-  expect(count).toBeLessThanOrEqual(8)
+  // Every stop within 300 metres, and never fewer than eight here; e2e/nearby-count.spec.ts checks the rule exactly.
+  expect(count).toBeGreaterThanOrEqual(8)
 
   // One element per stop: the label is the name, directions, distance in full and lines grouped
   // by mode; the visible parts say the same, line by line, and are hidden from assistive technology.

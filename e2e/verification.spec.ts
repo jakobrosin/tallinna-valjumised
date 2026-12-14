@@ -427,10 +427,10 @@ test.describe('2. search announcements with a fake clock', () => {
         const i = tl.findIndex((s) => s.text.startsWith(prefix))
         return i < 0 ? 'never shown' : tl[i + 1] ? `${tl[i + 1].t - tl[i].t} ms` : 'still showing'
       }
-      console.log(`  location sentence: ${shown('8 lähedal')}; search sentence: ${shown('Üle 20')}`)
-      expect.soft(texts, 'location sentence must reach the status region').toContain('8 lähedal asuvat peatust leitud.')
+      console.log(`  location sentence: ${shown('12 lähedal')}; search sentence: ${shown('Üle 20')}`)
+      expect.soft(texts, 'location sentence must reach the status region').toContain('12 lähedal asuvat peatust leitud.')
       expect.soft(texts, 'search sentence must reach the status region').toContain('Üle 20 peatuse leitud, näitan esimesed 20 peatust.')
-      const loc = tl.findIndex((s) => s.text.startsWith('8 lähedal'))
+      const loc = tl.findIndex((s) => s.text.startsWith('12 lähedal'))
       if (loc >= 0 && tl[loc + 1]) {
         expect.soft(tl[loc + 1].t - tl[loc].t, 'location sentence replaced within a second').toBeGreaterThanOrEqual(1000)
       }
@@ -796,7 +796,7 @@ test.describe('6. location', () => {
     await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
     const list = page.getByRole('list', { name: 'Lähimad peatused' })
     await expect(list.getByRole('link').first()).toBeVisible()
-    await expect(page.getByRole('status')).toHaveText('8 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
+    await expect(page.getByRole('status')).toHaveText('12 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
     const links = list.getByRole('link')
     const names: string[] = []
     for (let i = 0; i < (await links.count()); i++) {
@@ -821,8 +821,8 @@ test.describe('6. location', () => {
     const failText = 'Asukohta ei õnnestunud uuendada. Lähimad peatused on eelmise asukoha järgi.'
     await expect(page.getByRole('status')).toHaveText(failText)
     await expect(update).toBeFocused()
-    await expect(links).toHaveCount(8)
-    expect(await said(page)).toEqual(['8 lähedal asuvat peatust leitud. Asukoht on ligikaudne.', failText])
+    await expect(links).toHaveCount(12)
+    expect(await said(page)).toEqual(['12 lähedal asuvat peatust leitud. Asukoht on ligikaudne.', failText])
     await auditAll(page, testInfo, 'home, failed location update')
   })
 
@@ -830,7 +830,7 @@ test.describe('6. location', () => {
     await scriptGeolocation(page, [{ latitude: 59.4339, longitude: 24.7442, accuracy: 100 }])
     await page.goto('/')
     await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
-    await expect(page.getByRole('status')).toHaveText('8 lähedal asuvat peatust leitud.')
+    await expect(page.getByRole('status')).toHaveText('12 lähedal asuvat peatust leitud.')
     await expect(page.getByText('Asukoht on ligikaudne, seega')).toHaveCount(0)
   })
 

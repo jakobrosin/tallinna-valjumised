@@ -8,7 +8,7 @@ import { usePressRecord } from '../hooks/usePressRecord'
 import type { GeoFailure, GeoResult, GeoState } from '../hooks/useGeolocation'
 import { t } from '../i18n'
 import { isApproximate } from '../lib/distance'
-import { nearest } from '../lib/geo'
+import { nearbyStops } from '../lib/geo'
 import { nearestLandmark } from '../lib/landmark'
 import type { Place } from '../lib/places'
 import { isOnScreenKeyboardOpen, locationSettingsPlace, whenLocationPromptAnswered } from '../lib/platform'
@@ -127,7 +127,7 @@ export function NearbyStopsView({
 
   const nearby: StopListItem[] = useMemo(() => {
     if (!stops || !geo.position) return []
-    return nearest(geo.position, stops).map((r) => ({ stop: r.item, distanceMetres: r.distanceMetres }))
+    return nearbyStops(geo.position, stops).map((r) => ({ stop: r.item, distanceMetres: r.distanceMetres }))
   }, [stops, geo.position])
 
   // Same-named results are ordered by distance when a position is known.
@@ -179,7 +179,7 @@ export function NearbyStopsView({
       }
       if (result.status === 'ready') {
         const approx = isApproximate(result.position.accuracyMetres)
-        if (stops) announceLocation(t.nearby.locationReady(nearest(result.position, stops).length, approx))
+        if (stops) announceLocation(t.nearby.locationReady(nearbyStops(result.position, stops).length, approx))
         else if (stopsError) announceLocation(t.nearby.stopsLoadFailed)
         else announceWhenStopsArrive.current = true
       } else {
@@ -195,7 +195,7 @@ export function NearbyStopsView({
     if (stops && geo.position) {
       announceWhenStopsArrive.current = false
       announceLocation(
-        t.nearby.locationReady(nearest(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
+        t.nearby.locationReady(nearbyStops(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
       )
     } else if (stopsError) {
       announceWhenStopsArrive.current = false
@@ -249,7 +249,7 @@ export function NearbyStopsView({
     retryPress.clear()
     if (geo.position) {
       announceLocation(
-        t.nearby.locationReady(nearest(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
+        t.nearby.locationReady(nearbyStops(geo.position, stops).length, isApproximate(geo.position.accuracyMetres)),
       )
     } else if (!(searchOpen && searching && announcesCountWhileTyping(query))) {
       // With the search open and a query in the field the search count, which follows by itself, is the outcome.

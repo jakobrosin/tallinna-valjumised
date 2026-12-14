@@ -211,7 +211,7 @@ test('with the places list open, the first location still moves focus to the nea
   await page.getByRole('button', LOCATE).click()
   await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused()
   await expect(placesToggle(page)).toHaveAttribute('aria-expanded', 'true')
-  await expect.poll(() => announcements(page)).toEqual(['8 lähedal asuvat peatust leitud.'])
+  await expect.poll(() => announcements(page)).toEqual(['12 lähedal asuvat peatust leitud.'])
   await expectNoSeriousA11yViolations(page)
 })
 

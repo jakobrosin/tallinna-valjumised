@@ -286,7 +286,8 @@ test.describe('the search disclosure', () => {
     await page.getByRole('button', LOCATE).click()
     await expect(page.getByRole('list', { name: 'Lähimad peatused' }).getByRole('link').first()).toBeFocused()
     await expect(page.getByRole('button', SEARCH_TOGGLE)).toHaveAttribute('aria-expanded', 'false')
-    await expect.poll(() => announcements(page)).toEqual(['8 lähedal asuvat peatust leitud.'])
+    // Twelve stops are within 300 metres of Vabaduse väljak, so all twelve are listed.
+    await expect.poll(() => announcements(page)).toEqual(['12 lähedal asuvat peatust leitud.'])
   })
 
   test('stop list failed: "Proovi uuesti" stays before the disclosure, which still opens and reports the failure once', async ({
@@ -407,7 +408,8 @@ test.describe('the landmark sentence', () => {
     // Not in a live region, and the announcements are what they were.
     expect(await landmark.evaluate((el) => el.closest('[role="status"], [aria-live]') === null)).toBe(true)
     await page.waitForTimeout(1200)
-    expect(await announcements(page)).toEqual(['8 lähedal asuvat peatust leitud.'])
+    // 28 stops are within 300 metres of this point beside Hobujaama.
+    expect(await announcements(page)).toEqual(['28 lähedal asuvat peatust leitud.'])
     await expectNoSeriousA11yViolations(page)
     await page.emulateMedia({ colorScheme: 'dark' })
     await expectNoSeriousA11yViolations(page)

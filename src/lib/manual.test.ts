@@ -5,6 +5,7 @@ import manualFromPlugin from 'virtual:kasutusjuhend'
 import { describe, expect, it } from 'vitest'
 import { et } from '../i18n/et'
 import type { DepartureRow } from './departures'
+import { DEFAULT_NEARBY_LIMIT, DEFAULT_RADIUS_METRES, NEARBY_ALL_WITHIN_METRES } from './geo'
 import { PLACES } from './places'
 import {
   MANUAL_END,
@@ -271,6 +272,15 @@ describe('the manual in README.md', () => {
       const names = PLACES.map((p) => et.places[p.slug].name)
       const sentence = `Loendis on ${names.slice(0, -1).join(', ')} ja ${names[names.length - 1]}.`
       expect(manual).toContain(sentence)
+    })
+
+    it('states the nearby list\'s rule with the numbers the app uses', () => {
+      expect(NEARBY_ALL_WITHIN_METRES).toBe(300)
+      expect(DEFAULT_NEARBY_LIMIT).toBe(8) // „kaheksa“ in the manual
+      expect(manual).toContain(
+        `Rakendus näitab kõiki peatusi, mis on sinust kuni ${NEARBY_ALL_WITHIN_METRES} meetri kaugusel. Kui neid on vähem kui kaheksa, näitab rakendus kaheksat lähimat peatust.`,
+      )
+      expect(manual).toContain(`Rakendus näitab peatusi, mis on sinust kuni ${DEFAULT_RADIUS_METRES} meetri kaugusel.`)
     })
 
     it('points to the places section by its real heading', () => {

@@ -10,7 +10,7 @@
   - list:
     - listitem: Ava rakendus. Avalehe pealkiri on „Lähimad peatused“.
     - listitem: Vali nupp „Näita minule lähimaid peatuseid“.
-    - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kuni kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
+    - listitem: Kui telefon küsib luba asukoha kasutamiseks, anna luba. Rakendus näitab kõiki peatusi, mis on sinust kuni 300 meetri kaugusel. Kui neid on vähem kui kaheksa, näitab rakendus kaheksat lähimat peatust. Kõige lähem peatus on loendis esimene.
   - paragraph: "Iga peatuse kohta näed nelja asja:"
   - list:
     - listitem: peatuse nimi;

@@ -261,6 +261,13 @@ describe('nearby and search counts', () => {
     expect(et.nearby.locationReady(8)).toBe('8 lähedal asuvat peatust leitud.')
     expect(et.nearby.locationReady(0)).toBe('Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.')
   })
+  it('keeps the plural for every count above one, including those ending in one, as Estonian does', () => {
+    // The list has no upper limit within 300 metres, so counts such as 21 and 33 occur in the city centre.
+    for (const n of [2, 11, 12, 21, 28, 33, 101]) {
+      expect(et.nearby.locationReady(n)).toBe(`${n} lähedal asuvat peatust leitud.`)
+    }
+    expect(et.nearby.locationReady(21, true)).toBe('21 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
+  })
   it('adds the approximate sentence after the count', () => {
     expect(et.nearby.locationReady(8, true)).toBe('8 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
     expect(et.nearby.locationReady(1, true)).toBe('1 lähedal asuv peatus leitud. Asukoht on ligikaudne.')
