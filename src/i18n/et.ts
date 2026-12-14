@@ -17,7 +17,14 @@ import type { CalendarDate } from '../lib/buildDate'
 import type { ArrivalView, DepartureRow } from '../lib/departures'
 import type { RoundedDistance } from '../lib/distance'
 import type { LineGroup } from '../lib/lineGroups'
+import type { PlaceSlug } from '../lib/places'
 import { MONTHS } from './months'
+
+interface PlaceWords {
+  name: string
+  elative: string
+  homeScreenName: string
+}
 
 interface ModeWords {
   /** Start of a departure sentence. */
@@ -307,6 +314,28 @@ export const et = {
     /** "Proovi uuesti" succeeded on the first screen and no location is known yet. */
     stopsLoaded: 'Peatuste nimekiri laaditud.',
   },
+
+  /**
+   * The named places, keyed by slug (src/lib/places.ts): `name` is the
+   * page's heading and title, `elative` follows "kaugused" in the identity
+   * sentence ("kaugused bussijaamast"), and `homeScreenName` is short enough
+   * that iOS does not cut it under an icon. Written by hand because the app
+   * cannot inflect names.
+   */
+  places: {
+    bussijaam: { name: 'Tallinna bussijaam', elative: 'bussijaamast', homeScreenName: 'Bussijaam' },
+    'balti-jaam': { name: 'Balti jaam', elative: 'Balti jaamast', homeScreenName: 'Balti jaam' },
+    'ulemiste-jaam': { name: 'Ülemiste jaam', elative: 'Ülemiste jaamast', homeScreenName: 'Ülemiste' },
+    lennujaam: { name: 'Lennujaam', elative: 'lennujaamast', homeScreenName: 'Lennujaam' },
+    'a-terminal': { name: 'Reisisadama A-terminal', elative: 'A-terminalist', homeScreenName: 'A-terminal' },
+    'd-terminal': { name: 'Reisisadama D-terminal', elative: 'D-terminalist', homeScreenName: 'D-terminal' },
+    'pimedate-liit': { name: 'Eesti Pimedate Liit', elative: 'Eesti Pimedate Liidust', homeScreenName: 'Pimedate Liit' },
+    'pimedate-uhing': {
+      name: 'Põhja-Eesti Pimedate Ühing',
+      elative: 'Põhja-Eesti Pimedate Ühingust',
+      homeScreenName: 'Pimedate Ühing',
+    },
+  } satisfies Record<PlaceSlug, PlaceWords>,
 
   /** The stop link: one text that is both visible and spoken, parts joined by commas. */
   stopLink: {
