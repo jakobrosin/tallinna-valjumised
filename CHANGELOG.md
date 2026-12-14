@@ -4,7 +4,7 @@ Siin on kirjas kõik märkimisväärsed muudatused rakenduses Tallinna väljumis
 
 Logi järgib tava [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Rakendust avaldatakse jooksvalt, seepärast tähistab iga uuendust kuupäev, mitte versiooninumber.
 
-## 13. detsember 2026
+## 14. detsember 2026
 
 ### Muudetud
 
