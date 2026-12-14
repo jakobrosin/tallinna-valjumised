@@ -24,7 +24,7 @@ test('location denied: error is announced, focus stays on the button, search wor
   const locate = page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })
   await locate.click()
   // The test profile is an Android phone, so the neutral wording applies; the iPhone texts are in location.spec.ts.
-  const denied = 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.'
+  const denied = 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht brauseri seadetes.'
   await expect(page.getByRole('status')).toHaveText(denied)
   // Shown after the button as its description, and focus does not move.
   await expect(page.locator('.inline-error')).toHaveText(denied)

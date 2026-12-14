@@ -260,6 +260,11 @@ export const et = {
     searchToggle: 'Otsi peatust',
     /** The search field's label, inside the disclosure. */
     searchLabel: 'Peatuse nimi',
+    /**
+     * The second disclosure button, after "Otsi peatust": it shows and hides
+     * the list of named places, and its text also names that list.
+     */
+    placesToggle: 'Olulised kohad',
     searchHint: 'Sisesta osa peatuse nimest, näiteks „Vabaduse“ või „tee“.',
     /**
      * The results heading is the count: "12 peatust leitud",
@@ -285,7 +290,7 @@ export const et = {
       if (count === 1) return '1 peatus leitud.'
       return `${count} peatust leitud.`
     },
-    noNearbyStops: 'Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.',
+    noNearbyStops: 'Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.',
     /** While the position is known and the stop list is still on its way. The list has no heading, so the sentence says what is loading. */
     loadingStops: 'Laen lähimaid peatuseid.',
     /**
@@ -297,17 +302,17 @@ export const et = {
      */
     locationDenied: (place: 'ios-safari' | 'ios-home-screen' | 'browser') =>
       place === 'ios-home-screen'
-        ? "Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht seadme seadetes."
+        ? 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht seadme seadetes.'
         : place === 'ios-safari'
-          ? 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht Safari seadetes.'
-          : 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.',
-    locationUnavailable: 'Asukohta ei õnnestunud määrata. Proovi uuesti või otsi peatust nime järgi.',
-    locationTimeout: 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.',
+          ? 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht Safari seadetes.'
+          : 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht brauseri seadetes.',
+    locationUnavailable: 'Asukohta ei õnnestunud määrata. Proovi uuesti, otsi peatust või vali oluline koht.',
+    locationTimeout: 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti, otsi peatust või vali oluline koht.',
     locationUpdateFailed: 'Asukohta ei õnnestunud uuendada. Lähimad peatused on eelmise asukoha järgi.',
     locationReady: (count: number, approximate = false) => {
       const found =
         count === 0
-          ? 'Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.'
+          ? 'Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.'
           : count === 1
             ? '1 lähedal asuv peatus leitud.'
             : `${count} lähedal asuvat peatust leitud.`

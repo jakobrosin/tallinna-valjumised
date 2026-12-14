@@ -5,6 +5,7 @@ import manualFromPlugin from 'virtual:kasutusjuhend'
 import { describe, expect, it } from 'vitest'
 import { et } from '../i18n/et'
 import type { DepartureRow } from './departures'
+import { PLACES } from './places'
 import {
   MANUAL_END,
   MANUAL_START,
@@ -197,6 +198,7 @@ describe('the manual in README.md', () => {
         'Kuidas leida lähimad peatused',
         'Kuidas otsida peatust nime järgi',
         'Kuidas vaadata, millal buss tuleb',
+        'Kuidas vaadata peatusi olulise koha juures',
         'Mida sõnad väljumiste juures tähendavad',
         'Kuidas lisada rakendus iPhone’i avakuvale',
         'Kuidas lisada rakendus Androidi telefoni avakuvale',
@@ -240,6 +242,9 @@ describe('the manual in README.md', () => {
       ['location button once located', et.nearby.updateLocation],
       ['search disclosure button', et.nearby.searchToggle],
       ['search field label', et.nearby.searchLabel],
+      ['places disclosure button', et.nearby.placesToggle],
+      ['place link example', et.places.bussijaam.name],
+      ['place page identity sentence', et.place.identity(7, et.places.bussijaam.elative)],
       ['Refresh button', et.stop.refresh],
       ['Back link', et.back],
       ['stop list retry button', et.nearby.retryStops],
@@ -261,6 +266,23 @@ describe('the manual in README.md', () => {
         expect(manual).toContain(`„${text}“`)
       })
     }
+
+    it('names the places in the order of the places list, each as the app names it', () => {
+      const names = PLACES.map((p) => et.places[p.slug].name)
+      const sentence = `Loendis on ${names.slice(0, -1).join(', ')} ja ${names[names.length - 1]}.`
+      expect(manual).toContain(sentence)
+    })
+
+    it('points to the places section by its real heading', () => {
+      expect(manual).toContain('Vaata „Kuidas vaadata peatusi olulise koha juures“.')
+      expect(manual).toContain('### Kuidas vaadata peatusi olulise koha juures')
+    })
+
+    it('describes the place page announcement the way the app makes it', () => {
+      // „väljumised on laaditud ja mitu peatust lehel on“
+      expect(et.place.opened(7)).toBe('Väljumised laaditud, 7 peatust.')
+      expect(manual).toContain('ütleb ekraanilugeja, et väljumised on laaditud ja mitu peatust lehel on.')
+    })
 
     it('the stop link example is built the way the app builds a stop link', () => {
       const example = [

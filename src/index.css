@@ -388,14 +388,17 @@ a {
 }
 
 /*
- * The search disclosure. The button is full width like
+ * The search and places disclosures. Each button is full width like
  * the location button, left-aligned, with a triangle drawn by borders that
  * points right while closed and down while open. The triangle only repeats
- * what aria-expanded says and what the field appearing shows; it is not the
+ * what aria-expanded says and what the field or list appearing shows; it is not the
  * only sign of the state. It turns without animation.
  */
-/* The bottom margin is also the gap before the nearby list, which has no heading of its own. */
+/* The places disclosure follows the search one; its bottom margin is also the gap before the nearby list, which has no heading of its own. */
 .search-disclosure {
+  margin-bottom: var(--space-3);
+}
+.places-disclosure {
   margin-bottom: var(--space-7);
 }
 .disclosure-button {
@@ -417,7 +420,8 @@ a {
 .disclosure-button[aria-expanded='true']::before {
   transform: rotate(90deg);
 }
-.search-region {
+.search-region,
+.places-region {
   margin-top: var(--space-4);
 }
 /* Forced colours would paint the transparent borders too and draw a box; keep the triangles. */
@@ -434,7 +438,8 @@ a {
     border-left-color: ButtonText;
   }
 }
-.search-region[hidden] {
+.search-region[hidden],
+.places-region[hidden] {
   display: none;
 }
 

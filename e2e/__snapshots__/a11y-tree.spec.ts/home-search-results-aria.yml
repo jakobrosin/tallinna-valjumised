@@ -43,6 +43,7 @@
       - listitem:
         - link "Vabaduse väljak, suunas Väike-Õismäe, Pelguranna, Landi ja teised, bussid 3, 9, 16, 21, 41, 46 ja veel":
           - /url: /stop/1322
+  - button "Olulised kohad"
   - status: 12 peatust leitud.
 - contentinfo:
   - link "Kasutusjuhend":

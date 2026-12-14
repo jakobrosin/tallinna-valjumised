@@ -268,11 +268,13 @@ test.describe('1. stop links', () => {
     }
     console.log(`Nearby list from beside Hobujaama, ${n} links:\n${lines.join('\n')}`)
 
-    // Tab from the button (now "Uuenda asukohta") reaches the closed search disclosure, then walks each
+    // Tab from the button (now "Uuenda asukohta") reaches the two closed disclosures, then walks each
     // link once; after the list comes only the footer's link to the manual.
     await page.getByRole('button', { name: 'Uuenda asukohta' }).focus()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', SEARCH_TOGGLE)).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Olulised kohad' })).toBeFocused()
     for (let i = 0; i < n; i++) {
       await page.keyboard.press('Tab')
       await expect(links.nth(i)).toBeFocused()
@@ -758,9 +760,9 @@ test.describe('5. Refresh', () => {
 
 test.describe('6. location', () => {
   const cases = [
-    { code: 1 as const, text: 'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.' },
-    { code: 2 as const, text: 'Asukohta ei õnnestunud määrata. Proovi uuesti või otsi peatust nime järgi.' },
-    { code: 3 as const, text: 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.' },
+    { code: 1 as const, text: 'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht brauseri seadetes.' },
+    { code: 2 as const, text: 'Asukohta ei õnnestunud määrata. Proovi uuesti, otsi peatust või vali oluline koht.' },
+    { code: 3 as const, text: 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti, otsi peatust või vali oluline koht.' },
   ]
   for (const c of cases) {
     test(`error code ${c.code}: text, one announcement, focus on the button, button described by the error`, async ({ page }, testInfo) => {

@@ -60,7 +60,7 @@ test('a location request that never answers ends as a timeout after 30 seconds a
   await advance(page, 20_000)
   expect(await announcements(page)).toEqual([])
   await advance(page, 11_000)
-  const timeout = 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.'
+  const timeout = 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti, otsi peatust või vali oluline koht.'
   await expect(page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })).toBeVisible()
   expect((await announcements(page))[0]).toBe(timeout)
   await expect(page.locator('.inline-error')).toHaveText(timeout)

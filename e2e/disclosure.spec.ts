@@ -43,7 +43,7 @@ async function expectNoSkipLinkOrBanner(page: Page) {
 }
 
 test.describe('reading order', () => {
-  test('first screen: the level-one heading is the first element, then the location button and the search disclosure', async ({
+  test('first screen: the level-one heading is the first element, then the location button and the two disclosures', async ({
     page,
   }) => {
     await page.goto('/')
@@ -55,6 +55,7 @@ test.describe('reading order', () => {
     // Playwright writes a collapsed button without a state and an expanded one with [expanded];
     // aria-expanded itself is checked in the disclosure tests below.
     expect(lines[3]).toBe('  - button "Otsi peatust"')
+    expect(lines[4]).toBe('  - button "Olulised kohad"')
     // The footer is the only thing after main: the link to the manual, then the app name and version.
     const footer = lines.findIndex((l) => l === '- contentinfo:')
     expect(footer).toBeGreaterThan(3)
@@ -434,7 +435,7 @@ test.describe('the landmark sentence', () => {
     await page.getByRole('button', LOCATE).click()
     await expect(page.getByRole('button', { name: 'Uuenda asukohta' })).toBeVisible()
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)
-    await expect(page.getByText('Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.').first()).toBeVisible({
+    await expect(page.getByText('Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.').first()).toBeVisible({
       timeout: 5000,
     })
     await expect(page.getByText(/^Lähim peatus /)).toHaveCount(0)

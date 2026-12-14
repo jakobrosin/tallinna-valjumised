@@ -2,6 +2,7 @@
   - heading "Lähimad peatused" [level=1]
   - button "Näita minule lähimaid peatuseid"
   - button "Otsi peatust"
+  - button "Olulised kohad"
   - status
 - contentinfo:
   - link "Kasutusjuhend":

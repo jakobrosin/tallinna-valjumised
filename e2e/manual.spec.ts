@@ -25,6 +25,7 @@ const SECTIONS = [
   'Kuidas leida lähimad peatused',
   'Kuidas otsida peatust nime järgi',
   'Kuidas vaadata, millal buss tuleb',
+  'Kuidas vaadata peatusi olulise koha juures',
   'Mida sõnad väljumiste juures tähendavad',
   'Kuidas lisada rakendus iPhone’i avakuvale',
   'Kuidas lisada rakendus Androidi telefoni avakuvale',
@@ -123,8 +124,8 @@ test.describe('the manual page', () => {
   test('renders the manual\'s lists as real lists and its text as text', async ({ page }) => {
     await page.goto('/juhend')
     const main = page.getByRole('main')
-    // Ordered lists in five sections of the manual, unordered in the rest and in the changelog.
-    expect(await main.locator('.manual:not(.changelog) ol').count()).toBe(5)
+    // Ordered lists in six sections of the manual, unordered in the rest and in the changelog.
+    expect(await main.locator('.manual:not(.changelog) ol').count()).toBe(6)
     expect(await main.locator('.changelog ol').count()).toBe(0)
     expect(await main.locator('.manual:not(.changelog) ul').count()).toBeGreaterThan(5)
     await expect(main.locator('ol').first().getByRole('listitem')).toHaveCount(3)
@@ -144,11 +145,13 @@ test.describe('the manual page', () => {
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Otsi peatust' })).toBeVisible()
     const link = page.getByRole('contentinfo').getByRole('link', MANUAL_LINK)
-    // Location button, search disclosure, then the footer link.
+    // Location button, the two disclosures, then the footer link.
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Otsi peatust' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Olulised kohad' })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(link).toBeFocused()
     await page.keyboard.press('Enter')

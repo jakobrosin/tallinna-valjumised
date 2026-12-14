@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, type FormEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { PlaceLinks } from '../components/PlaceLinks'
 import { StatusMessage } from '../components/StatusMessage'
 import { StopList, type StopListItem, type StopListName } from '../components/StopList'
 import { useAnnouncer } from '../hooks/useAnnouncer'
@@ -9,6 +10,7 @@ import { t } from '../i18n'
 import { isApproximate } from '../lib/distance'
 import { nearest } from '../lib/geo'
 import { nearestLandmark } from '../lib/landmark'
+import type { Place } from '../lib/places'
 import { isOnScreenKeyboardOpen, locationSettingsPlace, whenLocationPromptAnswered } from '../lib/platform'
 import { SEARCH_ANNOUNCE_DELAY_MS, SEARCH_LIMIT, announcesCountWhileTyping, searchStops } from '../lib/search'
 import type { Stop } from '../lib/stops'
@@ -27,7 +29,12 @@ interface Props {
   /** Whether the search disclosure is open; owned by App.tsx beside the query. */
   searchOpen: boolean
   onSearchOpenChange: (open: boolean) => void
+  /** Whether the places disclosure ("Olulised kohad") is open; owned by App.tsx beside the search state. */
+  placesOpen: boolean
+  onPlacesOpenChange: (open: boolean) => void
   onSelect: (stop: Stop, list: StopListName) => void
+  /** A place link in the places disclosure was activated. */
+  onSelectPlace: (place: Place) => void
   headingRef: RefObject<HTMLHeadingElement | null>
   /**
    * The last search sentence announced for the current query, owned by
@@ -63,12 +70,17 @@ export function NearbyStopsView({
   onQueryChange,
   searchOpen,
   onSearchOpenChange,
+  placesOpen,
+  onPlacesOpenChange,
   onSelect,
+  onSelectPlace,
   headingRef,
   lastSearchAnnouncement,
 }: Props) {
   const searchId = useId()
   const searchRegionId = useId()
+  const placesButtonId = useId()
+  const placesRegionId = useId()
   const hintId = useId()
   const headingId = useId()
   const resultsHeadingId = useId()
@@ -320,6 +332,29 @@ export function NearbyStopsView({
     closeSearch(searchToggleRef.current)
   }
 
+  // The places disclosure. Unlike the search, opening it leaves focus on the
+  // button: the list follows it in reading order, and its first link is the
+  // next swipe or Tab. Both opening and closing focus the button explicitly,
+  // because WebKit does not focus a button on click or tap. Nothing is
+  // announced: the button's expanded state says it.
+  const placesToggleRef = useRef<HTMLButtonElement>(null)
+  const onPlacesToggle = (e: MouseEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget
+    onPlacesOpenChange(!placesOpen)
+    button.focus()
+  }
+  // Escape inside the open places disclosure (a place link or the expanded
+  // button) closes it with focus on the button, under the same conditions as
+  // the search's Escape.
+  const onPlacesKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Escape' || !placesOpen || e.nativeEvent.isComposing) return
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    e.stopPropagation()
+    onPlacesOpenChange(false)
+    placesToggleRef.current?.focus()
+  }
+
   // Enter or the iPhone Search key: never a page load, at any query length.
   // When an on-screen keyboard is open the field is blurred so it closes,
   // and focus moves to the results heading, which is the count;
@@ -432,6 +467,24 @@ export function NearbyStopsView({
               )}
             </form>
           )}
+        </div>
+      </div>
+
+      <div className="places-disclosure" onKeyDown={onPlacesKeyDown}>
+        <button
+          ref={placesToggleRef}
+          id={placesButtonId}
+          type="button"
+          className="button-secondary disclosure-button"
+          aria-expanded={placesOpen}
+          aria-controls={placesRegionId}
+          onClick={onPlacesToggle}
+        >
+          {t.nearby.placesToggle}
+        </button>
+        {/* Always in the page, so aria-controls names an element; hidden and empty while closed. The button names the list. */}
+        <div id={placesRegionId} className="places-region" hidden={!placesOpen}>
+          {placesOpen && <PlaceLinks labelledBy={placesButtonId} onSelect={onSelectPlace} />}
         </div>
       </div>
 

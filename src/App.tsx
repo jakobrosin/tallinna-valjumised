@@ -26,6 +26,12 @@ export default function App() {
    * has not closed it, so coming Back to a search result finds it open.
    */
   const [searchOpen, setSearchOpen] = useState(false)
+  /**
+   * Whether the places disclosure ("Olulised kohad") is open, kept for the
+   * visit like the search's, so coming Back from a place finds the list open
+   * with focus on that place's link.
+   */
+  const [placesOpen, setPlacesOpen] = useState(false)
   /** The last search count announced for `query`; kept here so returning home does not repeat it. */
   const lastSearchSentence = useRef<string | null>(null)
   const lastSearchAnnouncement = useMemo<SearchMemory>(
@@ -38,8 +44,16 @@ export default function App() {
     [],
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
-  /** The stop link that opened the stop page, and which list it was in (a place page's stop headings are 'place'), for focus on return. */
-  const lastActivatedStop = useRef<{ id: string; list: StopListName } | null>(null)
+  /**
+   * The link on the first screen that was activated last, a stop in the
+   * nearby list or the search results, or a place in the places
+   * disclosure; focus returns to it when Back comes home.
+   */
+  const lastActivatedHome = useRef<{ kind: 'stop'; id: string; list: StopListName } | { kind: 'place'; slug: string } | null>(
+    null,
+  )
+  /** The stop heading link on a place page that opened a stop page, for focus on return to the place page. */
+  const lastActivatedPlaceStop = useRef<string | null>(null)
   /**
    * Whether focus was inside main. Removing a focused element fires no blur,
    * so after the loading placeholder is replaced this still says where focus
@@ -87,22 +101,30 @@ export default function App() {
     }
     // Back from a stop opened on a place page: focus on that stop's heading
     // link, or on the place's heading when the stop is no longer there.
-    if (route.view === 'place' && lastActivatedStop.current?.list === 'place') {
+    if (route.view === 'place' && lastActivatedPlaceStop.current) {
       const link = document.querySelector<HTMLAnchorElement>(
-        `a[data-stop-id="${CSS.escape(lastActivatedStop.current.id)}"][data-list="place"]`,
+        `a[data-stop-id="${CSS.escape(lastActivatedPlaceStop.current)}"][data-list="place"]`,
       )
       if (link) {
         link.focus()
         return
       }
     }
-    if (route.view === 'home' && lastActivatedStop.current && lastActivatedStop.current.list !== 'place') {
+    const home = lastActivatedHome.current
+    if (route.view === 'home' && home?.kind === 'place') {
+      // The places disclosure is still open (its state lives here), so the link is there.
+      const link = document.querySelector<HTMLAnchorElement>(`a[data-place="${CSS.escape(home.slug)}"]`)
+      if (link) {
+        link.focus()
+        return
+      }
+    }
+    if (route.view === 'home' && home?.kind === 'stop') {
       // The same stop can be in both the nearby list and the search results;
       // prefer the copy that was activated, then any copy.
-      const { id, list } = lastActivatedStop.current
-      const selector = `a[data-stop-id="${CSS.escape(id)}"]`
+      const selector = `a[data-stop-id="${CSS.escape(home.id)}"]`
       const link =
-        document.querySelector<HTMLAnchorElement>(`${selector}[data-list="${list}"]`) ??
+        document.querySelector<HTMLAnchorElement>(`${selector}[data-list="${home.list}"]`) ??
         document.querySelector<HTMLAnchorElement>(selector)
       if (link) {
         link.focus()
@@ -125,18 +147,26 @@ export default function App() {
   }, [stops, route.view, retryPress])
 
   const onSelect = (stop: Stop, list: StopListName) => {
-    lastActivatedStop.current = { id: stop.id, list }
+    lastActivatedHome.current = { kind: 'stop', id: stop.id, list }
     navigate(stopPath(stop.id), { state: { fromHome: true } })
+  }
+  // A place link in the first screen's places disclosure: marked like a stop
+  // opened from home, so the place page's Back goes back to the first screen.
+  const onSelectPlaceFromHome = (place: Place) => {
+    lastActivatedHome.current = { kind: 'place', slug: place.slug }
+    lastActivatedPlaceStop.current = null
+    navigate(placePath(place.slug), { state: { fromHome: true } })
   }
 
   // A stop heading on a place page: the stop entry remembers the place, so
   // its Back returns to the place page instead of replacing it with home.
   const onSelectFromPlace = (stop: Stop, place: Place) => {
-    lastActivatedStop.current = { id: stop.id, list: 'place' }
+    lastActivatedPlaceStop.current = stop.id
     navigate(stopPath(stop.id), { state: { fromPlace: place.slug } })
   }
   // A place link on the unknown-place page: an ordinary new entry.
   const onSelectPlace = (place: Place) => {
+    lastActivatedPlaceStop.current = null
     navigate(placePath(place.slug))
   }
 
@@ -218,7 +248,10 @@ export default function App() {
         onQueryChange={setQuery}
         searchOpen={searchOpen}
         onSearchOpenChange={setSearchOpen}
+        placesOpen={placesOpen}
+        onPlacesOpenChange={setPlacesOpen}
         onSelect={onSelect}
+        onSelectPlace={onSelectPlaceFromHome}
         headingRef={headingRef}
         lastSearchAnnouncement={lastSearchAnnouncement}
       />

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, type MouseEvent, type RefObject } from 'react'
-import { placePath, stopPath } from '../app/router'
+import { stopPath } from '../app/router'
 import { BackLink } from '../components/BackLink'
 import { DepartureList } from '../components/DepartureList'
+import { PlaceLinks } from '../components/PlaceLinks'
 import { RetryStopsButton } from '../components/RetryStopsButton'
 import { StatusEcho } from '../components/StatusEcho'
 import { StatusMessage } from '../components/StatusMessage'
@@ -14,7 +15,7 @@ import { useOnline } from '../hooks/useOnline'
 import type { PressRecord } from '../hooks/usePressRecord'
 import { t } from '../i18n'
 import { placeAnnouncementKind, placeStopContent, type PlaceSnapshot } from '../lib/placeDepartures'
-import { PLACES, placeStops, type Place, type PlaceStop } from '../lib/places'
+import { placeStops, type Place, type PlaceStop } from '../lib/places'
 import type { Stop } from '../lib/stops'
 
 interface Props {
@@ -202,25 +203,7 @@ export function UnknownPlaceView({
       <h1 ref={headingRef} tabIndex={-1} id="unknown-place-heading">
         {t.place.unknownHeading}
       </h1>
-      {/* role="list" because WebKit drops list semantics from lists without bullets. */}
-      <ul className="stop-list" role="list" aria-labelledby="unknown-place-heading">
-        {PLACES.map((p) => (
-          <li key={p.slug}>
-            <a
-              className="stop-link"
-              href={placePath(p.slug)}
-              data-place={p.slug}
-              onClick={(e: MouseEvent<HTMLAnchorElement>) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-                e.preventDefault()
-                onSelectPlace(p)
-              }}
-            >
-              <span className="stop-name">{t.places[p.slug].name}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <PlaceLinks labelledBy="unknown-place-heading" onSelect={onSelectPlace} />
     </>
   )
 }

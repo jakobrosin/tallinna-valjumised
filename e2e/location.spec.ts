@@ -69,7 +69,7 @@ test('a timeout has its own text, announced once, and focus stays on the button'
   await page.goto('/')
   const locate = page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' })
   await locate.click()
-  const text = 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.'
+  const text = 'Asukoha määramine võttis liiga kaua aega. Proovi uuesti, otsi peatust või vali oluline koht.'
   await expect(page.getByRole('status')).toHaveText(text)
   await expect(page.locator('.inline-error')).toHaveText(text)
   await expect(locate).toBeFocused()
@@ -82,7 +82,7 @@ test('unavailable location has its own text', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
   await expect(page.getByRole('status')).toHaveText(
-    'Asukohta ei õnnestunud määrata. Proovi uuesti või otsi peatust nime järgi.',
+    'Asukohta ei õnnestunud määrata. Proovi uuesti, otsi peatust või vali oluline koht.',
   )
 })
 
@@ -115,7 +115,7 @@ test('on an iPhone in Safari the denied text names Safari settings', async ({ pa
   await page.goto('/')
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
   await expect(page.getByRole('status')).toHaveText(
-    'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht Safari seadetes.',
+    'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht Safari seadetes.',
   )
 })
 
@@ -130,7 +130,7 @@ test('in the iPhone Home Screen app the denied text points to the phone settings
   await page.goto('/')
   await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
   await expect(page.getByRole('status')).toHaveText(
-    "Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht seadme seadetes.",
+    'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht seadme seadetes.',
   )
 })
 

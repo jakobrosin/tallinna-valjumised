@@ -33,8 +33,8 @@ import {
  *   request adds a line there; e2e/manual.spec.ts checks them against the
  *   file instead.
  *
- * The place page baselines were recorded when the page was added (14
- * December 2026).
+ * The place page baselines and the first screen with the places list open
+ * were recorded when they were added (14 December 2026).
  *
  * A deliberate change to labels, structure or the manual's text is
  * recorded with `npx playwright test e2e/a11y-tree.spec.ts --update-snapshots`
@@ -116,6 +116,13 @@ test.describe('first screen', () => {
     await page.getByRole('button', { name: 'Näita minule lähimaid peatuseid' }).click()
     await expect(page.getByRole('status')).toHaveText(/^Asukoha kasutamine on keelatud\./)
     expect(await tree(page)).toMatchSnapshot('home-location-denied.aria.yml')
+  })
+
+  test('places list open', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Olulised kohad' }).click()
+    await expect(page.getByRole('list', { name: 'Olulised kohad' })).toBeVisible()
+    expect(await tree(page)).toMatchSnapshot('home-places-open.aria.yml')
   })
 
   test('stop list failed', async ({ page }) => {

@@ -259,7 +259,7 @@ describe('nearby and search counts', () => {
   it('gives the count first and "leitud" after it, singular and plural', () => {
     expect(et.nearby.locationReady(1)).toBe('1 lähedal asuv peatus leitud.')
     expect(et.nearby.locationReady(8)).toBe('8 lähedal asuvat peatust leitud.')
-    expect(et.nearby.locationReady(0)).toBe('Sinu lähedal peatusi ei leitud. Otsi peatust nime järgi.')
+    expect(et.nearby.locationReady(0)).toBe('Sinu lähedal peatusi ei leitud. Otsi peatust või vali oluline koht.')
   })
   it('adds the approximate sentence after the count', () => {
     expect(et.nearby.locationReady(8, true)).toBe('8 lähedal asuvat peatust leitud. Asukoht on ligikaudne.')
@@ -283,19 +283,19 @@ describe('nearby and search counts', () => {
 describe('location texts', () => {
   it('names no menu path and differs between Safari, the Home Screen app and other browsers', () => {
     expect(et.nearby.locationDenied('ios-safari')).toBe(
-      'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht Safari seadetes.',
+      'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht Safari seadetes.',
     )
     expect(et.nearby.locationDenied('ios-home-screen')).toBe(
-      "Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht seadme seadetes.",
+      'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht seadme seadetes.',
     )
     expect(et.nearby.locationDenied('browser')).toBe(
-      'Asukoha kasutamine on keelatud. Otsi peatust nime järgi või luba asukoht brauseri seadetes.',
+      'Asukoha kasutamine on keelatud. Otsi peatust, vali oluline koht või luba asukoht brauseri seadetes.',
     )
   })
   it('has its own text for unavailable, a timeout and a failed update, each ending with what to do', () => {
-    expect(et.nearby.locationUnavailable).toBe('Asukohta ei õnnestunud määrata. Proovi uuesti või otsi peatust nime järgi.')
+    expect(et.nearby.locationUnavailable).toBe('Asukohta ei õnnestunud määrata. Proovi uuesti, otsi peatust või vali oluline koht.')
     expect(et.nearby.locationTimeout).toBe(
-      'Asukoha määramine võttis liiga kaua aega. Proovi uuesti või otsi peatust nime järgi.',
+      'Asukoha määramine võttis liiga kaua aega. Proovi uuesti, otsi peatust või vali oluline koht.',
     )
     expect(et.nearby.locationUpdateFailed).toBe(
       'Asukohta ei õnnestunud uuendada. Lähimad peatused on eelmise asukoha järgi.',
