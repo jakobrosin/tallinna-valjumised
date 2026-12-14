@@ -111,7 +111,7 @@ export function siriBody(liveId: string, departures: MockDeparture[], now = new 
 
 export const DEFAULT_DEPARTURES: MockDeparture[] = [
   { line: '21', destination: 'Landi', inSeconds: 170 },
-  { line: '3', mode: 'tram', destination: 'Kadriorg', inSeconds: 45 },
+  { line: 'T3', mode: 'tram', destination: 'Kadriorg', inSeconds: 45 },
   { line: '21', destination: 'Landi', inSeconds: 1010 },
   { line: '42', destination: 'Kaubamaja', inSeconds: 4000 },
 ]
@@ -122,8 +122,8 @@ export const DEFAULT_DEPARTURES: MockDeparture[] = [
  * three-character and a four-character line name, and a long destination.
  */
 export const MIXED_DEPARTURES: MockDeparture[] = [
-  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 40 },
-  { mode: 'tram', line: '4', destination: 'Lennujaam', inSeconds: 540 },
+  { mode: 'tram', line: 'T4', destination: 'Lennujaam', inSeconds: 40 },
+  { mode: 'tram', line: 'T4', destination: 'Lennujaam', inSeconds: 540 },
   { line: '21', destination: 'Landi', inSeconds: 150 },
   { line: '21', destination: 'Landi', inSeconds: 1010 },
   { line: '8', destination: 'Zoo', inSeconds: 400 },

@@ -130,7 +130,7 @@ describe('StopDetailsView', () => {
     await advance(0)
     expect(fetchSpy).toHaveBeenCalled()
     expect(fetchSpy.mock.calls.map((call: unknown[]) => call[0])).toEqual(fetchSpy.mock.calls.map(() => '708'))
-    expect(sentences()).toEqual(['Tramm 2 suunas Kopli, 4 minuti pärast, hilisemat väljumist pole teada.'])
+    expect(sentences()).toEqual(['Tramm T2 suunas Kopli, 4 minuti pärast, hilisemat väljumist pole teada.'])
   })
 
   it('announces the first departure after Refresh', async () => {

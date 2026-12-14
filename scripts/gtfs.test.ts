@@ -97,7 +97,7 @@ describe('enrichStops', () => {
     expect(enriched).toBe(2)
     expect(stops[0][5]).toEqual([
       ['42', 'bus'],
-      ['3', 'tram'],
+      ['T3', 'tram'],
     ])
     expect(stops[0][6]).toEqual(['Priisle', 'Kadriorg'])
     expect(stops[0][7]).toBe(false)
@@ -108,7 +108,7 @@ describe('enrichStops', () => {
     expect(stops[2][7]).toBe(false)
   })
 
-  it('keeps bus 1 and tram 1 apart and maps trolleybuses', () => {
+  it('keeps bus 1 and tram T1 apart by name and maps trolleybuses', () => {
     const r =
       'route_id,route_short_name,route_long_name,route_type\n' +
       'b1,"1","A - B",3\nt1,"T1","Kopli - Kadriorg",900\ntr,"72","Mustamäe - Kopli",800\n'
@@ -118,7 +118,7 @@ describe('enrichStops', () => {
     enrichStops(stops, { routes: r, trips: tr, stopTimes: st })
     expect(stops[0][5]).toEqual([
       ['1', 'bus'],
-      ['1', 'tram'],
+      ['T1', 'tram'],
       ['72', 'trol'],
     ])
   })
@@ -179,7 +179,7 @@ describe('enrichStops', () => {
     expect(stops[0][6]).toEqual(['Lennujaam'])
     expect(stops[1][6]).toEqual(['Kopli'])
     expect(stops[2][6]).toEqual(['Kopli', 'Lennujaam'])
-    expect(stops.map((s) => s[5])).toEqual([[['2', 'tram']], [['2', 'tram']], [['2', 'tram']]])
+    expect(stops.map((s) => s[5])).toEqual([[['T2', 'tram']], [['T2', 'tram']], [['T2', 'tram']]])
   })
 
   it('counts the first call of a loop trip but not its final call at the same stop', () => {

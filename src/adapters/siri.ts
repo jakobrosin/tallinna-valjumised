@@ -25,7 +25,7 @@
  * stop with nothing due gets the same answer or a "stop" line with no rows
  * has not been settled; the fixture no-departures.txt has the latter shape.
  * Either way the parser reads it as zero departures. Trams are sent as
- * "T1"…"T6" with mode "tram".
+ * "T1"…"T6" with mode "tram", and the app keeps that name (src/lib/lines.ts).
  */
 
 import { publicLineName } from '../lib/lines'
@@ -152,7 +152,7 @@ export function parseSiriResponse(text: string, expectedLiveId: string): SiriRes
   for (const line of lines.slice(2)) {
     const f = line.split(',')
     const mode = (f[0] ?? '').trim()
-    const lineNo = publicLineName(f[1] ?? '', mode.toLowerCase() === 'tram')
+    const lineNo = publicLineName(f[1] ?? '')
     const expected = toInt(f[2])
     const scheduled = toInt(f[3])
     const destination = (f[4] ?? '').trim()

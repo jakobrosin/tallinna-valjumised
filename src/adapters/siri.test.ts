@@ -96,12 +96,12 @@ describe('parseSiriResponse', () => {
     expect(r.feedTimeSeconds).toBe(21825)
     expect(r.skippedRows).toBe(0)
     expect(r.departures.map((d) => [d.mode, d.line, d.destination, d.secondsUntil])).toEqual([
-      ['tram', '2', 'Kopli', 205],
-      ['tram', '4', 'Tondi', 685],
-      ['tram', '2', 'Kopli', 1645],
-      ['tram', '4', 'Tondi', 2125],
-      ['tram', '2', 'Kopli', 3025],
-      ['tram', '4', 'Tondi', 3505],
+      ['tram', 'T2', 'Kopli', 205],
+      ['tram', 'T4', 'Tondi', 685],
+      ['tram', 'T2', 'Kopli', 1645],
+      ['tram', 'T4', 'Tondi', 2125],
+      ['tram', 'T2', 'Kopli', 3025],
+      ['tram', 'T4', 'Tondi', 3505],
     ])
     // The response names the live id, so checking it against the GTFS stop_id fails.
     expect(() => parseSiriResponse(fixture('lennujaam-708.txt'), '138215')).toThrow(/expected 138215/)
@@ -113,12 +113,12 @@ describe('parseSiriResponse', () => {
     expect(() => parseSiriResponse(text, '7')).toThrow(/stop line/)
   })
 
-  it('names trams by bare number, as the stop list does (real Hobujaama response)', () => {
+  it('keeps the city names of tram lines, T included, as the stop list does (real Hobujaama response)', () => {
     const r = parseSiriResponse(fixture('trams.txt'), '3605')
     expect(r.departures).toHaveLength(22)
-    expect(r.departures.map((d) => d.line).slice(0, 4)).toEqual(['4', '1', '3', '6'])
+    expect(r.departures.map((d) => d.line).slice(0, 4)).toEqual(['T4', 'T1', 'T3', 'T6'])
     expect(r.departures.every((d) => d.mode === 'tram')).toBe(true)
-    // A bus called T-something keeps its name; only trams are renamed.
+    // The name does not depend on the mode: any line keeps the name the feed sends.
     const bus = parseSiriResponse(
       'Transport,RouteNum,ExpectedTimeInSeconds,ScheduleTimeInSeconds,1000,version20201024\nstop,7\nbus,T9,1300,1300,X,300,Z\n',
       '7',

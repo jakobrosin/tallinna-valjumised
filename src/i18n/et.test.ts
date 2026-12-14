@@ -44,8 +44,8 @@ describe('departure sentence (decision B2)', () => {
     expect(et.stop.rowSpoken(row(min(3), min(17)))).toBe('Buss 21 suunas Landi, 3 minuti pärast, seejärel 17 minuti pärast.')
   })
   it('says "kohe" when imminent', () => {
-    expect(et.stop.rowSpoken(row(now, min(9), { mode: 'tram', line: '4', destination: 'Lennujaam' }))).toBe(
-      'Tramm 4 suunas Lennujaam, kohe, seejärel 9 minuti pärast.',
+    expect(et.stop.rowSpoken(row(now, min(9), { mode: 'tram', line: 'T4', destination: 'Lennujaam' }))).toBe(
+      'Tramm T4 suunas Lennujaam, kohe, seejärel 9 minuti pärast.',
     )
   })
   it('says no later departure is known for a single arrival', () => {
@@ -178,8 +178,8 @@ describe('open announcement (decision D2)', () => {
 describe('refresh announcements (decisions B3 and D2)', () => {
   it('is the open sentence followed by "Uuendatud."', () => {
     expect(et.stop.refreshedFirst(row(min(3), min(17)))).toBe('Buss 21 suunas Landi, väljub 3 minuti pärast. Uuendatud.')
-    expect(et.stop.refreshedFirst(row(now, null, { mode: 'tram', line: '4', destination: 'Lennujaam' }))).toBe(
-      'Tramm 4 suunas Lennujaam, väljub kohe. Uuendatud.',
+    expect(et.stop.refreshedFirst(row(now, null, { mode: 'tram', line: 'T4', destination: 'Lennujaam' }))).toBe(
+      'Tramm T4 suunas Lennujaam, väljub kohe. Uuendatud.',
     )
     expect(et.stop.refreshedEmpty).toBe('Lähiajal väljumisi ei ole. Uuendatud.')
   })
@@ -201,12 +201,12 @@ const lines = (pairs: [string, string][]): StopLine[] => pairs.map(([name, mode]
 
 describe('stop link line wording (decision B1)', () => {
   it('groups lines by mode with singular and plural mode words', () => {
-    const groups = groupLinesByMode(lines([['67', 'bus'], ['3', 'tram'], ['5', 'bus'], ['1', 'tram'], ['2', 'tram']]))
-    expect(et.stopLink.lines(groups, false)).toBe('trammid 1, 2, 3, bussid 5, 67')
-    expect(et.stopLink.lines(groups, true)).toBe('trammid 1, 2, 3, bussid 5, 67 ja veel')
+    const groups = groupLinesByMode(lines([['67', 'bus'], ['T3', 'tram'], ['5', 'bus'], ['T1', 'tram'], ['T2', 'tram']]))
+    expect(et.stopLink.lines(groups, false)).toBe('trammid T1, T2, T3, bussid 5, 67')
+    expect(et.stopLink.lines(groups, true)).toBe('trammid T1, T2, T3, bussid 5, 67 ja veel')
   })
   it('uses the singular for one line of a mode', () => {
-    expect(et.stopLink.lines(groupLinesByMode(lines([['4', 'tram']])), false)).toBe('tramm 4')
+    expect(et.stopLink.lines(groupLinesByMode(lines([['T4', 'tram']])), false)).toBe('tramm T4')
     expect(et.stopLink.lines(groupLinesByMode(lines([['1', 'trol'], ['3', 'trol']])), false)).toBe('trollid 1, 3')
     expect(et.stopLink.lines(groupLinesByMode(lines([['72', 'trol'], ['5', 'bus']])), false)).toBe('troll 72, buss 5')
   })
@@ -316,7 +316,7 @@ describe('spoken strings carry no symbols', () => {
       et.version({ year: 2026, month: 12, day: 12 }),
       et.footer({ year: 2026, month: 12, day: 12 }),
       et.nearby.showNearby,
-      et.stopLink.lines(groupLinesByMode(lines([['4', 'tram']])), true),
+      et.stopLink.lines(groupLinesByMode(lines([['T4', 'tram']])), true),
     ]
     for (const s of spoken) expect(s, s).not.toMatch(SYMBOLS)
   })

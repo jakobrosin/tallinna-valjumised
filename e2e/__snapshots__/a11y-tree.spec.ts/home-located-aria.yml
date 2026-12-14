@@ -11,7 +11,7 @@
       - link "Vabaduse väljak, suunas Väike-Õismäe, Pelguranna, Landi ja teised, 90 meetrit, bussid 3, 9, 16, 21, 41, 46 ja veel":
         - /url: /stop/1322
     - listitem:
-      - link "Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo, 120 meetrit, trammid 2, 3, 4, 5, 6":
+      - link "Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo, 120 meetrit, trammid T2, T3, T4, T5, T6":
         - /url: /stop/1289
     - listitem:
       - link "Vabaduse väljak, suunas Männiku, Vana-Pääsküla, Väike-Õismäe ja teised, 120 meetrit, bussid 1, 5, 18, 20, 36, 73 ja veel":
@@ -23,7 +23,7 @@
       - link "Vabaduse väljak, suunas Väike-Õismäe, Mustamäe, Kadaka, 160 meetrit, trollid 81, 83, bussid 24, 24A, 42, 54":
         - /url: /stop/1282
     - listitem:
-      - link "Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised, 160 meetrit, trammid 1, 2, 3, 4, 5, 6":
+      - link "Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised, 160 meetrit, trammid T1, T2, T3, T4, T5, T6":
         - /url: /stop/1288
     - listitem:
       - link "Vabaduse väljak, suunas Tallinn-Väike, Vana-Lõuna, Mõigu ja teised, 180 meetrit, bussid 2, 3, 9, 11, 16, 46":

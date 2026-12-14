@@ -60,7 +60,7 @@ function updatedAgo(seconds: number): string {
 }
 
 /**
- * "trammid 1, 2, 3, bussid 5, 67 ja veel"; empty when there are no lines.
+ * "trammid T1, T2, T3, bussid 5, 67 ja veel"; empty when there are no lines.
  * A cut line list ends with "ja veel" (Jakob, 12 December 2026); cut
  * directions keep "ja teised".
  */

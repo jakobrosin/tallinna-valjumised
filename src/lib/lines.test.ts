@@ -1,25 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { isTramRouteType, modeFromRouteType, publicLineName } from './lines'
+import { modeFromRouteType, publicLineName } from './lines'
 
 describe('publicLineName', () => {
-  it('drops the T prefix from tram lines only', () => {
-    expect(publicLineName('T4', true)).toBe('4')
-    expect(publicLineName('T4', false)).toBe('T4')
-    expect(publicLineName('24A', false)).toBe('24A')
-    expect(publicLineName(' 21 ', false)).toBe('21')
+  it('keeps the city name of a tram line, T included', () => {
+    expect(publicLineName('T4')).toBe('T4')
+    expect(publicLineName('T1')).toBe('T1')
   })
-  it('leaves tram names that are not T-prefixed alone', () => {
-    expect(publicLineName('4', true)).toBe('4')
-    expect(publicLineName('Tx', true)).toBe('Tx')
-  })
-})
-
-describe('isTramRouteType', () => {
-  it('recognises both GTFS tram codes', () => {
-    expect(isTramRouteType('900')).toBe(true)
-    expect(isTramRouteType('0')).toBe(true)
-    expect(isTramRouteType('3')).toBe(false)
-    expect(isTramRouteType('')).toBe(false)
+  it('keeps every other name as the city writes it, trimmed', () => {
+    expect(publicLineName('4')).toBe('4')
+    expect(publicLineName('24A')).toBe('24A')
+    expect(publicLineName(' 21 ')).toBe('21')
+    expect(publicLineName(' T2 ')).toBe('T2')
   })
 })
 

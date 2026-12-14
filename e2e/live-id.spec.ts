@@ -18,7 +18,7 @@ test('Lennujaam at /stop/138215 asks the live feed for stopid=708 and shows its 
   await page.goto('/stop/138215')
   await expect(page.getByRole('heading', { level: 1, name: 'Lennujaam' })).toBeVisible()
   const list = page.getByRole('list', { name: 'Väljumised' })
-  await expect(list.getByText('Tramm 2 suunas Kopli, 4 minuti pärast')).toBeVisible()
+  await expect(list.getByText('Tramm T2 suunas Kopli, 4 minuti pärast')).toBeVisible()
   await expect(page).toHaveURL(/\/stop\/138215$/)
   expect(requested.length).toBeGreaterThan(0)
   expect([...new Set(requested)]).toEqual(['708'])

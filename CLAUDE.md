@@ -82,8 +82,12 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   directory are in `e2e/pages/site.ts`. An automatic fixture (`e2e/pages/fixtures.ts`) fails any test
   in which a page or the worker requests this origin outside the prefix. Never build a sub-path
   variant into `dist/`: the owner's device preview on 4173 serves it.
-- `src/lib/lines.ts` is the one place that names a line for people (trams `T4` → `4`); both
-  `scripts/gtfs.ts` and `src/adapters/siri.ts` import it so the stop list and departures agree.
+- `src/lib/lines.ts` is the one place that names a line for people: the city's own name, trimmed and
+  otherwise unchanged, so trams are `T1` to `T6` and are shown and spoken as "tramm T4" (Jakob,
+  14 December 2026; the T used to be stripped). Tallinn's names are unique across modes (buses plain
+  numbers including 1 to 6, trolleybuses 72 and 81 to 85, trams with the T). Both `scripts/gtfs.ts` and
+  `src/adapters/siri.ts` import it so the stop list and departures agree. `compareLineNames` in
+  `src/lib/lineGroups.ts` sorts plain numbers first, then prefixed names by prefix and number (`T2` before `T10`).
 - `src/hooks/useAnnouncer.ts` owns the view's single polite status region: clear, set after 150 ms,
   clear again after 10 s, timers cancelled on every call. Views never set the status text directly.
   The stops-failed placeholder in `App.tsx` has its own region for its "Proovi uuesti" outcome.
@@ -214,7 +218,7 @@ an undecodable path, so `e2e/regressions.spec.ts` serves the shell for it itself
   never give the ring one colour or drop the outline (forced-colours mode keeps only the outline).
 - `scripts/update-stops.ts` → `public/stops.json` (schema 4: compact
   `[id, code, name, lat, lon, lines, directions, moreLines, moreDirections, liveId]` rows, where `lines`
-  is up to 6 `[name, mode]` pairs such as `["4", "tram"]`, most trips first, `directions` up to 3
+  is up to 6 `[name, mode]` pairs such as `["T4", "tram"]`, most trips first, `directions` up to 3
   headsigns, the two booleans say a list was cut (a cut line list ends with "ja veel", cut directions with "ja teised" in the UI), and
   `liveId` is the live feed's id from stops.txt's `thoreb_id`, falling back to `stop_id` when blank,
   absent or not a number; `schemaVersion` is checked by `src/lib/stops.ts`, which exposes

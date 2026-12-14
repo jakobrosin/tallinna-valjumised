@@ -11,7 +11,7 @@
         - link "Vabaduse väljak, suunas Balti jaam, Kadaka, bussid 2, 11":
           - /url: /stop/1281
       - listitem:
-        - link "Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised, trammid 1, 2, 3, 4, 5, 6":
+        - link "Vabaduse väljak, suunas Lennujaam, Kadriorg, Kopli ja teised, trammid T1, T2, T3, T4, T5, T6":
           - /url: /stop/1288
       - listitem:
         - link "Vabaduse väljak, suunas Männiku, Vana-Pääsküla, Väike-Õismäe ja teised, bussid 1, 5, 18, 20, 36, 73 ja veel":
@@ -26,7 +26,7 @@
         - link "Vabaduse väljak, suunas Tallinn-Väike, Vana-Lõuna, Mõigu ja teised, bussid 2, 3, 9, 11, 16, 46":
           - /url: /stop/1283
       - listitem:
-        - link "Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo, trammid 2, 3, 4, 5, 6":
+        - link "Vabaduse väljak, suunas Tondi, Vana-Lõuna, Pärnu mnt depoo, trammid T2, T3, T4, T5, T6":
           - /url: /stop/1289
       - listitem:
         - link "Vabaduse väljak, suunas Viru keskus, Balti jaam, bussid 21, 41":
